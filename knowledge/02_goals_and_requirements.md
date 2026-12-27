@@ -58,7 +58,9 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 2
 
 4. **Team game pending.** Choose a game that requires no floor lane and accommodates both teams.
-5. **Balloon duel (working title).** Players face each other across a table. Each inflates a balloon by mouth and uses the air released from it to push an upside-down cup toward the opponent. A player wins when the cup falls off the opponent's end.
+5. **Balloon duel (working title).** Players face each other across a table. Both start with uninflated balloons. On the signal, each inflates their balloon by mouth and uses the released air to push an upside-down cup toward the opponent. The first player to send the cup off the opponent's end wins the match immediately.
+
+In a trio, each pair plays once. Three matches give each player two appearances. A player with two wins takes the group. If all three finish with one win each, a tiebreak is required.
 6. **Blackjack.** Five hands at one table with two decks and a shared dealer. Stake 10 or 20. Deal two cards each, one dealer card hidden. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately. Dealer hits below 17 and stands on all 17s or higher. Beat the dealer or survive a dealer bust for a 2x return. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance.
 
 ### Block 3
@@ -78,7 +80,8 @@ Highest final balance after poker wins. End poker early if one player holds all 
 These are paper examples for review, not verified software behavior.
 
 - With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
-- If the cup falls off the end defended by player B, player A wins. A fall off a side edge needs a separate ruling.
+- If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a side edge needs a separate ruling.
+- For a balloon trio, if A beats B, B beats C and C beats A, all three have one win. The group has no winner until the tiebreak.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
 - A 5-5 Memory draw awards 20 each and refunds spectators. A decisive result awards the winner 80.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
@@ -96,7 +99,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Select game 4. For game 5, decide the name, starting position, timing, reinflation, contact, side falls, stalls and trio format. Keep the outcome of a single fall distinct from any proposed multi-round format.
+- Select game 4. For game 5, decide the name, cup position, reinflation, contact, side falls, stalls and the three-way tiebreak. Confirm how spectator bets and awards apply to the group versus individual matches.
 - Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
