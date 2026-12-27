@@ -18,3 +18,7 @@ This is the recording date. The [rules](02_goals_and_requirements.md) combine th
 - **Roster.** The 12 to 16 player format replaces the initial 6 to 10. Keep two large teams and one trio per duel game for odd counts. Beer Pong expands from 10 to 15 cups per side. Bowling replaces five fixed frames with equal frame counts based on the larger team. Memory retains ten pairs. Blackjack uses a second deck. Poker stays at one table with one deck.
 - **Economy.** Multiply the original chip amounts by ten to preserve relative rewards and betting risk. Use the scaled amounts in the rules directly. Five no-limit poker hands supersede the earlier fixed betting increments. Bets on other players' duels can be repeated across the series, subject to the per-duel limits.
 - **Accounting.** Digital balances throughout replace carrying physical chips between games, reducing loss and manual tracking for the organizer who also plays. Spectator bets are electronic. Physical chips remain part of casino play and must be reconciled after each game. The app supports the competition without simulating the games.
+
+## 2026-12-27 - Revise block 2
+
+The owner ruled out a floor lane. This supersedes Cup Bowling and its frame counts. The team slot remains open. The owner chose a balloon-powered cup duel in place of On the Edge. The old distance measurement and first-to-two format do not carry over automatically. See the [program](02_goals_and_requirements.md) for the win condition and open rules.

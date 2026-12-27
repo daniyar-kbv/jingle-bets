@@ -1,6 +1,6 @@
 # Active context
 
-Review the [tournament rules](02_goals_and_requirements.md) with the owner before changing the program. Start with the nine-game schedule and chip amounts. Apply the owner's changes before resolving details of any affected game.
+Complete [block 2](02_goals_and_requirements.md) with the owner. Select a compact team game and settle the balloon duel rules, including play with three participants. Review the updated program and chip amounts together.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 

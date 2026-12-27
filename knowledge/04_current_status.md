@@ -2,6 +2,6 @@
 
 **Active** - product definition.
 
-The [program and scoring](02_goals_and_requirements.md) now cover all nine games, roster sizes, chip amounts, spectator payouts, casino reconciliation and final ranking. The [decision history](03_decisions.md) identifies superseded rules. The owner plans program changes. Review the baseline and those changes before treating the rules as an implementation specification.
+The [program](02_goals_and_requirements.md) has one open team slot in block 2. The new balloon duel has a win condition, with exceptions and three-player play still open. The other seven games and the chip economy remain in the baseline for review. See the [decision history](03_decisions.md) for the changes.
 
 The examples are proposed checks. Full tournament rehearsal, exception handling and owner acceptance remain open. No technical stack, approved design, implementation, runtime verification, deployment or release exists yet.

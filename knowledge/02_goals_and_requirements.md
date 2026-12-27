@@ -9,18 +9,18 @@ Play in order, one game at a time. Each block starts with a team game, continues
 | Block | Team | Duel | Casino |
 | --- | --- | --- | --- |
 | 1 | 1. Beer Pong | 2. Internal Timer | 3. Card Roulette |
-| 2 | 4. Cup Bowling | 5. On the Edge | 6. Blackjack |
+| 2 | 4. Team game pending | 5. Balloon duel | 6. Blackjack |
 | 3 | 7. Bounce Pong | 8. Memory | 9. Texas Hold'em |
 
 Use two teams as equal in size as possible for 12 to 16 players. Draw teams at random for Beer Pong. Regroup for each later team game to keep total chip balances roughly equal. Pair neighbors in the standings for duels. With an odd count, form one group of three in each duel game. A zero balance does not prevent team or duel participation. Players can decline or substitute drinks without affecting their scores.
 
-| Players | Team sizes | Frames per team | Duel groups per block |
-| --- | --- | ---: | --- |
-| 12 | 6 and 6 | 6 | 6 pairs |
-| 13 | 6 and 7 | 7 | 5 pairs and 1 trio |
-| 14 | 7 and 7 | 7 | 7 pairs |
-| 15 | 7 and 8 | 8 | 6 pairs and 1 trio |
-| 16 | 8 and 8 | 8 | 8 pairs |
+| Players | Team sizes | Duel groups per block |
+| --- | --- | --- |
+| 12 | 6 and 6 | 6 pairs |
+| 13 | 6 and 7 | 5 pairs and 1 trio |
+| 14 | 7 and 7 | 7 pairs |
+| 15 | 7 and 8 | 6 pairs and 1 trio |
+| 16 | 8 and 8 | 8 pairs |
 
 ## Individual balances
 
@@ -33,7 +33,7 @@ Start each player at **50** fictional chips. All amounts below already include t
 | Loss | 0 | 0 |
 | Allowed spectator stakes per duel | 10 or 20 | 10, 20, 30 or 40 |
 
-Every winning teammate receives the full award. Cups, frames and pairs determine the result only. Casino games use the players' own balances and pay no extra placement award.
+Every winning teammate receives the full award. Cups and pairs determine the result only. Casino games use the players' own balances and pay no extra placement award.
 
 ### Spectator bets
 
@@ -57,8 +57,8 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 ### Block 2
 
-4. **Cup Bowling.** Roll a tennis ball at ten inverted cups on the floor. Alternate teams. One player takes up to two rolls per frame. Remove fallen cups between rolls, reset after the frame and rotate players. Score 0 to 9 by count, 12 for a spare and 15 for a strike. Higher total wins, equal totals draw. Each team plays as many frames as the larger team has players. One player on the smaller side plays twice.
-5. **On the Edge.** From a fixed line, take turns rolling the same ball toward the far table edge. Measure from the resting contact point to the edge, then remove the ball. Closest wins. A fall loses to a ball on the table. Repeat a tied mini-round or one where all fall. First to two wins, no draw.
+4. **Team game pending.** Choose a game that requires no floor lane and accommodates both teams.
+5. **Balloon duel (working title).** Players face each other across a table. Each inflates a balloon by mouth and uses the air released from it to push an upside-down cup toward the opponent. A player wins when the cup falls off the opponent's end.
 6. **Blackjack.** Five hands at one table with two decks and a shared dealer. Stake 10 or 20. Deal two cards each, one dealer card hidden. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately. Dealer hits below 17 and stands on all 17s or higher. Beat the dealer or survive a dealer bust for a 2x return. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance.
 
 ### Block 3
@@ -77,7 +77,8 @@ Highest final balance after poker wins. End poker early if one player holds all 
 
 These are paper examples for review, not verified software behavior.
 
-- With 13 players, each team gets seven bowling frames. The six-player team repeats one bowler. A strike and a spare score 27 game points. A winning player starting at 50 ends at 90 in block 2.
+- With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
+- If the cup falls off the end defended by player B, player A wins. A fall off a side edge needs a separate ruling.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
 - A 5-5 Memory draw awards 20 each and refunds spectators. A decisive result awards the winner 80.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
@@ -95,8 +96,9 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
+- Select game 4. For game 5, decide the name, starting position, timing, reinflation, contact, side falls, stalls and trio format. Keep the outcome of a single fall distinct from any proposed multi-round format.
 - Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
-- Decide how to break ranking ties for pairings, select the trio and repeat bowler, manage turn order in unequal teams and resolve disputed results.
+- Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
