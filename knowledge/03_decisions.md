@@ -8,4 +8,13 @@ The owner confirmed one public repository for the event. This keeps the rules, d
 
 The owner approved public documentation with private material excluded. Publish only reviewed summaries and cleared assets. Keep original prompts, event logistics, participant information, credentials and private assistant configuration out of history. English is the repository language. The UI language remains open.
 
-Source for both decisions: the owner's project brief and initialization confirmations. No technical stack or game mechanics have been selected.
+Source for both decisions: the owner's project brief and initialization confirmations.
+
+## 2026-12-27 - Tournament decisions recovered for review
+
+This is the recording date. The [rules](02_goals_and_requirements.md) combine the original organizer guide with subsequent owner decisions through December 27. Later decisions take precedence. The guide supplies procedural detail and does not establish approval of every edge case. Its optional dispute suggestions remain open.
+
+- **Identity and format.** Jingle Bets is the selected name for the 2027 edition. Three sequential blocks each combine a team game, a duel game and a casino game. Standings are individual throughout. Memory and poker close the program.
+- **Roster.** The 12 to 16 player format replaces the initial 6 to 10. Keep two large teams and one trio per duel game for odd counts. Beer Pong expands from 10 to 15 cups per side. Bowling replaces five fixed frames with equal frame counts based on the larger team. Memory retains ten pairs. Blackjack uses a second deck. Poker stays at one table with one deck.
+- **Economy.** Multiply the original chip amounts by ten to preserve relative rewards and betting risk. Use the scaled amounts in the rules directly. Five no-limit poker hands supersede the earlier fixed betting increments. Bets on other players' duels can be repeated across the series, subject to the per-duel limits.
+- **Accounting.** Digital balances throughout replace carrying physical chips between games, reducing loss and manual tracking for the organizer who also plays. Spectator bets are electronic. Physical chips remain part of casino play and must be reconciled after each game. The app supports the competition without simulating the games.

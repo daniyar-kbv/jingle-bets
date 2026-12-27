@@ -1,7 +1,7 @@
 # Active context
 
-Define how one tournament runs from registration to final standings. The first dependency is the organizer's rules for all nine games.
+Review the [tournament rules](02_goals_and_requirements.md) with the owner before changing the program. Start with the nine-game schedule and chip amounts. Apply the owner's changes before resolving details of any affected game.
 
-Next, work through one example of each game format with fictional players. Identify when bets close, how results affect individual balances, and how physical casino chips return to the digital record. Resolve disputes, ties and corrections with the owner before specifying screens or choosing storage.
+Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 
-The owner approves rules and scope. Keep real rosters and event logistics out of public examples. See [status](04_current_status.md) for readiness.
+The owner approves rules and scope. Keep real rosters and event logistics private. See [status](04_current_status.md) for readiness.
