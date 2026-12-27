@@ -1,0 +1,15 @@
+# Local instructions and unpublished inputs
+/AGENTS.override.md
+/chatgpt/project-instructions.txt
+/private/
+/source-documents/raw/*
+!/source-documents/raw/.gitkeep
+/assets/supplied/*
+!/assets/supplied/.gitkeep
+/repos/*/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.DS_Store
