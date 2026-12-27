@@ -9,7 +9,7 @@ Play in order, one game at a time. Each block starts with a team game, continues
 | Block | Team | Duel | Casino |
 | --- | --- | --- | --- |
 | 1 | 1. Beer Pong | 2. Internal Timer | 3. Card Roulette |
-| 2 | 4. Team game pending | 5. Balloon duel | 6. Blackjack |
+| 2 | 4. Minesweeper | 5. Balloon duel | 6. Blackjack |
 | 3 | 7. Bounce Pong | 8. Memory | 9. Texas Hold'em |
 
 Use two teams as equal in size as possible for 12 to 16 players. Draw teams at random for Beer Pong. Regroup for each later team game to keep total chip balances roughly equal. Pair neighbors in the standings for duels. With an odd count, form one group of three in each duel game. A zero balance does not prevent team or duel participation. Players can decline or substitute drinks without affecting their scores.
@@ -33,7 +33,7 @@ Start each player at **50** fictional chips. All amounts below already include t
 | Loss | 0 | 0 |
 | Allowed spectator stakes per duel | 10 or 20 | 10, 20, 30 or 40 |
 
-Every winning teammate receives the full award. Cups and pairs determine the result only. Casino games use the players' own balances and pay no extra placement award.
+Every winning teammate receives the full award. Game points, cups and pairs determine the result only. Casino games use the players' own balances and pay no extra placement award.
 
 ### Spectator bets
 
@@ -57,7 +57,9 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 ### Block 2
 
-4. **Team game pending.** Choose a game that requires no floor lane and accommodates both teams.
+4. **Minesweeper.** Each team secretly hides four physical mine markers under 16 inverted cups arranged in a 4 by 4 grid. The two boards require 32 cups and eight markers. Teams alternate playing on the opposing board. The team decides together which cup to lift and whether to open it normally or attempt a defusal. Any teammate may take the initiative, announce the agreed action and then lift the chosen cup. There is no fixed player rotation. Remove the revealed cup from play.
+
+   If the teams are level at the end of regular play, give each team one more turn. Repeat until one team leads after equal turns. A lead halfway through an extra pair of turns does not end the game. The game requires a winner. The fallback if both boards run out while tied remains open.
 5. **Balloon duel (working title).** Players face each other across a table. Both start with uninflated balloons. On the signal, each inflates their balloon by mouth and uses the released air to push an upside-down cup toward the opponent. The first player to send the cup off the opponent's end wins the match immediately.
 
 In a trio, each pair plays once. Three matches give each player two appearances. A player with two wins takes the group. If all three finish with one win each, a tiebreak is required.
@@ -80,6 +82,8 @@ Highest final balance after poker wins. End poker early if one player holds all 
 These are paper examples for review, not verified software behavior.
 
 - With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
+- In Minesweeper, the same teammate may lift two successive cups for their team after a collective decision and a declaration on each turn. A declaration after seeing the contents is too late.
+- If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a side edge needs a separate ruling.
 - For a balloon trio, if A beats B, B beats C and C beats A, all three have one win. The group has no winner until the tiebreak.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
@@ -99,7 +103,8 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Select game 4. For game 5, decide the name, cup position, reinflation, contact, side falls, stalls and the three-way tiebreak. Confirm how spectator bets and awards apply to the group versus individual matches.
+- For Minesweeper, decide regular turns per team, the point values for the four possible outcomes, scouting rules and a tiebreak if both boards are exhausted.
+- For game 5, decide the name, cup position, reinflation, contact, side falls, stalls and the three-way tiebreak. Confirm how spectator bets and awards apply to the group versus individual matches.
 - Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.

@@ -21,8 +21,12 @@ This is the recording date. The [rules](02_goals_and_requirements.md) combine th
 
 ## 2026-12-27 - Revise block 2
 
-The owner ruled out a floor lane. This supersedes Cup Bowling and its frame counts. The team slot remains open. The owner chose a balloon-powered cup duel in place of On the Edge. The old distance measurement and first-to-two format do not carry over automatically. See the [program](02_goals_and_requirements.md) for the win condition and open rules.
+The owner ruled out a floor lane. This supersedes Cup Bowling and its frame counts. The team slot was initially left open. The owner chose a balloon-powered cup duel in place of On the Edge. The old distance measurement and first-to-two format do not carry over automatically. See the [program](02_goals_and_requirements.md) for the win condition and open rules.
 
 ## 2026-12-27 - Balloon match and trio format
 
 The owner selected one win per match, an uninflated start and a round robin for a trio. Inflation speed is part of play. Each player in a trio faces both opponents, so three matches can produce a three-way tie. The tiebreak method remains open.
+
+## 2026-12-27 - Select Minesweeper for game 4
+
+The owner chose physical hidden markers and collective team decisions. Any teammate may announce and execute a move. This removes the need to assign turns by team size. The [rules](02_goals_and_requirements.md) require equal turns in overtime and a winner. The regular turn count is independent of who lifts the cups.
