@@ -68,7 +68,9 @@ The schedule and amounts above incorporate the later roster and scoring decision
    | Open | +1 | -2 |
    | Defuse | -1 | +2 |
 
-   If the teams are level after 12 turns each, give each team one more turn. Repeat until one team leads after equal turns. A lead halfway through an extra pair of turns does not end the game. The game requires a winner. If both boards run out while tied, switch to mini Minesweeper. Each team secretly places one mine under one of four cups. No scouting is allowed. Each side plays one turn at a time under the same scoring rules. Compare scores after each pair of turns until one side leads.
+   If the teams are level after 12 turns each, give each team one more turn. Repeat until one team leads after equal turns. A lead halfway through an extra pair of turns does not end the game. The game requires a winner.
+
+   **Mini Minesweeper.** If both boards run out while tied, each team secretly hides one mine under one of four cups. Keep the same scoring rules and allow no scouting. After both teams have played one turn each, the higher score wins. If tied with both mines still hidden, leave the remaining cups in place and play another pair of turns. If tied with both mines revealed, restore four cups per side and secretly hide one mine on each side again. Repeat until one team wins.
 5. **Balloon duel (working title).** Players face each other across a table. Both start with uninflated balloons. On the signal, each inflates their balloon by mouth and uses the released air to push an upside-down cup toward the opponent. The first player to send the cup off the opponent's end wins the match immediately.
 
 In a trio, each pair plays once. Three matches give each player two appearances. A player with two wins takes the group. If all three finish with one win each, a tiebreak is required.
@@ -96,6 +98,8 @@ These are paper examples for review, not verified software behavior.
 - After 12 turns per team, four cups remain on each board. A tie can therefore require up to four extra pairs of turns before mini Minesweeper.
 - Opening a safe cup, opening a mine, attempting to defuse a safe cup and defusing a mine score +1, -2, -1 and +2 respectively. The four turns net zero game points.
 - If the main boards end level, a safe opening for one team and a successful defusal for the other give the latter a 2 to 1 win in the first pair of mini turns.
+- If both teams first open safe cups, each side keeps three cups in place. If both then defuse their mines, the teams are still level and each side sets up four cups with one hidden mine again.
+- If one team opens its target mine and the other defuses its target mine, the second wins (+2 versus -2). Revealing both mines alone does not trigger a reset.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a side edge needs a separate ruling.
 - For a balloon trio, if A beats B, B beats C and C beats A, all three have one win. The group has no winner until the tiebreak.
@@ -116,7 +120,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- If mini Minesweeper stays tied after both teams act, decide when to restore the four cups and hide the mine again on each side.
 - For game 5, decide the name, cup position, reinflation, contact, side falls, stalls and the three-way tiebreak. Confirm how spectator bets and awards apply to the group versus individual matches.
 - Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.

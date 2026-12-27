@@ -38,3 +38,7 @@ The owner approved the [scoring table](02_goals_and_requirements.md) and a four-
 ## 2026-12-27 - Confirm Minesweeper board, length and scouting
 
 The owner retained the 4 by 4 board with four mines per side and chose 12 regular turns per team. Three scouting requests per team allow deduction while keeping some uncertainty. A single request before a turn covers a row, column or 2 by 2 square and leaves the turn available. The [rules](02_goals_and_requirements.md) include examples. Actual play time remains unverified.
+
+## 2026-12-28 - Mini Minesweeper reset
+
+The owner selected a conditional reset. After equal turns, a tie preserves the remaining cups while the mines are hidden. A tie after both mines are revealed starts a fresh four-cup layout on each side. This keeps the increasing risk of a shrinking board without playing through known safe cups. See the [rules and examples](02_goals_and_requirements.md).
