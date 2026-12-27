@@ -30,3 +30,7 @@ The owner selected one win per match, an uninflated start and a round robin for 
 ## 2026-12-27 - Select Minesweeper for game 4
 
 The owner chose physical hidden markers and collective team decisions. Any teammate may announce and execute a move. This removes the need to assign turns by team size. The [rules](02_goals_and_requirements.md) require equal turns in overtime and a winner. The regular turn count is independent of who lifts the cups.
+
+## 2026-12-27 - Minesweeper scoring and tiebreak
+
+The owner approved the [scoring table](02_goals_and_requirements.md) and a four-cup tiebreak with one mine per side and no scouting after tied, exhausted boards. The goal is a game comparable in length to the two pong games. The board size is back under review. No replacement size or scouting allowance has been selected.
