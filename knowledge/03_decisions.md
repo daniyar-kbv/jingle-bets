@@ -33,4 +33,8 @@ The owner chose physical hidden markers and collective team decisions. Any teamm
 
 ## 2026-12-27 - Minesweeper scoring and tiebreak
 
-The owner approved the [scoring table](02_goals_and_requirements.md) and a four-cup tiebreak with one mine per side and no scouting after tied, exhausted boards. The goal is a game comparable in length to the two pong games. The board size is back under review. No replacement size or scouting allowance has been selected.
+The owner approved the [scoring table](02_goals_and_requirements.md) and a four-cup tiebreak with one mine per side and no scouting after tied, exhausted boards. The goal is a game comparable in length to the two pong games. The owner reopened board size for comparison before confirming the format below.
+
+## 2026-12-27 - Confirm Minesweeper board, length and scouting
+
+The owner retained the 4 by 4 board with four mines per side and chose 12 regular turns per team. Three scouting requests per team allow deduction while keeping some uncertainty. A single request before a turn covers a row, column or 2 by 2 square and leaves the turn available. The [rules](02_goals_and_requirements.md) include examples. Actual play time remains unverified.
