@@ -1,6 +1,6 @@
 # Active context
 
-Define registration, player access, the organizer's dual role and TV access. Decide how to handle bets already placed on the next duel when correcting the preceding result. The [rules](02_goals_and_requirements.md) permit corrections until play starts, even after the TV reveals the bets.
+Define tournament controls and late entry under the [registration rules](02_goals_and_requirements.md). Decide how to handle loss of access on the original device, including the organizer's device. Device transfers are out of scope.
 
 Rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 

@@ -2,6 +2,16 @@
 
 One organizer plays and runs the tournament. The web app handles registration, administration, electronic duel bets, results and individual balances. Players follow their own balance on their devices. The TV shows the live competition and standings. All nine games take place in person.
 
+## Registration and roles
+
+Use Russian throughout the interface, with the tournament and game names in English.
+
+- Each player needs their own device. Before the tournament starts, players register through the QR code on the TV or a link, choose a unique nickname and select an avatar from the supplied set. They join the roster immediately. The organizer can remove an entry before the start.
+- Once the tournament starts, only the organizer can add a late arrival. The new player still needs their own device. Give them 50 chips once and include them from the next game in the program. Keep the current game and its assignments intact. Returning players retain their previous balance under the withdrawal rules.
+- Restore access automatically on the original device. Device transfers are unsupported, including organizer-assisted transfers. A reconnect must preserve the same player, balance, bets and history.
+- The organizer plays through the same player interface with additional administration controls. The organizer follows the same betting rules and cannot see other players' open bets.
+- A separate read-only link opens the TV broadcast. The registration QR code leads to player registration. The TV view has no player or administration controls.
+
 ## Program
 
 Play in order, one game at a time. Each block starts with a team game, continues with sequential duels and ends with a casino game. There is no round countdown. Only the stopwatch challenge uses a time target.
@@ -100,6 +110,7 @@ The digital balance is the tournament record. Before each casino game, give each
 
 - The organizer has the final say in disputes, including those involving their own play. This authority does not allow arbitrary balance changes.
 - The organizer may undo only the latest result before the next game event starts. Reverse all related awards, debits and payouts together. Restore the state immediately before result confirmation, including any locked bets. A corrected result settles once. If the next event is a duel, the cutoff is the start of play. Opening betting, closing it and revealing the bets all precede that cutoff.
+- If the upcoming duel already has bets, cancel every bet on that duel and refund each stake once before reversing the preceding result. This also applies to locked bets already shown on TV. Keep the original bets on the preceding duel locked for its corrected settlement. After correction, reopen betting on the upcoming duel with no picks carried over. Previously revealed picks may already be known to spectators.
 - No manual balance adjustments are permitted. Confirming a physical casino count is a specific settlement step, not a general balance editor.
 - Players can see only their own transaction history. The organizer can see all transaction histories. This access must not reveal anyone else's open bets before betting closes. The TV still shows the current duel's bets after closing.
 
@@ -166,6 +177,10 @@ For each contested podium place, the organizer announces a length in centimeters
 
 These are paper examples for review, not verified software behavior.
 
+- Register one player via the TV QR code and another via a link. Both appear immediately. Reject a duplicate nickname. Removing a pre-start entry excludes it from the initial draw.
+- Reopen the app on the original device with a bet pending. The same player and bet return without an extra 50 chips or another debit. A different device cannot take over that player, even with organizer assistance.
+- A late arrival added during Internal Timer sits out the remaining duels and enters Card Roulette with 50. Restoring a withdrawn player with 35 retains 35.
+- Check that the organizer can play and manage the game in one interface. A player cannot administer the tournament. The TV link cannot submit a bet or change a result.
 - With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
 - With 13 players numbered from the top, a trio at positions 5, 6 and 7 allows the order (12, 13), (10, 11), (8, 9), (5, 6, 7), (3, 4), (1, 2). A trio starting at position 4 would leave three players above it and is invalid.
 - If the player initially in position 8 moves to the top after winning a spectator bet, they still play against the player originally in position 9 in this example. The organizer cannot swap them.
@@ -201,6 +216,7 @@ These are paper examples for review, not verified software behavior.
 - If 12 players started and one withdraws, keep existing assignments. The next team game has five and six players. The next duel game has four pairs and one trio if the roster stays at 11.
 - A spectator starts with 50 and stakes 20 on A. Confirming A as the pair winner leaves 70. Undoing that confirmation restores 30 available with 20 still committed. Correcting the winner to B leaves 30. The original award to A must also be reversed. Reject undo after the next event starts.
 - With no bets placed on the next duel, allow undo before and after betting closes. Reject it once play begins.
+- A spectator stakes their last 10 on a pair, receives 20 and stakes all 20 on the next duel. Another spectator stakes 10 from 50 on that next duel. Undo the first result before the next duel starts. Refund both new stakes, then correct the first bet to a loss. The two balances must be 0 and 50, with no bets carried over. Check both open and already revealed bets. Reopening must not refund either stake twice.
 - A player issued 80 casino chips returns 65. Show a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
 - A player cannot inspect a rival's transaction history, even after the TV reveals a bet. The organizer's history view cannot expose that bet before closing.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
@@ -224,6 +240,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Decide what happens to open or locked bets on the next duel when the preceding result is undone. A correction may remove chips already staked on the next duel.
-- Define registration, role access and remaining screen visibility rules.
-- Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
+- Define late admission on the player's own device, organizer access, tournament controls and screen visibility.
+- Decide how to handle lost access on the original device without transferring a player to another device.
+- Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

@@ -6,7 +6,7 @@ The owner confirmed one public repository for the event. This keeps the rules, d
 
 ## 2026-12-27 - Separate public documentation from private inputs
 
-The owner approved public documentation with private material excluded. Publish only reviewed summaries and cleared assets. Keep original prompts, event logistics, participant information, credentials and private assistant configuration out of history. English is the repository language. The UI language remains open.
+The owner approved public documentation with private material excluded. Publish only reviewed summaries and cleared assets. Keep original prompts, event logistics, participant information, credentials and private assistant configuration out of history. English is the repository language. The UI language was decided on December 28.
 
 Source for both decisions: the owner's project brief and initialization confirmations.
 
@@ -123,6 +123,16 @@ The app draws the starting team for each team game and the first player in each 
 
 A forfeit that determines the winner during open betting immediately closes betting and settles confirmed bets on the technical result. The existing refunds for a group with no available players still apply.
 
-The organizer resolves disputes even when involved. This settles the earlier question about dispute procedures. The previous result remains reversible until the next duel actually starts, including after bets are revealed. Treatment of bets on that next duel during a correction remains open.
+The organizer resolves disputes even when involved. This settles the earlier question about dispute procedures. The previous result remains reversible until the next duel actually starts, including after bets are revealed. The next decision specifies how to handle bets on the upcoming duel.
 
 The organizer may finish after any complete game, including a full series of duels. Use the current balances and the usual podium rules. See the [rules and examples](02_goals_and_requirements.md).
+
+## 2026-12-28 - Corrections after new bets
+
+Cancel and refund all bets on the upcoming duel, even after disclosure, before reversing the preceding result. Reopen betting from scratch after correction. This keeps spectators from spending reversed winnings and preserves the original locked bets on the corrected duel. A new betting window cannot erase knowledge of previously revealed picks.
+
+## 2026-12-28 - Registration, roles and device access
+
+The interface uses Russian with English game and tournament names. Players join immediately by QR code or link with a unique nickname and an avatar from the available set. The organizer can remove entries before the start and admit late arrivals with 50 chips for the next game. Each player needs a personal device.
+
+The organizer has extra controls in the player interface. The TV uses a separate read-only link. The final device decision supersedes organizer-assisted transfers. Restore access automatically on the original device only. See [registration and checks](02_goals_and_requirements.md).
