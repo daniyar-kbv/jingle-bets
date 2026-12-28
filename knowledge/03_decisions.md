@@ -58,3 +58,9 @@ The first win now decides every duel. This supersedes the two-win target in Inte
 ## 2026-12-28 - Keep the shared cup in Air Hockey trios
 
 The two opponents must be able to counter each other's moves on the same cup. Solo time trials and parallel races with separate cups remove that interaction and are excluded from the trio format.
+
+## 2026-12-28 - Confirm trio awards and betting outcomes
+
+All three duel games use the full, half and zero placement awards in the [rules](02_goals_and_requirements.md). A shared first place refunds every spectator. A sole winner settles bets normally even when second place is shared.
+
+Air Hockey keeps the three head-to-head matches. One win each ends the group with 20 chips each and refunds. This supersedes the proposed tiebreak and round replay. Internal Timer no longer permits a final draw after equal errors. Memory uses all ten pairs, so its trio can have a two-way tie but never a three-way tie.

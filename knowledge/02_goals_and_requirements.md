@@ -29,17 +29,29 @@ Start each player at **50** fictional chips. All amounts below already include t
 | Per player | Blocks 1 and 2 | Block 3 |
 | --- | ---: | ---: |
 | Team or duel win | +40 | +80 |
-| Draw where allowed | +20 | +20 |
+| Team or pair draw where allowed | +20 | +20 |
 | Loss | 0 | 0 |
 | Allowed spectator stakes per duel | 10 or 20 | 10, 20, 30 or 40 |
 
 Every winning teammate receives the full award. Game points, cups and pairs determine the result only. Casino games use the players' own balances and pay no extra placement award.
 
+### Three-player awards
+
+Award chips once per group. First place earns the block win amount, second earns half and third earns zero. Use the team and pair draw row above only for those formats.
+
+| Game | First | Second | Third |
+| --- | ---: | ---: | ---: |
+| Internal Timer | 40 | 20 | 0 |
+| Air Hockey | 40 | 20 | 0 |
+| Memory | 80 | 40 | 0 |
+
+Air Hockey has an explicit three-way draw rule below. Internal Timer cannot end in a draw. Memory awards for tied places are pending.
+
 ### Spectator bets
 
 Before each duel starts, spectators may each place one electronic bet on its winner. No bets on one's own duel, team games or casino games. There is no cap on the number of eligible duels a spectator can back. Settled returns can fund the next bet.
 
-The return **includes the stake**. A correct pick returns twice the stake in a pair or three times in a trio. A wrong pick loses the stake. A drawn duel refunds it. Partial ties in a trio still need a rule.
+The return **includes the stake**. A correct pick returns twice the stake in a pair or three times in a trio. A wrong pick loses the stake. Refund all bets on a drawn pair or a trio with shared first place, including bets on a lower finisher. A sole trio winner pays 3x to correct picks even if the other two players tie for second.
 
 ### Casino accounting
 
@@ -52,7 +64,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 1
 
 1. **Beer Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
-2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. The smallest absolute error wins the duel immediately. In a pair, equal errors produce no winner for that attempt. The existing limit of three attempts allows a draw if all three are tied.
+2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. Rank by absolute error, smallest first. A unique smallest error wins immediately. No final draw is allowed. The procedure for identical errors is still open.
 3. **Card Roulette.** Five draws from a standard deck. Before each reveal, stake exactly 10 per selected outcome. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement. The guide describes a single pick per player. Confirm the pick limit before implementing it.
 
 ### Block 2
@@ -77,15 +89,15 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    Touching the cup with a hand or balloon and blowing directly on it by mouth are fouls. On a player's first foul, warn that player and restore the cup to its previous position. A second foul by that player loses the match.
 
-   Air Hockey matches in a trio must preserve direct competition. Both opponents use their balloons simultaneously to move the same cup toward opposite ends. In the current round-robin proposal, each pair plays to one win. The three results determine the group standings. One win each requires a separate tiebreak.
+   In a trio, play all three pairings once, each to one win over one shared cup. Rank players by wins. If everyone wins once, the group ends in a draw. Award 20 chips to each player and refund every spectator stake. Do not repeat the round.
 
-   Award 40, 20 and 0 chips for first, second and third in the Air Hockey trio. Pay once for the final standings. If a full round is replayed, only the final round counts. Each spectator may place one bet on the overall winner before the first match. A correct pick returns three times the stake, including the stake. There are no separate bets on individual matches or replays.
+   Each spectator may place one bet on the overall winner before the first match. There are no separate bets on individual matches or replays.
 6. **Blackjack.** Five hands at one table with two decks and a shared dealer. Stake 10 or 20. Deal two cards each, one dealer card hidden. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately. Dealer hits below 17 and stands on all 17s or higher. Beat the dealer or survive a dealer bust for a 2x return. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance.
 
 ### Block 3
 
 7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
-8. **Memory.** At one table, shuffle ten pairs of matching ranks into a face-down 4 by 5 grid for each duel. Reveal two cards. Keep a match and play again, otherwise turn them back in place and pass. Most pairs wins when all are collected. A 5-5 split is a draw. Settle all bets before poker.
+8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. A 5-5 result in a two-player game is a draw. Settle all bets before poker.
 9. **Texas Hold'em.** One table, one full 52-card deck, five no-limit hands. No blinds or antes. All accumulated chips are available, with no borrowing. Deal two private cards each. Bet preflop and after the flop, turn and river. Check or open from 10, then call, raise or fold when facing a bet. A raise must cover the last full raise except for a short all-in. A checked-through empty pot still counts as a hand.
 
 The last remaining player wins without showing. Otherwise compare the best five cards from the seven available, including the option to play the board. Split identical winning hands. Return unmatched excess and award each side pot only among players who covered it and remain in contention.
@@ -110,10 +122,11 @@ These are paper examples for review, not verified software behavior.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
 - For a 17-second Internal Timer target, 16.8 beats 17.3 on the first attempt. Stop there. In Memory, finding the first matching pair earns another turn. It does not win the duel.
 - In Air Hockey, aiming from the other half is legal. Touching the cup with the balloon is still a foul.
-- If three Air Hockey players start at 50 each and place first, second and third, their balances become 90, 70 and 50 before any other events. The total award is 60 even after a replay.
-- For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. All three matches have winners but the group bet remains unsettled until the tiebreak.
+- If three Air Hockey players start at 50 each and place first, second and third, their balances become 90, 70 and 50 before any other events. The total award is 60.
+- For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. Each receives 20 chips and every spectator gets their stake back.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
-- A 5-5 Memory draw awards 20 each and refunds spectators. A decisive result awards the winner 80.
+- A 5-5 Memory pair draw awards 20 each and refunds spectators. A 5-3-2 trio receives 80, 40 and 0.
+- A 4-4-2 Memory result refunds all bets. At 4-3-3, a 20 bet on the sole winner returns 60 including the stake. Ten pairs cannot be split equally among three players.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. Total chips remain 170.
 
@@ -129,8 +142,8 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Settle how to rank the Air Hockey trio if each player wins once. Confirm whether all three duel games should use the same proportion of the block win award for each place.
-- Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
+- Decide how to resolve identical Internal Timer errors without a draw. Define awards when two Memory players in a trio share first or second place. Spectator returns are settled independently.
+- Review the program with the owner. Confirm the roulette pick limit, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.
