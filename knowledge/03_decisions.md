@@ -171,4 +171,10 @@ Each Internal Timer group draws its own target, shared within the pair or trio. 
 
 The [TV broadcast](02_goals_and_requirements.md) follows organizer actions, with temporary access to standings, program and rules. The lobby uses "Jingle Bets" and "Новогоднее казино". Introduce each game, animate assigned teams, show the duel schedule and introduce each group. Open betting reveals the count only. Closing reveals individual bets. Confirmed results show awards and betting outcomes.
 
-Show two-column standings after each duel and game. Reveal podium places from third to first, then show the podium and final table. Short sound effects can be muted. The optional opening and the timing of the last leaderboard relative to the ceremony remain undecided.
+Show two-column standings after each duel and game. Reveal podium places from third to first, then show the podium and final table. Short sound effects can be muted. The following decision settles the opening and final standings timing.
+
+## 2026-12-29 - Opening, standing changes and awards
+
+Use a 5 to 7 second TV opening with the logo, participant count, nine games, one winner and 50 starting chips. Go directly into the first game introduction. Compare changes in rank and balance with the immediately preceding confirmed result.
+
+The final game is an exception to the usual standings display. Only the organizer can inspect the updated table in the administrative view until the ceremony ends. After tiebreaks, the organizer triggers each place separately, from third to first. Each animation runs automatically. Show the podium before publishing the complete table. See the [broadcast rules and examples](02_goals_and_requirements.md).

@@ -25,7 +25,7 @@ Play in order, one game at a time. Each block starts with a team game, continues
 ### Tournament controls
 
 - The organizer reviews the roster and manually starts the tournament. Players do not have to confirm readiness.
-- After each game, show the result and updated standings. The organizer starts the next game manually. There is no separate tournament pause control.
+- After each game, show the result and updated standings, subject to the final standings restriction below. The organizer starts the next game manually. There is no separate tournament pause control.
 - The organizer may skip any game that has not started. A skipped game grants no awards. Continue in program order. Once a game starts, the skip action is unavailable.
 - Selecting a winner or assigning placements prepares a result. Only explicit organizer confirmation applies it. For duels, follow the betting and start sequence below. For casino games, confirm the physical counts.
 
@@ -150,6 +150,7 @@ The read-only TV automatically follows the organizer's actions. The organizer ca
 ### Registration and introductions
 
 - Display "Jingle Bets" with the subtitle "Новогоднее казино", the registration QR code, registered count, avatars and nicknames. Animate each new arrival briefly.
+- When the tournament starts, play a 5 to 7 second opening with the Jingle Bets logo, actual participant count, "9 игр · 1 победитель" and the 50-chip starting balance. Transition directly into the first game introduction.
 - Introduce every game with its title, a themed illustration, concise rules and available rewards. The organizer advances after explaining the game.
 - Animate the team assignments already calculated by the app, then show both rosters. Preserve balance-based assignments for Minesweeper and Bounce Pong.
 - Before a series of duels, show every pair and trio in playing order. Introduce each group separately before opening its bets.
@@ -159,8 +160,13 @@ The read-only TV automatically follows the organizer's actions. The organizer ca
 - While betting is open, show the opponents' avatars, nicknames, pre-betting ranks and balances, win award, payout multiplier, betting status and number of confirmed bets. Keep bettors, picks, individual stakes and the total staked private until closing.
 - At closing, animate bets into groups under the selected opponents. Show each bettor's avatar, nickname and stake. Play starts on the organizer's separate command.
 - After the organizer confirms a duel, animate the winner and show awards, winning and losing bets and the resulting balance changes.
-- Show updated standings after every duel and every game. Display all ranked players at once in two columns, with rank, avatar, nickname, balance and changes in balance and rank.
-- Once podium ties have been resolved, reveal third, second and first individually with separate animations. Show the podium, then the full final standings.
+- Show updated standings after every duel and game except for the final standings held for the ceremony. Display all ranked players at once in two columns, with rank, avatar, nickname, balance and changes in balance and rank. Compare against the immediately preceding confirmed result. Each settled duel, team game or casino game counts once. Viewing the standings or placing a bet does not reset the comparison.
+
+### Awards ceremony
+
+- After the last game, only the organizer's administrative view can show the updated standings until the ceremony is complete. Apply this restriction to the TV, temporary standings views and participant devices, including after a refresh or reconnect. Keep unrevealed places and rank changes hidden.
+- Resolve any podium ties before the ceremony. The organizer starts each reveal separately in order from third place to second to first. Each animation plays automatically once triggered. Wait for the organizer before revealing the next place.
+- After first place, show the podium. Release the complete final standings on the TV and participant devices after the ceremony.
 
 ### During play
 
@@ -249,7 +255,9 @@ These are paper examples for review, not verified software behavior.
 - A player's battery runs out during a team game. Keep the player on the team, apply the earned award and restore the updated balance on reconnection. Do not record a forfeit.
 - With 16 ranked players, the TV shows all 16 in two columns. Verify the team animation ends on the assigned rosters. A temporary rules view must preserve the active team and score.
 - Two spectators each start at 50. They stake 10 and 20 on opposite players. The TV shows a count of two. A temporary standings view still shows 50 for both. Closing reveals both picks and stakes. If the first pick wins the pair, show changes of +10 and -20 and balances of 60 and 30 before the next duel.
-- Verify muting preserves visual cues, and verify the ordered third, second, first, podium and final table sequence after a contested podium place is decided.
+- Start with 13 registered players. The opening shows 13 players, nine games, one winner and 50 starting chips for 5 to 7 seconds before the first game introduction. Muting must preserve the visual cues.
+- A spectator moves from 50 to 60 and then to 80 after two consecutive winning bets. If their rank changes from sixth to fifth to third, the second update shows +20 chips and a gain of two places. Reopening the table between duels does not change the comparison.
+- Confirm the last game and resolve any podium tie. Check that the organizer sees the final order while a TV standings request and a reconnected player cannot reveal it. Trigger third place and wait past the animation. Second stays hidden until the organizer triggers it. Repeat for first, then show the podium and verify the complete table becomes available to everyone after the ceremony.
 - Check that the organizer can play and manage the game in one interface. A player cannot administer the tournament. The TV link cannot submit a bet or change a result.
 - With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
 - With 13 players numbered from the top, a trio at positions 5, 6 and 7 allows the order (12, 13), (10, 11), (8, 9), (5, 6, 7), (3, 4), (1, 2). A trio starting at position 4 would leave three players above it and is invalid.
@@ -320,7 +328,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Choose between a short tournament opening and proceeding directly to the first game introduction.
-- Resolve whether the last game standings appear before the podium reveal or only after it. Define the participant interface and visibility during the finale.
+- Define the participant interface, including personal balance and transaction visibility during the ceremony.
+- Decide how to identify an early finish before the last game's standings would normally appear. A finish declared after publication cannot undo disclosure.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

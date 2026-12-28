@@ -1,6 +1,6 @@
 # Active context
 
-Choose whether to include a short opening before the first game introduction. Resolve when to show the last standings relative to the podium reveal. Then define the participant interface and visual direction using the [broadcast and game rules](02_goals_and_requirements.md).
+Define the participant interface for players and spectators, including personal bet feedback and what players see while final standings are hidden. Decide how to flag an early finish before the last result is shown. Follow the [broadcast and game rules](02_goals_and_requirements.md), then address visual direction.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 
