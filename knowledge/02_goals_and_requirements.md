@@ -22,7 +22,7 @@ The app assigns every player automatically. The organizer cannot manually change
 
 - With an even count, pair adjacent players from the top of the list.
 - With an odd count, choose one trio of consecutive players that leaves an even number on either side. Among eligible trios, minimize repeat participation from earlier trios in this tournament. Draw randomly among equally suitable candidates. Pair adjacent players above and below the trio.
-- Every player appears in exactly one group per duel game. Each duel ends on the first win, subject to its game-specific scoring and draw rules.
+- Every player appears in exactly one group per duel game. Each match is played to one win. Every completed pair or trio must have exactly one overall winner.
 
 | Players | Team sizes | Duel groups per block |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Start each player at **50** fictional chips. All amounts below already include t
 | Per player | Blocks 1 and 2 | Block 3 |
 | --- | ---: | ---: |
 | Team or duel win | +40 | +80 |
-| Team or pair draw where allowed | +20 | +20 |
+| Team draw where allowed | +20 | +20 |
 | Loss | 0 | 0 |
 | Allowed spectator stakes per duel | 10 or 20 | 10, 20, 30 or 40 |
 
@@ -47,7 +47,7 @@ Every winning teammate receives the full award. Game points, cups and pairs dete
 
 ### Three-player awards
 
-Award chips once per group. First place earns the block win amount, second earns half and third earns zero. Use the team and pair draw row above only for those formats.
+Award chips once per group. First place earns the block win amount, second earns half and third earns zero.
 
 | Game | First | Second | Third |
 | --- | ---: | ---: | ---: |
@@ -55,7 +55,7 @@ Award chips once per group. First place earns the block win amount, second earns
 | Air Hockey | 40 | 20 | 0 |
 | Memory | 80 | 40 | 0 |
 
-Air Hockey has an explicit three-way draw rule below. Internal Timer cannot end in a draw. In a Memory trio, players tied on pairs split the combined awards for the places they occupy equally, without a replay. A tie for first pays 60, 60 and 0. A tie for second pays 80, 20 and 20.
+Only Memory permits a shared second place. The winner receives 80 and the two runners-up receive 20 each. A tie for first always requires a tiebreak.
 
 ### Spectator bets
 
@@ -64,9 +64,8 @@ Open betting only for the upcoming duel, immediately before it starts. Each spec
 1. **Confirm.** Deduct the stake immediately from the bettor's available balance. Until closing, only the bettor can see their bet. The organizer has no privileged view. Public balances and standings must not expose another player's open stake.
 2. **Edit or cancel.** While betting is open the bettor can change the pick or amount, or cancel. Adjust the available balance by the difference when editing and restore the current stake on cancellation.
 3. **Close.** The organizer manually closes betting before play. There is no automatic countdown. Lock all picks and amounts, then show all confirmed bets on the TV with the bettor, pick and stake.
-4. **Settle.** Confirmation of the result by the organizer automatically settles bets once. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
-
-**Draws under review.** The existing rule refunds all bets if a pair draws or a trio shares first place. A sole winner with tied runners-up is a decisive betting result. See the open decision below before implementing draw settlement.
+4. **Replay if needed.** A tie for first keeps the same duel open with all original bets locked. A replay or tiebreak never reopens betting. No new, changed or cancelled bets, additional debits, refunds, awards or payouts are allowed during the replay.
+5. **Settle.** The organizer confirms the final result with a single winner. Award placements and settle all bets automatically, once per duel. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
 
 ### Casino accounting
 
@@ -104,7 +103,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    Touching the cup with a hand or balloon and blowing directly on it by mouth are fouls. On a player's first foul, warn that player and restore the cup to its previous position. A second foul by that player loses the match.
 
-   In a trio, play all three pairings once, each to one win over one shared cup. Rank players by wins. If everyone wins once, the group ends in a draw. Award 20 chips to each player and refund every spectator stake. Do not repeat the round.
+   In a trio, play all three pairings once, each to one win over one shared cup. Rank players by wins. If everyone wins once, discard that round's scores and replay all three pairings. Repeat until the round has one winner. Only the decisive round counts for placements and the 40, 20 and 0 awards.
 
    Each spectator may place one bet on the overall winner before the first match. There are no separate bets on individual matches or replays.
 6. **Blackjack.** Play five hands at one table. Before each deal, each player may skip that hand or stake 10 or 20 chips from their balance. Skipping costs nothing and does not prevent joining a later hand. The organizer deals all five hands and may play a personal hand. The house has a separate hand and chip bank. Only the organizer's personal bets affect their tournament balance.
@@ -116,7 +115,9 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 3
 
 7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
-8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. A 5-5 result in a two-player game is a draw. Settle all bets before poker.
+8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. If two players share second place, split their awards without replaying.
+
+   **Mini Memory.** For a 5-5 pair or two players tied for first in a trio (5-5-0 or 4-4-2), only those two players play a fresh board of three pairs (six cards) under the same matching rules. The first to collect two pairs wins. Keep third place fixed in a trio. Settle all bets before poker.
 9. **Texas Hold'em.** One table, one full 52-card deck, five no-limit hands. No blinds or antes. All accumulated chips are available, with no borrowing. The organizer deals all five hands. Track only who acts first. Choose the first player at random for the opening hand and rotate the first action clockwise from hand to hand. The same player acts first on every betting round of that hand. If they have folded or gone all-in, start with the next player clockwise who can act. There is no decision clock or automatic action for taking time.
 
    Deal two private cards each. Bet preflop and after the flop, turn and river. Burn one card face down immediately before dealing each of the flop, turn and river. Check or open from 10, then call, raise or fold when facing a bet. A raise must cover the last full raise except for a short all-in. A checked-through empty pot still counts as a hand.
@@ -151,12 +152,12 @@ These are paper examples for review, not verified software behavior.
 - In Memory, finding the first matching pair earns another turn. It does not win the duel.
 - In Air Hockey, aiming from the other half is legal. Touching the cup with the balloon is still a foul.
 - If three Air Hockey players start at 50 each and place first, second and third, their balances become 90, 70 and 50 before any other events. The total award is 60.
-- For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. Each receives 20 chips and every spectator gets their stake back.
+- For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. Replay all three matches. If the next round ends with two wins for B, one for A and none for C, award B 40, A 20 and C 0. Settle bets on B as the winner only once.
 - From 50, confirming a bet of 20 leaves 30 available. Changing only the pick leaves 30. Reducing the stake to 10 leaves 40. Cancelling restores 50. None of these changes reveals the stake to other players before closing.
 - The organizer cannot inspect other bets while betting is open. After closing, reject a late edit or cancellation. If both spectators bet 10 on the losing player and nobody backs the winner, the house keeps 20 without increasing the next payout.
-- From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
-- A 5-5 Memory pair draw awards 20 each and refunds spectators. A 5-3-2 trio receives 80, 40 and 0.
-- A 4-4-2 Memory result pays 60, 60 and 0 and refunds all bets. A 4-3-3 result pays 80, 20 and 20. A 20 bet on that sole winner returns 60 including the stake. Ten pairs cannot be split equally among three players.
+- From 50, a 20 bet in a pair leaves 70 on a win or 30 on a loss. The available balance stays at 30 throughout any tiebreak. In a trio a correct pick leaves 90. A repeated result must not pay twice.
+- At 5-5, Mini Memory decides the pair's 80 and 0 awards. A correct 20 bet returns 40.
+- At 4-4-2 or 5-5-0, the Mini Memory winner receives 80, the runner-up 40 and the third player 0. At 4-3-3, award 80, 20 and 20 immediately. In either case a correct 20 bet returns 60 because the original group was a trio.
 - A player with 50 may skip all five roulette draws and finish with 50. After skipping the first draw, the player may bet 10 on hearts in the second. A second pick on red in that draw is invalid. A heart leaves 80, any other suit leaves 40.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - In Blackjack the organizer starts with 50 and stakes 20. Their 19 beats the house's 18. Two other players lose 20 and 10. The organizer finishes with 70. The house nets 10 separately. Skipping the next hand leaves the organizer at 70 even while dealing.
@@ -179,7 +180,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 ## Open requirements
 
 - Decide how to manage turn order in unequal teams and resolve disputed results.
-- Resolve whether decisive winners should replace the currently recorded Air Hockey trio draw, Memory pair draw and shared first place in Memory. Confirm how to resolve each case and whether shared second place remains allowed.
 - Define voids, result corrections and reconciliation of physical count discrepancies.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

@@ -1,6 +1,6 @@
 # Active context
 
-Resolve whether every [duel](02_goals_and_requirements.md) must produce a sole winner. Review the Air Hockey three-way cycle and Memory ties for first separately from a shared second place. Confirm bet handling during any tiebreak. Then address voids and result corrections.
+Resolve [voids and result corrections](02_goals_and_requirements.md) with the owner. Distinguish an unfinished duel with locked bets from a cancelled event. Cover corrections before and after winnings are spent.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 

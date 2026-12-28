@@ -25,7 +25,7 @@ The owner ruled out a floor lane. This supersedes Cup Bowling and its frame coun
 
 ## 2026-12-27 - Balloon match and trio format
 
-The owner selected one win per match, an uninflated start and a round robin for a trio. Inflation speed is part of play. Each player in a trio faces both opponents, so three matches can produce a three-way tie. The tiebreak method remains open.
+The owner selected one win per match, an uninflated start and a round robin for a trio. Inflation speed is part of play. Each player in a trio faces both opponents, so three matches can produce a three-way tie. The replay rule below resolves this case.
 
 ## 2026-12-27 - Select Minesweeper for game 4
 
@@ -59,13 +59,13 @@ The first win now decides every duel. This supersedes the two-win target in Inte
 
 The two opponents must be able to counter each other's moves on the same cup. Solo time trials and parallel races with separate cups remove that interaction and are excluded from the trio format.
 
-## 2026-12-28 - Confirm trio awards and betting outcomes
+## 2026-12-28 - Confirm trio awards and betting outcomes (first-place draws superseded)
 
 All three duel games use the full, half and zero placement awards in the [rules](02_goals_and_requirements.md). A shared first place refunds every spectator. A sole winner settles bets normally even when second place is shared.
 
 Air Hockey keeps the three head-to-head matches. One win each ends the group with 20 chips each and refunds. This supersedes the proposed tiebreak and round replay. Internal Timer no longer permits a final draw after equal errors. Memory uses all ten pairs, so its trio can have a two-way tie but never a three-way tie.
 
-## 2026-12-28 - Resolve Memory and Internal Timer ties
+## 2026-12-28 - Resolve Memory and Internal Timer ties (Memory first-place draws superseded)
 
 In a Memory trio, tied players share the awards for their places equally. The trio always receives 120 chips in total. The two-player 5-5 draw and spectator settlement rules stay unchanged. In Internal Timer, only players with the same absolute error replay against a new target until their places are distinct. See the [rules and examples](02_goals_and_requirements.md).
 
@@ -93,4 +93,8 @@ The owner ruled out manual changes to group membership. Beer Pong keeps a random
 
 ## 2026-12-28 - Spectator betting and settlement
 
-Betting runs one duel at a time. A confirmed bet immediately reduces available chips and remains editable or cancellable until the organizer manually closes betting. The organizer has the same betting and privacy rules as other players. Bets become visible on the TV only after closing. Confirming the result settles all bets automatically. The house keeps losing stakes, including when the winner had no backers. The owner reopened [draw settlement](02_goals_and_requirements.md) for review.
+Betting runs one duel at a time. A confirmed bet immediately reduces available chips and remains editable or cancellable until the organizer manually closes betting. The organizer has the same betting and privacy rules as other players. Bets become visible on the TV only after closing. Confirming the result settles all bets automatically. The house keeps losing stakes, including when the winner had no backers. The subsequent decision below resolves tied leads.
+
+## 2026-12-28 - Require one winner for every completed duel
+
+This supersedes the earlier awards and refunds for tied first place. Replay the full Air Hockey round robin if each player wins once. In Memory, tied leaders play Mini Memory while tied runners-up still share second place. Internal Timer keeps its existing replay procedure. The [original bets](02_goals_and_requirements.md) stay locked under the original pair or trio multiplier until a final result is confirmed. Settle once. Team games and Blackjack keep their existing tie rules.
