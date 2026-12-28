@@ -164,3 +164,11 @@ Keep the Russian titles in the [program](02_goals_and_requirements.md), includin
 The optional poker tool uses contributions, folds and manually ranked hands, including ties. It distributes physical chips without entering cards or changing digital balances.
 
 Internal Timer draws whole seconds from 10 to 60 inclusive. The organizer starts play without readiness confirmations. Compare attempts to hundredths and reveal all results together on the TV after everyone in the attempt has stopped. The target policy across groups and handling of missing attempts remain open.
+
+## 2026-12-29 - Timer scope and TV broadcast
+
+Each Internal Timer group draws its own target, shared within the pair or trio. Omit special technical recovery for incomplete attempts. The normal tied-result replay still applies.
+
+The [TV broadcast](02_goals_and_requirements.md) follows organizer actions, with temporary access to standings, program and rules. The lobby uses "Jingle Bets" and "Новогоднее казино". Introduce each game, animate assigned teams, show the duel schedule and introduce each group. Open betting reveals the count only. Closing reveals individual bets. Confirmed results show awards and betting outcomes.
+
+Show two-column standings after each duel and game. Reveal podium places from third to first, then show the podium and final table. Short sound effects can be muted. The optional opening and the timing of the last leaderboard relative to the ceremony remain undecided.

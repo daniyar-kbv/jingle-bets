@@ -143,6 +143,39 @@ The digital balance is the tournament record. Before each casino game, give each
 - No manual balance adjustments are permitted. Confirming a physical casino count is a specific settlement step, not a general balance editor.
 - Players can see only their own transaction history. The organizer can see all transaction histories. This access must not reveal anyone else's open bets before betting closes. The TV still shows the current duel's bets after closing.
 
+## TV broadcast
+
+The read-only TV automatically follows the organizer's actions. The organizer can temporarily show the standings, program or current rules without changing play, locking bets or disclosing open stakes. Use short sound effects that can be muted for arrivals, draws, betting close, result reveals and awards.
+
+### Registration and introductions
+
+- Display "Jingle Bets" with the subtitle "Новогоднее казино", the registration QR code, registered count, avatars and nicknames. Animate each new arrival briefly.
+- Introduce every game with its title, a themed illustration, concise rules and available rewards. The organizer advances after explaining the game.
+- Animate the team assignments already calculated by the app, then show both rosters. Preserve balance-based assignments for Minesweeper and Bounce Pong.
+- Before a series of duels, show every pair and trio in playing order. Introduce each group separately before opening its bets.
+
+### Bets and results
+
+- While betting is open, show the opponents' avatars, nicknames, pre-betting ranks and balances, win award, payout multiplier, betting status and number of confirmed bets. Keep bettors, picks, individual stakes and the total staked private until closing.
+- At closing, animate bets into groups under the selected opponents. Show each bettor's avatar, nickname and stake. Play starts on the organizer's separate command.
+- After the organizer confirms a duel, animate the winner and show awards, winning and losing bets and the resulting balance changes.
+- Show updated standings after every duel and every game. Display all ranked players at once in two columns, with rank, avatar, nickname, balance and changes in balance and rank.
+- Once podium ties have been resolved, reveal third, second and first individually with separate animations. Show the podium, then the full final standings.
+
+### During play
+
+| Game | TV content |
+| --- | --- |
+| Rum Pong | Team rosters and awards |
+| Internal Timer | Opponents, target and attempt status. Hide elapsed time and reveal results together after all contestants stop. |
+| Card Roulette | Betting options and payout multipliers |
+| Minesweeper | Scores, active team, turns and scouting requests remaining |
+| Air Hockey | Opponents, revealed bets and individual match results in a trio |
+| Blackjack | Short rules, allowed stakes and payouts |
+| Bounce Pong | Scores, active team and remaining cups by value |
+| Memory | Opponents, starting player and revealed bets |
+| Texas Hold'em | Hand rankings and betting rules |
+
 ## Game rules
 
 The schedule and amounts above incorporate the later roster and scoring decisions. The procedures below retain the earlier guide where unchanged. See [decisions](03_decisions.md) for revisions and the open questions below for unresolved cases.
@@ -150,7 +183,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 1
 
 1. **Rum Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
-2. **Internal Timer.** The app selects a random whole number of seconds from 10 through 60 inclusive. Announce the same target to everyone competing in that attempt. The organizer starts the stopwatches together without waiting for readiness confirmations. Players stop by feel with elapsed time hidden. Each gets one attempt. Measure and compare to the nearest hundredth of a second. Reveal the group's results together on the TV only after every competing player has stopped. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed.
+2. **Internal Timer.** The app draws a random whole number of seconds from 10 through 60 inclusive separately for each pair or trio. Everyone in that group shares the target for the attempt. The organizer starts the stopwatches together without waiting for readiness confirmations. Players stop by feel with elapsed time hidden. Each gets one attempt. Measure and compare to the nearest hundredth of a second. Reveal the group's results together on the TV only after every competing player has stopped. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed. There is no dedicated technical failure flow, manual time entry or restart control for a missing attempt.
 3. **Card Roulette.** Play five draws with a standard 52-card deck. Before each reveal, each player may skip the draw or stake exactly 10 chips on one color, one suit or one rank. Only one bet per player is allowed across all categories in that draw. Skipping leaves the balance unchanged and the player may bet on a later draw if funded. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement.
 
 ### Block 2
@@ -214,6 +247,9 @@ These are paper examples for review, not verified software behavior.
 - Reopen the app on the original device with a bet pending. The same player and bet return without an extra 50 chips or another debit. A different device cannot take over that player, even with organizer assistance.
 - The organizer starts after reviewing the roster. A new registration through the same player link during Internal Timer is pending until approved. Approval gives the player 50 once. They can immediately stake 10 on an open pair. A winning pick leaves 60 for Card Roulette. They play no Internal Timer duel. Restoring a withdrawn player with 35 retains 35.
 - A player's battery runs out during a team game. Keep the player on the team, apply the earned award and restore the updated balance on reconnection. Do not record a forfeit.
+- With 16 ranked players, the TV shows all 16 in two columns. Verify the team animation ends on the assigned rosters. A temporary rules view must preserve the active team and score.
+- Two spectators each start at 50. They stake 10 and 20 on opposite players. The TV shows a count of two. A temporary standings view still shows 50 for both. Closing reveals both picks and stakes. If the first pick wins the pair, show changes of +10 and -20 and balances of 60 and 30 before the next duel.
+- Verify muting preserves visual cues, and verify the ordered third, second, first, podium and final table sequence after a contested podium place is decided.
 - Check that the organizer can play and manage the game in one interface. A player cannot administer the tournament. The TV link cannot submit a bet or change a result.
 - With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
 - With 13 players numbered from the top, a trio at positions 5, 6 and 7 allows the order (12, 13), (10, 11), (8, 9), (5, 6, 7), (3, 4), (1, 2). A trio starting at position 4 would leave three players above it and is invalid.
@@ -231,6 +267,7 @@ These are paper examples for review, not verified software behavior.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
 - A Rum Pong draw entered without a throw log awards 20 to each eligible player on confirmation.
+- Draw once for a pair and again for the following trio. Each draw applies to all players in its own group. Independent draws may coincide.
 - Accept both 10 and 60 seconds as timer targets. For a target of 17, keep 16.80 hidden while the opponent is running. After the opponent stops at 17.30, reveal both results together. Errors of 0.20 and 0.30 put the first player ahead.
 - After the third 5-point hit against one side in Bounce Pong, disable that value against that side only. Undoing the hit restores one 5-point target, the previous score and the active team.
 - At 24 to 24 with equal throws, a 1-point hit gives the first team 25. Allow the reply. If the second team hits for 2, propose a 26 to 25 win for the second team.
@@ -283,7 +320,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Clarify whether all Internal Timer groups receive the same initial target or each group draws its own. Decide how to handle an unavailable stopwatch or a missing result.
-- Define TV and player screen content and transitions, preserving the agreed betting and timer disclosure rules.
+- Choose between a short tournament opening and proceeding directly to the first game introduction.
+- Resolve whether the last game standings appear before the podium reveal or only after it. Define the participant interface and visibility during the finale.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

@@ -6,6 +6,8 @@ The [program](02_goals_and_requirements.md) now includes Minesweeper in block 2.
 
 Registration, late entry, interface language, organizer controls in the player view and read-only TV access are agreed. Automatic return is limited to the original device. Late entry by approval, immediate betting access and continued physical play during battery loss are agreed. Tournament controls include manual progression, separate closing and start actions for duels, result confirmation, skipping unstarted games and reopening after a confirmed finish.
 
-The nine Russian titles, game inputs, podium calculations and sequential undo are recorded. Minesweeper and Bounce Pong scoring controls, poker payout inputs, timer range, start, precision and group reveal are agreed. Target reuse across groups, missing timer results, organizer device downtime and screen visibility remain open. See the [decision history](03_decisions.md) for the changes.
+The nine Russian titles, game inputs, podium calculations and sequential undo are recorded. Minesweeper and Bounce Pong scoring controls, poker payout inputs, timer range, start, precision and group reveal are agreed. Each pair or trio draws its own timer target. There is no dedicated fallback for a missing time. If a stopwatch result is lost, the usual group reveal may be blocked.
+
+The TV content, betting disclosures, two-column standings, awards sequence and sound controls are agreed. The opening, last leaderboard timing, participant interface and organizer device downtime remain open. See the [decision history](03_decisions.md) for the changes.
 
 The examples are proposed checks. Full tournament rehearsal, exception handling and owner acceptance remain open. No technical stack, approved design, implementation, runtime verification, deployment or release exists yet.

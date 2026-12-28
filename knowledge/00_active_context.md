@@ -1,6 +1,6 @@
 # Active context
 
-Define what the read-only TV shows from registration through the podium. Respect the [rules](02_goals_and_requirements.md) for hidden bets, timer results and organizer-controlled transitions. Clarify whether different Internal Timer groups share one target and how to handle a missing attempt.
+Choose whether to include a short opening before the first game introduction. Resolve when to show the last standings relative to the podium reveal. Then define the participant interface and visual direction using the [broadcast and game rules](02_goals_and_requirements.md).
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 
