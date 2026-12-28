@@ -103,4 +103,10 @@ This supersedes the earlier awards and refunds for tied first place. Replay the 
 
 Undo is limited to the latest result before the next event and reverses the whole settlement. There are no direct chip adjustments. Casino reconciliation uses actual closing counts, a preview of changes and organizer confirmation. Players see their own transaction histories and the organizer sees all, subject to open bet privacy.
 
-Defer an unavailable duel to the end of the current game. A player who still cannot participate forfeits so play can continue. The [rules](02_goals_and_requirements.md) distinguish this from permanent withdrawal, whose consequences remain open.
+Defer an unavailable duel to the end of the current game. A player who still cannot participate forfeits so play can continue. The [rules](02_goals_and_requirements.md) distinguish temporary absence from withdrawal.
+
+## 2026-12-28 - Absence, forfeit and restoration
+
+The organizer may postpone the same duel repeatedly within its game. A postponement refunds bets and a forfeit pays the winner as usual. A trio reduced to a pair keeps its existing bets. A temporary break during a team game preserves eligibility. The organizer can exclude nonparticipants from that game's award.
+
+Withdrawal preserves the roster for the current game, removes the player from future assignments and standings, and retains balances and history. The organizer can restore the player at any time. Open and closed spectator bets have different settlement rules. The [withdrawal procedures](02_goals_and_requirements.md) also cover each physical casino game.

@@ -14,7 +14,7 @@ Play in order, one game at a time. Each block starts with a team game, continues
 
 ### Team and duel assignments
 
-The app assigns every player automatically. The organizer cannot manually change teams, pairs or trios, even before play. A zero balance does not prevent participation. Players can decline or substitute drinks without affecting their scores.
+The app assigns every active player automatically. The organizer cannot manually change teams, pairs or trios, even before play. A zero balance does not prevent participation. Players can decline or substitute drinks without affecting their scores.
 
 **Teams.** Use two teams with sizes differing by at most one. Draw the Beer Pong teams at random. Before Minesweeper and again before Bounce Pong, choose a split that minimizes the absolute difference between the two teams' total current chip balances, subject to the size rule. Previous teammates have no bearing on the choice, even when several splits are equally balanced.
 
@@ -22,7 +22,7 @@ The app assigns every player automatically. The organizer cannot manually change
 
 - With an even count, pair adjacent players from the top of the list.
 - With an odd count, choose one trio of consecutive players that leaves an even number on either side. Among eligible trios, minimize repeat participation from earlier trios in this tournament. Draw randomly among equally suitable candidates. Pair adjacent players above and below the trio.
-- Every player appears in exactly one group per duel game. Each match is played to one win. Every completed pair or trio must have exactly one overall winner.
+- Every player active at assignment appears in exactly one group per duel game. Each match is played to one win. Every completed pair or trio must have exactly one overall winner.
 
 | Players | Team sizes | Duel groups per block |
 | --- | --- | --- |
@@ -32,9 +32,30 @@ The app assigns every player automatically. The organizer cannot manually change
 | 15 | 7 and 8 | 6 pairs and 1 trio |
 | 16 | 8 and 8 | 8 pairs |
 
-### Unavailable players
+### Temporary absence
 
-If a duel cannot proceed as scheduled, move it to the end of the current duel game. Keep the assigned opponents and continue with the next group. The organizer cannot simply cancel the duel. A player who cannot participate when the deferred duel is due forfeits. A temporary absence from one duel does not itself establish permanent withdrawal.
+**Team games.** A team can continue while a player steps away. A player who participated remains eligible for the team award. After play, the organizer can mark a player who did not participate in that game. Exclude that player from its awards without changing team membership or editing the balance directly.
+
+**Postponements.** Move an unavailable duel to the end of the current duel game, keeping its assigned opponents. The organizer can do this repeatedly within that game. Refund any stakes already taken for the postponed duel. Open a fresh betting window just before it is played. A postponement is distinct from a tied result, which keeps its original bets locked.
+
+**Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award, absent players receive zero and existing bets settle on the winner as usual.
+
+| Available players in an assigned trio | Outcome |
+| --- | --- |
+| Three | Play the scheduled trio. |
+| Two | Play a pair for the full win award. The loser and absent player receive zero. Keep existing bets. |
+| One | Award a win by forfeit and settle existing bets. |
+| None | Award no chips to any of the three. |
+
+### Withdrawal and return
+
+The organizer confirms a player's withdrawal. Keep previous results, transaction history and the player's balance. Exclude the withdrawn player from competitive standings and podium eligibility. Keep existing assignments for the current game and apply the absence rules. Form subsequent teams and duel groups from active players only, even if the count falls below 12. Withdrawn players do not enter new games, bet or receive new awards.
+
+- Cancel and refund the departing spectator's own bets if betting is still open. Settle already locked bets with the duel. Freeze the balance after outstanding settlements.
+- In Card Roulette, settle the current draw. In Blackjack, finish the hand and automatically stand if the player leaves before completing their turn.
+- In poker, fold a departing player's live hand and keep committed chips in the pot. An all-in hand stays eligible through settlement.
+- For all three casino games, after the current draw or hand, record the player's remaining physical balance, collect those chips and exclude them from later hands. Include that count only once in reconciliation.
+- The organizer may restore a withdrawn player at any time with their saved balance and history. Restoration is independent of the latest-result undo window.
 
 ## Individual balances
 
@@ -47,7 +68,7 @@ Start each player at **50** fictional chips. All amounts below already include t
 | Loss | 0 | 0 |
 | Allowed spectator stakes per duel | 10 or 20 | 10, 20, 30 or 40 |
 
-Every winning teammate receives the full award. Game points, cups and pairs determine the result only. Casino games use the players' own balances and pay no extra placement award.
+Every participating teammate on the winning side receives the full award. Game points, cups and pairs determine the result only. Casino games use the players' own balances and pay no extra placement award.
 
 ### Three-player awards
 
@@ -136,7 +157,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 ### Final standings
 
-Rank players by final chip balance after poker. End poker early if one player holds all chips. Award first, second and third place to one player each. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
+Rank active players by final chip balance after poker. End poker early if one player holds all chips still in play. Award first, second and third place to one player each. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
 
 For each contested podium place, the organizer announces a length in centimeters. Contenders take turns extending a measuring tape without seeing the scale. The organizer may announce each absolute error immediately after the attempt. The smallest absolute error wins that place. If several players share the smallest error, only those players repeat with a new target until one wins. Keep settled places and chip balances unchanged. If another podium place is still contested, resolve it among the remaining eligible players.
 
@@ -169,6 +190,10 @@ These are paper examples for review, not verified software behavior.
 - At 5-5, Mini Memory decides the pair's 80 and 0 awards. A correct 20 bet returns 40.
 - At 4-4-2 or 5-5-0, the Mini Memory winner receives 80, the runner-up 40 and the third player 0. At 4-3-3, award 80, 20 and 20 immediately. In either case a correct 20 bet returns 60 because the original group was a trio.
 - A player with 50 may skip all five roulette draws and finish with 50. After skipping the first draw, the player may bet 10 on hearts in the second. A second pick on red in that draw is invalid. A heart leaves 80, any other suit leaves 40.
+- If a teammate stepped away after participating, a block 2 team win pays 40. A teammate marked as a nonparticipant receives zero. Neither case changes the team roster.
+- A 20 stake from 50 leaves 30. Postponement restores 50 once. A fresh 20 bet on A in a pair locks before B withdraws. When A wins by forfeit, the bettor finishes with 70.
+- If a spectator leaves with the same bet still open, refund it and preserve 50. If the bet was locked and wins, preserve 70 after settlement. Do not rank that player while withdrawn.
+- If 12 players started and one withdraws, keep existing assignments. The next team game has five and six players. The next duel game has four pairs and one trio if the roster stays at 11.
 - A spectator starts with 50 and stakes 20 on A. Confirming A as the pair winner leaves 70. Undoing that confirmation restores 30 available with 20 still committed. Correcting the winner to B leaves 30. The original award to A must also be reversed. Reject undo after the next event starts.
 - A player issued 80 casino chips returns 65. Show a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
 - A player cannot inspect a rival's transaction history, even after the TV reveals a bet. The organizer's history view cannot expose that bet before closing.
@@ -193,6 +218,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 ## Open requirements
 
 - Decide how to manage turn order in unequal teams and resolve disputed results.
-- Settle how postponements and forfeits affect existing bets, awards and incomplete groups. Define permanent withdrawal during a team game, duel or casino hand, including future eligibility, balances and final standings.
+- Confirm the cutoff for further postponement, treatment of bets when nobody is available, the odds for a trio reduced to a pair and when betting closes if the winner is already known.
+- Confirm return timing for fixed groups and the treatment of a withdrawal between participation and a team award.
 - Define the event boundary for undo, registration access and remaining screen visibility rules.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
