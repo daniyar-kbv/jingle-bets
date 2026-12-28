@@ -90,3 +90,7 @@ The podium has three distinct places. The organizer may announce each length err
 ## 2026-12-28 - Automatic team and duel assignments
 
 The owner ruled out manual changes to group membership. Beer Pong keeps a random draw. Later teams minimize the difference in total balances within the required sizes, without a preference for new teammates. The [assignment rules](02_goals_and_requirements.md) fix each duel schedule before play so bets cannot change opponents. Random ordering resolves tied balances for pairing. Trio selection preserves adjacent pairs and minimizes repeat participation. The leaders play last.
+
+## 2026-12-28 - Spectator betting and settlement
+
+Betting runs one duel at a time. A confirmed bet immediately reduces available chips and remains editable or cancellable until the organizer manually closes betting. The organizer has the same betting and privacy rules as other players. Bets become visible on the TV only after closing. Confirming the result settles all bets automatically. The house keeps losing stakes, including when the winner had no backers. The owner reopened [draw settlement](02_goals_and_requirements.md) for review.

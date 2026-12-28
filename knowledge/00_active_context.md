@@ -1,6 +1,6 @@
 # Active context
 
-Confirm the [spectator betting rules](02_goals_and_requirements.md) from opening a duel for bets through closing and settlement. Cover changes and cancellations, stake availability and the organizer's own bets. Keep the duel schedule fixed during play.
+Resolve whether every [duel](02_goals_and_requirements.md) must produce a sole winner. Review the Air Hockey three-way cycle and Memory ties for first separately from a shared second place. Confirm bet handling during any tiebreak. Then address voids and result corrections.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 

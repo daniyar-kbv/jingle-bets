@@ -59,9 +59,14 @@ Air Hockey has an explicit three-way draw rule below. Internal Timer cannot end 
 
 ### Spectator bets
 
-Before each duel starts, spectators may each place one electronic bet on its winner. No bets on one's own duel, team games or casino games. There is no cap on the number of eligible duels a spectator can back. Settled returns can fund the next bet.
+Open betting only for the upcoming duel, immediately before it starts. Each spectator may place one electronic bet on the winner. The organizer may bet under the same rules. Nobody may bet on their own pair or trio, a team game or a casino game. There is no cap on the number of eligible duels a spectator can back.
 
-The return **includes the stake**. A correct pick returns twice the stake in a pair or three times in a trio. A wrong pick loses the stake. Refund all bets on a drawn pair or a trio with shared first place, including bets on a lower finisher. A sole trio winner pays 3x to correct picks even if the other two players tie for second.
+1. **Confirm.** Deduct the stake immediately from the bettor's available balance. Until closing, only the bettor can see their bet. The organizer has no privileged view. Public balances and standings must not expose another player's open stake.
+2. **Edit or cancel.** While betting is open the bettor can change the pick or amount, or cancel. Adjust the available balance by the difference when editing and restore the current stake on cancellation.
+3. **Close.** The organizer manually closes betting before play. There is no automatic countdown. Lock all picks and amounts, then show all confirmed bets on the TV with the bettor, pick and stake.
+4. **Settle.** Confirmation of the result by the organizer automatically settles bets once. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
+
+**Draws under review.** The existing rule refunds all bets if a pair draws or a trio shares first place. A sole winner with tied runners-up is a decisive betting result. See the open decision below before implementing draw settlement.
 
 ### Casino accounting
 
@@ -147,6 +152,8 @@ These are paper examples for review, not verified software behavior.
 - In Air Hockey, aiming from the other half is legal. Touching the cup with the balloon is still a foul.
 - If three Air Hockey players start at 50 each and place first, second and third, their balances become 90, 70 and 50 before any other events. The total award is 60.
 - For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. Each receives 20 chips and every spectator gets their stake back.
+- From 50, confirming a bet of 20 leaves 30 available. Changing only the pick leaves 30. Reducing the stake to 10 leaves 40. Cancelling restores 50. None of these changes reveals the stake to other players before closing.
+- The organizer cannot inspect other bets while betting is open. After closing, reject a late edit or cancellation. If both spectators bet 10 on the losing player and nobody backs the winner, the house keeps 20 without increasing the next payout.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
 - A 5-5 Memory pair draw awards 20 each and refunds spectators. A 5-3-2 trio receives 80, 40 and 0.
 - A 4-4-2 Memory result pays 60, 60 and 0 and refunds all bets. A 4-3-3 result pays 80, 20 and 20. A 20 bet on that sole winner returns 60 including the stake. Ten pairs cannot be split equally among three players.
@@ -172,6 +179,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 ## Open requirements
 
 - Decide how to manage turn order in unequal teams and resolve disputed results.
-- Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
+- Resolve whether decisive winners should replace the currently recorded Air Hockey trio draw, Memory pair draw and shared first place in Memory. Confirm how to resolve each case and whether shared second place remains allowed.
+- Define voids, result corrections and reconciliation of physical count discrepancies.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
