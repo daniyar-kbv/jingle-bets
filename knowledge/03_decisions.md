@@ -68,3 +68,7 @@ Air Hockey keeps the three head-to-head matches. One win each ends the group wit
 ## 2026-12-28 - Resolve Memory and Internal Timer ties
 
 In a Memory trio, tied players share the awards for their places equally. The trio always receives 120 chips in total. The two-player 5-5 draw and spectator settlement rules stay unchanged. In Internal Timer, only players with the same absolute error replay against a new target until their places are distinct. See the [rules and examples](02_goals_and_requirements.md).
+
+## 2026-12-28 - Optional Card Roulette bets
+
+The owner confirmed a maximum of one 10-chip bet per player per draw. A player can skip any or all draws. This supersedes mandatory participation in the original guide. The [casino entry credit](02_goals_and_requirements.md) still applies once before the game. Skipping a draw does not trigger another credit.

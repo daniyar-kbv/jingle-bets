@@ -65,7 +65,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 1. **Beer Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
 2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed.
-3. **Card Roulette.** Five draws from a standard deck. Before each reveal, stake exactly 10 per selected outcome. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement. The guide describes a single pick per player. Confirm the pick limit before implementing it.
+3. **Card Roulette.** Play five draws with a standard 52-card deck. Before each reveal, each player may skip the draw or stake exactly 10 chips on one color, one suit or one rank. Only one bet per player is allowed across all categories in that draw. Skipping leaves the balance unchanged and the player may bet on a later draw if funded. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement.
 
 ### Block 2
 
@@ -129,6 +129,7 @@ These are paper examples for review, not verified software behavior.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
 - A 5-5 Memory pair draw awards 20 each and refunds spectators. A 5-3-2 trio receives 80, 40 and 0.
 - A 4-4-2 Memory result pays 60, 60 and 0 and refunds all bets. A 4-3-3 result pays 80, 20 and 20. A 20 bet on that sole winner returns 60 including the stake. Ten pairs cannot be split equally among three players.
+- A player with 50 may skip all five roulette draws and finish with 50. After skipping the first draw, the player may bet 10 on hearts in the second. A second pick on red in that draw is invalid. A heart leaves 80, any other suit leaves 40.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. Total chips remain 170.
 
@@ -144,7 +145,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Review the program with the owner. Confirm the roulette pick limit, tied estimates, dealer rotation and indivisible pot remainders.
+- Review the program with the owner. Confirm how to handle tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.
