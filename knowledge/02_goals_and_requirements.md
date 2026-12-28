@@ -102,9 +102,11 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
 8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. A 5-5 result in a two-player game is a draw. Settle all bets before poker.
-9. **Texas Hold'em.** One table, one full 52-card deck, five no-limit hands. No blinds or antes. All accumulated chips are available, with no borrowing. Deal two private cards each. Bet preflop and after the flop, turn and river. Check or open from 10, then call, raise or fold when facing a bet. A raise must cover the last full raise except for a short all-in. A checked-through empty pot still counts as a hand.
+9. **Texas Hold'em.** One table, one full 52-card deck, five no-limit hands. No blinds or antes. All accumulated chips are available, with no borrowing. The organizer deals all five hands. Track only who acts first. Choose the first player at random for the opening hand and rotate the first action clockwise from hand to hand. There is no decision clock or automatic action for taking time.
 
-The last remaining player wins without showing. Otherwise compare the best five cards from the seven available, including the option to play the board. Split identical winning hands. Return unmatched excess and award each side pot only among players who covered it and remain in contention.
+   Deal two private cards each. Bet preflop and after the flop, turn and river. Burn one card face down immediately before dealing each of the flop, turn and river. Check or open from 10, then call, raise or fold when facing a bet. A raise must cover the last full raise except for a short all-in. A checked-through empty pot still counts as a hand.
+
+   The last remaining player wins without showing. Otherwise compare the best five cards from the seven available, including the option to play the board. Return unmatched excess and award each side pot only among players who covered it and remain in contention. Split each pot equally among its tied winners when possible. Chips worth 5 are available for making change.
 
 ### Tournament winner
 
@@ -136,6 +138,8 @@ These are paper examples for review, not verified software behavior.
 - A player with 50 may skip all five roulette draws and finish with 50. After skipping the first draw, the player may bet 10 on hearts in the second. A second pick on red in that draw is invalid. A heart leaves 80, any other suit leaves 40.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - In Blackjack the organizer starts with 50 and stakes 20. Their 19 beats the house's 18. Two other players lose 20 and 10. The organizer finishes with 70. The house nets 10 separately. Skipping the next hand leaves the organizer at 70 even while dealing.
+- With 16 players, a hand through the river uses 32 private cards, five community cards and three burn cards, leaving 12 in the deck.
+- Two winners split 150 into 75 each using chips worth 5. A 100 pot split three ways cannot be divided equally in units of 5.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. Total chips remain 170.
 
 | Required capability | Proposed evidence for acceptance |
@@ -150,7 +154,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Review the program with the owner. Confirm how to handle tied estimates, poker dealer rotation and indivisible pot remainders.
+- Review the program with the owner. Confirm who acts first on each poker street, how to distribute indivisible pot remainders and how to break a repeat tie in the final length estimate.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.

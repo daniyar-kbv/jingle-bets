@@ -76,3 +76,7 @@ The owner confirmed a maximum of one 10-chip bet per player per draw. A player c
 ## 2026-12-28 - Blackjack participation and dealing
 
 Players may opt in separately for each hand. The organizer deals throughout and can compete with a separate player hand. Keeping the house bank separate and its second card hidden from everyone until player turns end allows the organizer to play under the same conditions. The [rules](02_goals_and_requirements.md) specify face-up player cards, complete clockwise turns and a full two-deck reshuffle after each hand.
+
+## 2026-12-28 - Poker dealing and first action
+
+The organizer deals throughout. Only the first player to act needs to be tracked. The first hand starts with a randomly selected player and the starting position rotates clockwise between hands. Burn one card before each community street. Decisions have no time limit. Chips worth 5 allow finer splits without changing the 10-chip minimum opening bet. The [rules](02_goals_and_requirements.md) distinguish equal splits from unresolved remainders.
