@@ -45,7 +45,7 @@ Award chips once per group. First place earns the block win amount, second earns
 | Air Hockey | 40 | 20 | 0 |
 | Memory | 80 | 40 | 0 |
 
-Air Hockey has an explicit three-way draw rule below. Internal Timer cannot end in a draw. Memory awards for tied places are pending.
+Air Hockey has an explicit three-way draw rule below. Internal Timer cannot end in a draw. In a Memory trio, players tied on pairs split the combined awards for the places they occupy equally, without a replay. A tie for first pays 60, 60 and 0. A tie for second pays 80, 20 and 20.
 
 ### Spectator bets
 
@@ -64,7 +64,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 1
 
 1. **Beer Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
-2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. Rank by absolute error, smallest first. A unique smallest error wins immediately. No final draw is allowed. The procedure for identical errors is still open.
+2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed.
 3. **Card Roulette.** Five draws from a standard deck. Before each reveal, stake exactly 10 per selected outcome. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement. The guide describes a single pick per player. Confirm the pick limit before implementing it.
 
 ### Block 2
@@ -120,13 +120,15 @@ These are paper examples for review, not verified software behavior.
 - If one team opens its target mine and the other defuses its target mine, the second wins (+2 versus -2). Revealing both mines alone does not trigger a reset.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
-- For a 17-second Internal Timer target, 16.8 beats 17.3 on the first attempt. Stop there. In Memory, finding the first matching pair earns another turn. It does not win the duel.
+- For a 17-second Internal Timer target, 16.8 beats 17.3 on the first attempt. Stop there.
+- With a 15-second target, 14.90 and 15.10 both miss by 0.10. If the third player records 15.00, that player keeps first place while the other two replay for second and third.
+- In Memory, finding the first matching pair earns another turn. It does not win the duel.
 - In Air Hockey, aiming from the other half is legal. Touching the cup with the balloon is still a foul.
 - If three Air Hockey players start at 50 each and place first, second and third, their balances become 90, 70 and 50 before any other events. The total award is 60.
 - For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. Each receives 20 chips and every spectator gets their stake back.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
 - A 5-5 Memory pair draw awards 20 each and refunds spectators. A 5-3-2 trio receives 80, 40 and 0.
-- A 4-4-2 Memory result refunds all bets. At 4-3-3, a 20 bet on the sole winner returns 60 including the stake. Ten pairs cannot be split equally among three players.
+- A 4-4-2 Memory result pays 60, 60 and 0 and refunds all bets. A 4-3-3 result pays 80, 20 and 20. A 20 bet on that sole winner returns 60 including the stake. Ten pairs cannot be split equally among three players.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. Total chips remain 170.
 
@@ -142,7 +144,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Decide how to resolve identical Internal Timer errors without a draw. Define awards when two Memory players in a trio share first or second place. Spectator returns are settled independently.
 - Review the program with the owner. Confirm the roulette pick limit, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.

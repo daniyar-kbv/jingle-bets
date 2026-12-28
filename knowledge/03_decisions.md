@@ -64,3 +64,7 @@ The two opponents must be able to counter each other's moves on the same cup. So
 All three duel games use the full, half and zero placement awards in the [rules](02_goals_and_requirements.md). A shared first place refunds every spectator. A sole winner settles bets normally even when second place is shared.
 
 Air Hockey keeps the three head-to-head matches. One win each ends the group with 20 chips each and refunds. This supersedes the proposed tiebreak and round replay. Internal Timer no longer permits a final draw after equal errors. Memory uses all ten pairs, so its trio can have a two-way tie but never a three-way tie.
+
+## 2026-12-28 - Resolve Memory and Internal Timer ties
+
+In a Memory trio, tied players share the awards for their places equally. The trio always receives 120 chips in total. The two-player 5-5 draw and spectator settlement rules stay unchanged. In Internal Timer, only players with the same absolute error replay against a new target until their places are distinct. See the [rules and examples](02_goals_and_requirements.md).

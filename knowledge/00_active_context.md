@@ -1,6 +1,6 @@
 # Active context
 
-Settle [tied scores](02_goals_and_requirements.md) for Memory trio awards and the procedure for identical Internal Timer errors. Keep the confirmed placement amounts and spectator settlement rules. Review the updated program and chip amounts together.
+Review the remaining [tournament rules](02_goals_and_requirements.md) with the owner, starting with the number of Card Roulette picks per player per draw. Check the updated program and chip amounts together.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 
