@@ -4,7 +4,7 @@ One organizer plays and runs the tournament. The web app handles registration, a
 
 ## Registration and roles
 
-Use Russian throughout the interface, including game titles where a Russian translation exists. Keep Jingle Bets in English. The first game's display title is "Ром понг" (Rum Pong). English game names below identify the rules in this document.
+Use Russian throughout the interface, including game titles where a Russian translation exists. Keep Jingle Bets in English. The program lists the Russian display titles alongside the English names used in this document.
 
 - Each player needs their own device. Before the tournament starts, players register through the QR code on the TV or a link, choose a unique nickname and select an avatar from the supplied set. They join the roster immediately. The organizer can remove an entry before the start.
 - After the tournament starts, the same registration link accepts requests that require organizer approval. On approval, credit the late arrival with 50 chips once and allow spectator bets immediately on eligible duels while betting is open. They join physical play in the next game. Keep the current assignments intact. Returning players retain their previous balance under the withdrawal rules.
@@ -18,9 +18,9 @@ Play in order, one game at a time. Each block starts with a team game, continues
 
 | Block | Team | Duel | Casino |
 | --- | --- | --- | --- |
-| 1 | 1. Rum Pong | 2. Internal Timer | 3. Card Roulette |
-| 2 | 4. Minesweeper | 5. Air Hockey | 6. Blackjack |
-| 3 | 7. Bounce Pong | 8. Memory | 9. Texas Hold'em |
+| 1 | 1. Ром понг (Rum Pong) | 2. Внутренний таймер (Internal Timer) | 3. Карточная рулетка (Card Roulette) |
+| 2 | 4. Сапёр (Minesweeper) | 5. Воздушный хоккей (Air Hockey) | 6. Блэкджек (Blackjack) |
+| 3 | 7. Понг с отскоком (Bounce Pong) | 8. Мемори (Memory) | 9. Техасский холдем (Texas Hold'em) |
 
 ### Tournament controls
 
@@ -38,14 +38,14 @@ Keep the automatic assignments, starting draws and settlement rules below. Durin
 | Rum Pong | Select the winning team or a draw. | Apply the team result without tracking individual throws or cups. |
 | Internal Timer | Each contestant stops a hidden stopwatch on their own device. | Measure elapsed time, compute absolute errors, rank players and identify who must replay. |
 | Card Roulette | Use physical chips for the five draws. Enter closing counts. | Show opening balances and reconcile closing counts. No draw log is required. |
-| Minesweeper | Play on the physical boards. | Help the organizer keep score during play. Exact inputs remain open. |
+| Minesweeper | Record the outcome of each turn. Use a separate scouting control. | Track scores, turns and remaining scouting requests. Alternate teams and manage extra turns and Mini Minesweeper. |
 | Air Hockey | Enter the winner of a pair or each individual match in a trio. | For trios, calculate standings and require another full round if everyone wins once. Settle only the confirmed overall result. |
 | Blackjack | Play the five hands with physical chips. Enter closing counts. | Show opening balances and reconcile closing counts. No hand log is required. |
-| Bounce Pong | Play at the table. | Help the organizer keep score during play. Exact inputs remain open. |
+| Bounce Pong | Record every throw as a miss or a hit worth 1, 2, 3 or 5. | Show the active team, scores and available cups by value. Track equal turns, including the reply at 25 or more. Leave individual rotation to the teams. |
 | Memory | Enter final places after any required Mini Memory. Allow shared second place. | Apply the placement awards without collecting pair counts or recording turns. |
 | Texas Hold'em | Rotate first action at the table after the first hand. Use the payout tool when needed and enter closing counts. | Draw the first player for the opening hand. Offer optional help distributing a disputed or complex pot. Reconcile physical chips without requiring a hand log. |
 
-For poker, use the existing rules for eligibility, unmatched amounts, side pots and split remainders. Any distribution shown by the tool is for settling physical chips. Only the confirmed closing counts update tournament balances.
+For an optional poker calculation, enter each player's total contribution to the hand, who folded and the relative ranking of the remaining hands, including ties. Use the supplied ranking without entering cards. Calculate eligibility, unmatched amounts, main and side pots and split remainders under the rules below. Any distribution shown by the tool is for settling physical chips. Only the confirmed closing counts update tournament balances.
 
 For a podium tiebreak, enter the target and each measured length. The app calculates absolute errors, determines the winner or the players who must retry, and preserves settled places.
 
@@ -150,7 +150,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 1
 
 1. **Rum Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
-2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed.
+2. **Internal Timer.** The app selects a random whole number of seconds from 10 through 60 inclusive. Announce the same target to everyone competing in that attempt. The organizer starts the stopwatches together without waiting for readiness confirmations. Players stop by feel with elapsed time hidden. Each gets one attempt. Measure and compare to the nearest hundredth of a second. Reveal the group's results together on the TV only after every competing player has stopped. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed.
 3. **Card Roulette.** Play five draws with a standard 52-card deck. Before each reveal, each player may skip the draw or stake exactly 10 chips on one color, one suit or one rank. Only one bet per player is allowed across all categories in that draw. Skipping leaves the balance unchanged and the player may bet on a later draw if funded. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement.
 
 ### Block 2
@@ -159,7 +159,9 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    Each team has three scouting requests for the game. Before a turn, the team may use at most one request to select a full row, a full column or a contiguous 2 by 2 square on the opposing board. The defending team reports the exact number of mines still hidden in that area. The scouting team then plays its turn as usual.
 
-   Score each reveal according to the action announced before lifting the cup. These points determine the team result only. They can be negative.
+   Keep the boards, mine locations and cup positions physical. The scouting control consumes one request for the active team without advancing play. Disable scouting after use for that turn, at zero requests and throughout Mini Minesweeper.
+
+   Use "Безопасно" (+1), "Взрыв" (-2), "Разминировано" (+2) or "Ложная тревога" (-1) to record each reveal. Update the score and remaining turns, then pass play to the other team or resolve the completed pair of turns. Score each reveal according to the action announced before lifting the cup. These points determine the team result only. They can be negative.
 
    | Declared action | Safe cup | Mine |
    | --- | ---: | ---: |
@@ -186,7 +188,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 ### Block 3
 
-7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
+7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. Begin with three cups per value on each side. Disable the corresponding hit control when no such target remains for the active team. A miss advances the turn without removing a cup. Include any replacement targets used in a tiebreak in the available counts. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
 8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. The app randomly chooses the first player in each pair or trio. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. If two players share second place, split their awards without replaying.
 
    **Mini Memory.** For a 5-5 pair or two players tied for first in a trio (5-5-0 or 4-4-2), only those two players play a fresh board of three pairs (six cards) under the same matching rules. The first to collect two pairs wins. Keep third place fixed in a trio. Settle all bets before poker.
@@ -219,6 +221,7 @@ These are paper examples for review, not verified software behavior.
 - With 13 players holding 100 each, the smallest possible team balance gap is 100 (600 versus 700). An exact match is not required when impossible.
 - If the six-player team starts a pong game, the seventh pair of throws is its first thrower against the seven-player team's seventh thrower.
 - In Minesweeper, the same teammate may lift two successive cups for their team after a collective decision and a declaration on each turn. A declaration after seeing the contents is too late.
+- On the first Minesweeper turn, scout once. Two requests remain and the same team still plays. Record a successful defusal. It earns 2 and passes the turn. Undo the defusal to return to the same turn with two requests. Undo scouting to restore all three.
 - If a row originally held two mines and one has been revealed, scouting it reports one. The team still lifts a cup that turn. No second request is allowed on the same turn and no fourth request is allowed in the game.
 - After 12 turns per team, four cups remain on each board. A tie can therefore require up to four extra pairs of turns before mini Minesweeper.
 - Opening a safe cup, opening a mine, attempting to defuse a safe cup and defusing a mine score +1, -2, -1 and +2 respectively. The four turns net zero game points.
@@ -228,7 +231,9 @@ These are paper examples for review, not verified software behavior.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
 - A Rum Pong draw entered without a throw log awards 20 to each eligible player on confirmation.
-- For a 17-second Internal Timer target, the app compares 16.8 and 17.3 seconds, reports errors of 0.2 and 0.3 and ranks the first player ahead without a replay.
+- Accept both 10 and 60 seconds as timer targets. For a target of 17, keep 16.80 hidden while the opponent is running. After the opponent stops at 17.30, reveal both results together. Errors of 0.20 and 0.30 put the first player ahead.
+- After the third 5-point hit against one side in Bounce Pong, disable that value against that side only. Undoing the hit restores one 5-point target, the previous score and the active team.
+- At 24 to 24 with equal throws, a 1-point hit gives the first team 25. Allow the reply. If the second team hits for 2, propose a 26 to 25 win for the second team.
 - With a 15-second target, 14.90 and 15.10 both miss by 0.10. If the third player records 15.00, that player keeps first place while the other two replay for second and third.
 - After two Air Hockey trio matches, undo both winner entries in reverse order. Restore the initial match standings, preserve the locked bets and make no payouts.
 - Enter only first place and two tied runners-up for a Memory trio. On confirmation, award 80, 20 and 20 without requiring card counts.
@@ -278,7 +283,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Confirm remaining localized titles and decide how to enter Minesweeper and Bounce Pong scores and use the optional poker payout tool.
-- Define timer start, comparison precision, result disclosure and fallback for unavailable devices. Decide what each screen shows.
+- Clarify whether all Internal Timer groups receive the same initial target or each group draws its own. Decide how to handle an unavailable stopwatch or a missing result.
+- Define TV and player screen content and transitions, preserving the agreed betting and timer disclosure rules.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

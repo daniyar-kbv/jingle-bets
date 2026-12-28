@@ -1,6 +1,6 @@
 # Active context
 
-Refine the [in-game controls](02_goals_and_requirements.md) for Minesweeper and Bounce Pong scoring, the optional poker payout tool and Internal Timer starts, precision and fallback. Confirm remaining Russian game labels. Keep result confirmation separate from intermediate inputs and preserve physical casino reconciliation.
+Define what the read-only TV shows from registration through the podium. Respect the [rules](02_goals_and_requirements.md) for hidden bets, timer results and organizer-controlled transitions. Clarify whether different Internal Timer groups share one target and how to handle a missing attempt.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 

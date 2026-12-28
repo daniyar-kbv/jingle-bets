@@ -156,3 +156,11 @@ Translate game titles into Russian wherever possible. Rum Pong replaces Beer Pon
 Rum Pong and Memory need only final outcomes. Internal Timer uses a built-in player stopwatch. Air Hockey trios use match winners to calculate places and replay rounds. Minesweeper and Bounce Pong need live scoring assistance. For podium ties the app compares measured lengths against the target.
 
 Card Roulette and Blackjack use opening balances and physical closing counts. Poker also draws the first player for the opening hand and provides optional payout assistance. Physical counts remain authoritative for casino settlement. Intermediate entries can be undone repeatedly in reverse order until the result is confirmed.
+
+## 2026-12-28 - Game controls and timer results
+
+Keep the Russian titles in the [program](02_goals_and_requirements.md), including "Мемори". Minesweeper uses four outcomes and a separate scouting control. The physical boards stay off screen. Bounce Pong records misses and hit values, tracks available targets and shows the active team. Players handle individual rotation at the table.
+
+The optional poker tool uses contributions, folds and manually ranked hands, including ties. It distributes physical chips without entering cards or changing digital balances.
+
+Internal Timer draws whole seconds from 10 to 60 inclusive. The organizer starts play without readiness confirmations. Compare attempts to hundredths and reveal all results together on the TV after everyone in the attempt has stopped. The target policy across groups and handling of missing attempts remain open.
