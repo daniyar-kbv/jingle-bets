@@ -1,6 +1,6 @@
 # Active context
 
-Complete [block 2](02_goals_and_requirements.md) with the owner. Confirm how far Air Hockey players may reach across the table, how to break a three-way cycle and how to award trio placements. Review the updated program and chip amounts together.
+Review [three-player groups](02_goals_and_requirements.md) across Internal Timer, Air Hockey and Memory. Confirm how to select a trio, determine all three places and settle ties. Keep the agreed Air Hockey awards and single group bet. Review the updated program and chip amounts together.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 

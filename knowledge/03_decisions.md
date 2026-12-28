@@ -46,3 +46,7 @@ The owner selected a conditional reset. After equal turns, a tie preserves the r
 ## 2026-12-28 - Air Hockey match rules and spectator bets
 
 The owner named the balloon duel Air Hockey and confirmed free movement along the table, unlimited reinflation, no time limit and decisive pair results. The [rules](02_goals_and_requirements.md) distinguish side falls, fouls and burst balloons. A trio has one betting result for the whole group, even when a pair needs a replay. A cycle of three decisive matches can still leave the group tied.
+
+## 2026-12-28 - Air Hockey movement and trio awards
+
+Players may aim from either half. The contact and direct blowing fouls still apply. The owner chose 40, 20 and 0 chips for the three places in Air Hockey. This keeps the average award at 20 per player, equal to a decisive pair. The owner reopened how trios play. The [rules](02_goals_and_requirements.md) retain the round robin as the baseline under review.
