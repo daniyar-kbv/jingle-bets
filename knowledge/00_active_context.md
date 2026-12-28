@@ -1,6 +1,6 @@
 # Active context
 
-Review the remaining [absence and withdrawal cases](02_goals_and_requirements.md) with the owner. Focus on bets when the field changes, groups with no available players, and returning after assignments are fixed.
+Confirm how to handle a [forfeit](02_goals_and_requirements.md) discovered while betting is open, the cutoff for result corrections, disputed results and turn order for unequal teams. Keep already locked bets distinct from bets still open for editing.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 

@@ -22,7 +22,7 @@ The app assigns every active player automatically. The organizer cannot manually
 
 - With an even count, pair adjacent players from the top of the list.
 - With an odd count, choose one trio of consecutive players that leaves an even number on either side. Among eligible trios, minimize repeat participation from earlier trios in this tournament. Draw randomly among equally suitable candidates. Pair adjacent players above and below the trio.
-- Every player active at assignment appears in exactly one group per duel game. Each match is played to one win. Every completed pair or trio must have exactly one overall winner.
+- Every player active at assignment appears in exactly one group per duel game. Each match is played to one win. Every played duel must have exactly one overall winner. A fully absent group is recorded separately.
 
 | Players | Team sizes | Duel groups per block |
 | --- | --- | --- |
@@ -36,26 +36,26 @@ The app assigns every active player automatically. The organizer cannot manually
 
 **Team games.** A team can continue while a player steps away. A player who participated remains eligible for the team award. After play, the organizer can mark a player who did not participate in that game. Exclude that player from its awards without changing team membership or editing the balance directly.
 
-**Postponements.** Move an unavailable duel to the end of the current duel game, keeping its assigned opponents. The organizer can do this repeatedly within that game. Refund any stakes already taken for the postponed duel. Open a fresh betting window just before it is played. A postponement is distinct from a tied result, which keeps its original bets locked.
+**Postponements.** Move an unavailable duel to the end of the current duel game, keeping its assigned opponents. The organizer may do this repeatedly while another duel in the same game remains unfinished. For the last outstanding duel, wait or record the applicable absence outcome. Never carry it into a later game. Refund any stakes already taken for the postponed duel. Open a fresh betting window just before it is played. A postponement is distinct from a tied result, which keeps its original bets locked.
 
-**Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award, absent players receive zero and existing bets settle on the winner as usual.
+**Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award and absent players receive zero. If the winner is known before betting opens, skip betting. If the forfeit is established after betting closes, settle locked bets normally. If nobody is available in a pair or trio, close the event without a winner, award no chips and refund all stakes.
 
 | Available players in an assigned trio | Outcome |
 | --- | --- |
 | Three | Play the scheduled trio. |
-| Two | Play a pair for the full win award. The loser and absent player receive zero. Keep existing bets. |
-| One | Award a win by forfeit and settle existing bets. |
-| None | Award no chips to any of the three. |
+| Two | Play a pair for the full win award. The loser and absent player receive zero. Refund picks on the absent player. Keep picks on the remaining two and pay correct picks at 2x. |
+| One | Apply the forfeit rule above. |
+| None | No awards. Refund all bets. |
 
 ### Withdrawal and return
 
-The organizer confirms a player's withdrawal. Keep previous results, transaction history and the player's balance. Exclude the withdrawn player from competitive standings and podium eligibility. Keep existing assignments for the current game and apply the absence rules. Form subsequent teams and duel groups from active players only, even if the count falls below 12. Withdrawn players do not enter new games, bet or receive new awards.
+The organizer confirms a player's withdrawal. Keep previous results, transaction history and the player's balance. Exclude the withdrawn player from competitive standings and podium eligibility. Keep existing assignments for the current game and apply the absence rules. Form subsequent teams and duel groups from active players only, even if the count falls below 12. Withdrawn players do not enter new games or place bets. If a player leaves after participating in a team game, include their earned team award before freezing the balance. The organizer can still mark a nonparticipant ineligible for that award.
 
 - Cancel and refund the departing spectator's own bets if betting is still open. Settle already locked bets with the duel. Freeze the balance after outstanding settlements.
 - In Card Roulette, settle the current draw. In Blackjack, finish the hand and automatically stand if the player leaves before completing their turn.
 - In poker, fold a departing player's live hand and keep committed chips in the pot. An all-in hand stays eligible through settlement.
 - For all three casino games, after the current draw or hand, record the player's remaining physical balance, collect those chips and exclude them from later hands. Include that count only once in reconciliation.
-- The organizer may restore a withdrawn player at any time with their saved balance and history. Restoration is independent of the latest-result undo window.
+- The organizer may restore a withdrawn player at any time, independently of the latest-result undo window. Immediately restore the saved balance, history, ranking and right to bet on other players' duels during open betting. Keep current assignments intact. If the returning player has no assigned place in the current game, they resume play in the next game.
 
 ## Individual balances
 
@@ -84,13 +84,13 @@ Only Memory permits a shared second place. The winner receives 80 and the two ru
 
 ### Spectator bets
 
-Open betting only for the upcoming duel, immediately before it starts. Each spectator may place one electronic bet on the winner. The organizer may bet under the same rules. Nobody may bet on their own pair or trio, a team game or a casino game. There is no cap on the number of eligible duels a spectator can back.
+Open betting only for the upcoming duel, immediately before it starts and only if the outcome is still undecided. Each spectator may place one electronic bet on the winner. The organizer may bet under the same rules. Nobody may bet on their own pair or trio, a team game or a casino game. There is no cap on the number of eligible duels a spectator can back.
 
 1. **Confirm.** Deduct the stake immediately from the bettor's available balance. Until closing, only the bettor can see their bet. The organizer has no privileged view. Public balances and standings must not expose another player's open stake.
 2. **Edit or cancel.** While betting is open the bettor can change the pick or amount, or cancel. Adjust the available balance by the difference when editing and restore the current stake on cancellation.
 3. **Close.** The organizer manually closes betting before play. There is no automatic countdown. Lock all picks and amounts, then show all confirmed bets on the TV with the bettor, pick and stake.
 4. **Replay if needed.** A tie for first keeps the same duel open with all original bets locked. A replay or tiebreak never reopens betting. No new, changed or cancelled bets, additional debits, refunds, awards or payouts are allowed during the replay.
-5. **Settle.** The organizer confirms the final result with a single winner. Award placements and settle all bets automatically, once per duel. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
+5. **Settle.** For a completed duel, the organizer confirms the final result with a single winner. Award placements and settle all bets automatically, once per duel. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
 
 ### Casino accounting
 
@@ -193,6 +193,8 @@ These are paper examples for review, not verified software behavior.
 - If a teammate stepped away after participating, a block 2 team win pays 40. A teammate marked as a nonparticipant receives zero. Neither case changes the team roster.
 - A 20 stake from 50 leaves 30. Postponement restores 50 once. A fresh 20 bet on A in a pair locks before B withdraws. When A wins by forfeit, the bettor finishes with 70.
 - If a spectator leaves with the same bet still open, refund it and preserve 50. If the bet was locked and wins, preserve 70 after settlement. Do not rank that player while withdrawn.
+- Three spectators start with 50 each and bet 20 on A, B and C respectively. C is absent and the trio plays as a pair. If A wins, the spectators finish at 70, 30 and 50. If nobody is available instead, all three finish at 50. This differs from a Mini Memory tiebreak in a trio where all three played and 3x still applies.
+- A player with 50 who participated before leaving a winning block 2 team keeps 90. If restored after the next game's groups are fixed without them, they reappear in the standings with 90 and can bet on others immediately. They join play in the following game.
 - If 12 players started and one withdraws, keep existing assignments. The next team game has five and six players. The next duel game has four pairs and one trio if the roster stays at 11.
 - A spectator starts with 50 and stakes 20 on A. Confirming A as the pair winner leaves 70. Undoing that confirmation restores 30 available with 20 still committed. Correcting the winner to B leaves 30. The original award to A must also be reversed. Reject undo after the next event starts.
 - A player issued 80 casino chips returns 65. Show a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
@@ -218,7 +220,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 ## Open requirements
 
 - Decide how to manage turn order in unequal teams and resolve disputed results.
-- Confirm the cutoff for further postponement, treatment of bets when nobody is available, the odds for a trio reduced to a pair and when betting closes if the winner is already known.
-- Confirm return timing for fixed groups and the treatment of a withdrawal between participation and a team award.
+- Decide how to handle a forfeit discovered after betting opens but before it closes.
 - Define the event boundary for undo, registration access and remaining screen visibility rules.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

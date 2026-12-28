@@ -107,6 +107,12 @@ Defer an unavailable duel to the end of the current game. A player who still can
 
 ## 2026-12-28 - Absence, forfeit and restoration
 
-The organizer may postpone the same duel repeatedly within its game. A postponement refunds bets and a forfeit pays the winner as usual. A trio reduced to a pair keeps its existing bets. A temporary break during a team game preserves eligibility. The organizer can exclude nonparticipants from that game's award.
+The organizer may postpone the same duel repeatedly within its game. A postponement refunds bets and a forfeit pays the winner as usual. The later absence decision below specifies which trio bets remain in force. A temporary break during a team game preserves eligibility. The organizer can exclude nonparticipants from that game's award.
 
 Withdrawal preserves the roster for the current game, removes the player from future assignments and standings, and retains balances and history. The organizer can restore the player at any time. Open and closed spectator bets have different settlement rules. The [withdrawal procedures](02_goals_and_requirements.md) also cover each physical casino game.
+
+## 2026-12-28 - Absence outcomes and return timing
+
+When an assigned trio plays as a pair because of absence, refund bets on the absentee and use 2x for the remaining picks. A known forfeit skips betting, a post-close forfeit settles locked bets, and an entirely absent group receives no awards and triggers full refunds. Defer only while another duel remains in the same game. For the last one, wait or apply the absence rules.
+
+Settle earned team awards before freezing a departing participant's balance. Restoration returns ranking and betting eligibility immediately without changing fixed groups. An unassigned returnee plays from the next game. See [rules and examples](02_goals_and_requirements.md).
