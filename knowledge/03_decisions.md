@@ -86,3 +86,7 @@ The organizer deals throughout. Only the first player to act needs to be tracked
 Keep the same starting position for every betting round in a hand. Skip players who cannot act. Split each pot in units of 5 and distribute leftover units in turn order.
 
 The podium has three distinct places. The organizer may announce each length error immediately. Only contenders tied for the smallest error repeat with a new target for that place. Lower places can be shared, so the tiebreak stops once the podium is complete.
+
+## 2026-12-28 - Automatic team and duel assignments
+
+The owner ruled out manual changes to group membership. Beer Pong keeps a random draw. Later teams minimize the difference in total balances within the required sizes, without a preference for new teammates. The [assignment rules](02_goals_and_requirements.md) fix each duel schedule before play so bets cannot change opponents. Random ordering resolves tied balances for pairing. Trio selection preserves adjacent pairs and minimizes repeat participation. The leaders play last.

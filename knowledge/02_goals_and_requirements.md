@@ -12,7 +12,17 @@ Play in order, one game at a time. Each block starts with a team game, continues
 | 2 | 4. Minesweeper | 5. Air Hockey | 6. Blackjack |
 | 3 | 7. Bounce Pong | 8. Memory | 9. Texas Hold'em |
 
-Use two teams as equal in size as possible for 12 to 16 players. Draw teams at random for Beer Pong. Regroup for each later team game to keep total chip balances roughly equal. Pair neighbors in the standings for duels. Each duel ends on the first win. The game-specific rules for scoring a win and handling draws still apply. With an odd count, form one group of three in each duel game. A zero balance does not prevent team or duel participation. Players can decline or substitute drinks without affecting their scores.
+### Team and duel assignments
+
+The app assigns every player automatically. The organizer cannot manually change teams, pairs or trios, even before play. A zero balance does not prevent participation. Players can decline or substitute drinks without affecting their scores.
+
+**Teams.** Use two teams with sizes differing by at most one. Draw the Beer Pong teams at random. Before Minesweeper and again before Bounce Pong, choose a split that minimizes the absolute difference between the two teams' total current chip balances, subject to the size rule. Previous teammates have no bearing on the choice, even when several splits are equally balanced.
+
+**Duels.** Before the first duel in each block, take the current standings in descending balance order. Randomize the order within each tied balance for pairing purposes only. Form all groups and fix their playing order at once. Play from the lowest-ranked group up to the leaders. Results and spectator bets change live balances but never change that game's groups or order.
+
+- With an even count, pair adjacent players from the top of the list.
+- With an odd count, choose one trio of consecutive players that leaves an even number on either side. Among eligible trios, minimize repeat participation from earlier trios in this tournament. Draw randomly among equally suitable candidates. Pair adjacent players above and below the trio.
+- Every player appears in exactly one group per duel game. Each duel ends on the first win, subject to its game-specific scoring and draw rules.
 
 | Players | Team sizes | Duel groups per block |
 | --- | --- | --- |
@@ -119,6 +129,9 @@ For each contested podium place, the organizer announces a length in centimeters
 These are paper examples for review, not verified software behavior.
 
 - With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
+- With 13 players numbered from the top, a trio at positions 5, 6 and 7 allows the order (12, 13), (10, 11), (8, 9), (5, 6, 7), (3, 4), (1, 2). A trio starting at position 4 would leave three players above it and is invalid.
+- If the player initially in position 8 moves to the top after winning a spectator bet, they still play against the player originally in position 9 in this example. The organizer cannot swap them.
+- With 13 players holding 100 each, the smallest possible team balance gap is 100 (600 versus 700). An exact match is not required when impossible.
 - In Minesweeper, the same teammate may lift two successive cups for their team after a collective decision and a declaration on each turn. A declaration after seeing the contents is too late.
 - If a row originally held two mines and one has been revealed, scouting it reports one. The team still lifts a cup that turn. No second request is allowed on the same turn and no fourth request is allowed in the game.
 - After 12 turns per team, four cups remain on each board. A tie can therefore require up to four extra pairs of turns before mini Minesweeper.
@@ -158,7 +171,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
+- Decide how to manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

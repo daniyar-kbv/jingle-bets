@@ -1,6 +1,6 @@
 # Active context
 
-Settle [team and duel assignments](02_goals_and_requirements.md) for 12 to 16 players. Cover uneven teams, equal balances, the trio and when to fix pairings while spectator bets change balances. Review the updated program and chip amounts together.
+Confirm the [spectator betting rules](02_goals_and_requirements.md) from opening a duel for bets through closing and settlement. Cover changes and cancellations, stake availability and the organizer's own bets. Keep the duel schedule fixed during play.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 
