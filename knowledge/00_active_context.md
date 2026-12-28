@@ -1,6 +1,6 @@
 # Active context
 
-Decide which actions the organizer records during each of the nine physical games and which calculations the app performs. Keep the agreed [rules](02_goals_and_requirements.md), separate duel start and result confirmation, and physical casino reconciliation intact. Include podium tiebreaks.
+Refine the [in-game controls](02_goals_and_requirements.md) for Minesweeper and Bounce Pong scoring, the optional poker payout tool and Internal Timer starts, precision and fallback. Confirm remaining Russian game labels. Keep result confirmation separate from intermediate inputs and preserve physical casino reconciliation.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 

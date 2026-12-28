@@ -133,7 +133,7 @@ Cancel and refund all bets on the upcoming duel, even after disclosure, before r
 
 ## 2026-12-28 - Registration, roles and device access
 
-The interface uses Russian with English game and tournament names. Players join immediately by QR code or link with a unique nickname and an avatar from the available set. The organizer can remove entries before the start and admit late arrivals with 50 chips for the next game. Each player needs a personal device.
+The original English game title rule is superseded by the localization decision below. The tournament name stays in English. Players join immediately by QR code or link with a unique nickname and an avatar from the available set. The organizer can remove entries before the start and admit late arrivals with 50 chips for the next game. Each player needs a personal device.
 
 The organizer has extra controls in the player interface. The TV uses a separate read-only link. The final device decision supersedes organizer-assisted transfers. Restore access automatically on the original device only. See [registration and checks](02_goals_and_requirements.md).
 
@@ -148,3 +148,11 @@ The organizer reviews the roster, starts the tournament and advances manually af
 Opening bets, closing and revealing bets, starting play and confirming a result are distinct organizer actions. The explicit start ends the previous result's correction window. Only confirmation triggers settlement.
 
 Ending the tournament requires a warning and confirmation. Reopening restores the state before the finish without repeating awards or payouts. See the [rules and checks](02_goals_and_requirements.md).
+
+## 2026-12-28 - Localized game names and scorekeeping
+
+Translate game titles into Russian wherever possible. Rum Pong replaces Beer Pong as the name of game 1. The rules and team draw are unchanged. The [requirements](02_goals_and_requirements.md) give its exact display title and the input responsibilities for all nine games.
+
+Rum Pong and Memory need only final outcomes. Internal Timer uses a built-in player stopwatch. Air Hockey trios use match winners to calculate places and replay rounds. Minesweeper and Bounce Pong need live scoring assistance. For podium ties the app compares measured lengths against the target.
+
+Card Roulette and Blackjack use opening balances and physical closing counts. Poker also draws the first player for the opening hand and provides optional payout assistance. Physical counts remain authoritative for casino settlement. Intermediate entries can be undone repeatedly in reverse order until the result is confirmed.

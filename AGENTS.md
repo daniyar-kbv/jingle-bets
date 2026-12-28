@@ -1,6 +1,6 @@
 # Jingle Bets project instructions
 
-This is one independent personal software project. Use English for repository content, commits and pull requests. Communicate with the owner in Russian unless asked otherwise. Use Russian for the interface and keep tournament and game names in English.
+This is one independent personal software project. Use English for repository content, commits and pull requests. Communicate with the owner in Russian unless asked otherwise. Use Russian for the interface, including game names where a Russian translation exists. Keep the tournament name in English.
 
 ## Scope and authority
 
