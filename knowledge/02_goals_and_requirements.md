@@ -6,7 +6,7 @@ One organizer plays and runs the tournament. The web app handles registration, a
 
 Use Russian throughout the interface, including game titles where a Russian translation exists. Keep Jingle Bets in English. The program lists the Russian display titles alongside the English names used in this document.
 
-- Each player needs their own device. Before the tournament starts, players register through the QR code on the TV or a link, choose a unique nickname and select an avatar from the supplied set. They join the roster immediately. The organizer can remove an entry before the start.
+- Each player needs their own device. Before the tournament starts, players register through the QR code on the TV or a link, choose a unique nickname and select an unused avatar from the supplied set. They join the roster immediately. Each avatar belongs to one player at a time. Players can change their nickname or avatar before the tournament starts. Both are locked during play. The organizer can remove an entry before the start.
 - After the tournament starts, the same registration link accepts requests that require organizer approval. On approval, credit the late arrival with 50 chips once and allow spectator bets immediately on eligible duels while betting is open. They join physical play in the next game. Keep the current assignments intact. Returning players retain their previous balance under the withdrawal rules.
 - Restore access automatically on the original device. Device transfers are unsupported, including organizer-assisted transfers. A reconnect must preserve the same player, balance, bets and history. A player whose device runs out of power continues playing in person and remains eligible for awards. They cannot place electronic bets until they reconnect. A flat battery alone does not count as absence or withdrawal.
 - The organizer registers through a separate secret link and plays through the same player interface with additional administration controls. The organizer follows the same betting rules and cannot see other players' open bets.
@@ -143,6 +143,37 @@ The digital balance is the tournament record. Before each casino game, give each
 - No manual balance adjustments are permitted. Confirming a physical casino count is a specific settlement step, not a general balance editor.
 - Players can see only their own transaction history. The organizer can see all transaction histories. This access must not reveal anyone else's open bets before betting closes. The TV still shows the current duel's bets after closing.
 
+## Participant interface
+
+Use four bottom tabs. The header shows the player's avatar, nickname, rank and available balance during ordinary play. The full-screen timer and ceremony have their own display rules.
+
+| Tab | Contents |
+| --- | --- |
+| Игра | Current event, the player's role, bets and actions |
+| Рейтинг | Full standings subject to betting privacy and the ceremony rules |
+| Программа | All nine games, rules and results |
+| Профиль | Personal balance and detailed transaction history. Show the reason, signed change and resulting balance for every entry. |
+
+Do not include a statistics section or allow participants to open another player's profile. After registration, greet the player and show their avatar, 50 starting chips, the registered count and roster, and access to the program.
+
+### Current event
+
+| Situation | Participant view |
+| --- | --- |
+| Team game | Own team, opponents, rules and the score available from the game's recorded inputs |
+| Upcoming personal duel | Opponents, position in the queue and awards |
+| Own duel in progress | Opponents, rules and game-specific controls |
+| Another group's duel | Opponents and betting controls when eligible |
+| Casino game | Opening balance, rules and applicable payout multipliers |
+| Completed event | Result and personal balance and rank changes, subject to the ceremony rules |
+
+Use in-app banners for the start of betting, an approaching personal duel, bet outcomes and awards. Avoid disclosing hidden results through banners.
+
+- To bet, select a contestant's card with avatar and nickname, select an allowed stake and press the button showing the amount. Before submission, distinguish potential net winnings from the total return including the stake.
+- After confirmation, show the pick, stake and potential payout. Offer edit and cancel while betting is open. After closing, show all revealed bets on participant devices as on the TV.
+- For Internal Timer, show the target prominently before the start. During the attempt, use a full-screen view with a large "СТОП" button. Only a tap on that button stops the attempt. Hide clocks, rhythmic animation and other timing cues. After stopping, show a waiting message until the simultaneous reveal.
+- During the ceremony, show "Подводим итоги" and hide updated balances, rankings, statistics and history across the participant interface. Reveal podium places in sync with the TV. Restore ordinary access when the ceremony ends.
+
 ## TV broadcast
 
 The read-only TV automatically follows the organizer's actions. The organizer can temporarily show the standings, program or current rules without changing play, locking bets or disclosing open stakes. Use short sound effects that can be muted for arrivals, draws, betting close, result reveals and awards.
@@ -165,6 +196,7 @@ The read-only TV automatically follows the organizer's actions. The organizer ca
 ### Awards ceremony
 
 - After the last game, only the organizer's administrative view can show the updated standings until the ceremony is complete. Apply this restriction to the TV, temporary standings views and participant devices, including after a refresh or reconnect. Keep unrevealed places and rank changes hidden.
+- An early finish may follow an already published result. The organizer need not designate a game as the last in advance. Apply the ceremony restrictions from the early finish onward, even though players may already know the standings.
 - Resolve any podium ties before the ceremony. The organizer starts each reveal separately in order from third place to second to first. Each animation plays automatically once triggered. Wait for the organizer before revealing the next place.
 - After first place, show the podium. Release the complete final standings on the TV and participant devices after the ceremony.
 
@@ -253,6 +285,10 @@ These are paper examples for review, not verified software behavior.
 - Reopen the app on the original device with a bet pending. The same player and bet return without an extra 50 chips or another debit. A different device cannot take over that player, even with organizer assistance.
 - The organizer starts after reviewing the roster. A new registration through the same player link during Internal Timer is pending until approved. Approval gives the player 50 once. They can immediately stake 10 on an open pair. A winning pick leaves 60 for Card Roulette. They play no Internal Timer duel. Restoring a withdrawn player with 35 retains 35.
 - A player's battery runs out during a team game. Keep the player on the team, apply the earned award and restore the updated balance on reconnection. Do not record a forfeit.
+- Two players cannot hold the same avatar. Allow a change to a free avatar before the start and reject nickname or avatar edits after the start.
+- With 50 chips, preview a 20-chip pair bet as 20 potential profit and 40 total return. On confirmation, show 30 available privately. On closing, reveal the bets on both screens. After a win, personal history shows the debit to 30 and the credit to 70. Another player cannot open the bettor's profile.
+- Tapping outside the timer button leaves the attempt running. Pressing "СТОП" shows the waiting state without an elapsed time while another player is still running.
+- During awards, check the header, program, profile, standings and banners after reconnection. None may reveal an unreleased result. Phones reveal each place with the TV. An early finish after published standings requires no advance flag.
 - With 16 ranked players, the TV shows all 16 in two columns. Verify the team animation ends on the assigned rosters. A temporary rules view must preserve the active team and score.
 - Two spectators each start at 50. They stake 10 and 20 on opposite players. The TV shows a count of two. A temporary standings view still shows 50 for both. Closing reveals both picks and stakes. If the first pick wins the pair, show changes of +10 and -20 and balances of 60 and 30 before the next duel.
 - Start with 13 registered players. The opening shows 13 players, nine games, one winner and 50 starting chips for 5 to 7 seconds before the first game introduction. Muting must preserve the visual cues.
@@ -328,7 +364,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Define the participant interface, including personal balance and transaction visibility during the ceremony.
-- Decide how to identify an early finish before the last game's standings would normally appear. A finish declared after publication cannot undo disclosure.
+- Review participant and TV overlap for a single event before revising the selected interface. Define organizer interactions.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

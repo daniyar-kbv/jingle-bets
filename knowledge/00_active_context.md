@@ -1,6 +1,6 @@
 # Active context
 
-Define the participant interface for players and spectators, including personal bet feedback and what players see while final standings are hidden. Decide how to flag an early finish before the last result is shown. Follow the [broadcast and game rules](02_goals_and_requirements.md), then address visual direction.
+Review the [participant interface and broadcast](02_goals_and_requirements.md) together for this one-off event. Decide which information belongs only on the TV, which personal actions the phone needs and what can be simplified. The current selections remain in effect pending that review. Then define the organizer interface and visual direction.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 

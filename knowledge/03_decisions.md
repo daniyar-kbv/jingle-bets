@@ -178,3 +178,11 @@ Show two-column standings after each duel and game. Reveal podium places from th
 Use a 5 to 7 second TV opening with the logo, participant count, nine games, one winner and 50 starting chips. Go directly into the first game introduction. Compare changes in rank and balance with the immediately preceding confirmed result.
 
 The final game is an exception to the usual standings display. Only the organizer can inspect the updated table in the administrative view until the ceremony ends. After tiebreaks, the organizer triggers each place separately, from third to first. Each animation runs automatically. Show the podium before publishing the complete table. See the [broadcast rules and examples](02_goals_and_requirements.md).
+
+## 2026-12-29 - Participant controls and an early finish
+
+The [participant interface](02_goals_and_requirements.md) uses four tabs, a personal header, role-specific game information and in-app banners. Nicknames and unique avatars lock at the start. Players can inspect their own detailed transaction history. Omit statistics and access to other profiles.
+
+Show net winnings and total returns before bet confirmation. Reveal all bets on phones after closing. Only the stop button ends a player's timer attempt. Hide personal financial information and standings during awards and synchronize the podium with the TV.
+
+An early finish requires no advance designation. Accept that standings may already have been seen. The owner requested a scope review for a one-off event. No reductions have been approved yet.
