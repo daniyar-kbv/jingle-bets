@@ -102,15 +102,17 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
 8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. A 5-5 result in a two-player game is a draw. Settle all bets before poker.
-9. **Texas Hold'em.** One table, one full 52-card deck, five no-limit hands. No blinds or antes. All accumulated chips are available, with no borrowing. The organizer deals all five hands. Track only who acts first. Choose the first player at random for the opening hand and rotate the first action clockwise from hand to hand. There is no decision clock or automatic action for taking time.
+9. **Texas Hold'em.** One table, one full 52-card deck, five no-limit hands. No blinds or antes. All accumulated chips are available, with no borrowing. The organizer deals all five hands. Track only who acts first. Choose the first player at random for the opening hand and rotate the first action clockwise from hand to hand. The same player acts first on every betting round of that hand. If they have folded or gone all-in, start with the next player clockwise who can act. There is no decision clock or automatic action for taking time.
 
    Deal two private cards each. Bet preflop and after the flop, turn and river. Burn one card face down immediately before dealing each of the flop, turn and river. Check or open from 10, then call, raise or fold when facing a bet. A raise must cover the last full raise except for a short all-in. A checked-through empty pot still counts as a hand.
 
-   The last remaining player wins without showing. Otherwise compare the best five cards from the seven available, including the option to play the board. Return unmatched excess and award each side pot only among players who covered it and remain in contention. Split each pot equally among its tied winners when possible. Chips worth 5 are available for making change.
+   The last remaining player wins without showing. Otherwise compare the best five cards from the seven available, including the option to play the board. Return unmatched excess and award each side pot only among players who covered it and remain in contention. Split each pot separately among its tied winners in units of 5. Give each winner an equal whole-unit share, then distribute any remaining 5-chip units one per winner in turn order, starting from the hand's first position and moving clockwise. Include eligible all-in winners.
 
-### Tournament winner
+### Final standings
 
-Highest final balance after poker wins. End poker early if one player holds all chips. Tied leaders estimate a target length by pulling out a measuring tape without seeing the scale. Smallest absolute error wins. A repeat tie is unresolved.
+Rank players by final chip balance after poker. End poker early if one player holds all chips. Award first, second and third place to one player each. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
+
+For each contested podium place, the organizer announces a length in centimeters. Contenders take turns extending a measuring tape without seeing the scale. The organizer may announce each absolute error immediately after the attempt. The smallest absolute error wins that place. If several players share the smallest error, only those players repeat with a new target until one wins. Keep settled places and chip balances unchanged. If another podium place is still contested, resolve it among the remaining eligible players.
 
 ## Proposed checks
 
@@ -139,7 +141,9 @@ These are paper examples for review, not verified software behavior.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - In Blackjack the organizer starts with 50 and stakes 20. Their 19 beats the house's 18. Two other players lose 20 and 10. The organizer finishes with 70. The house nets 10 separately. Skipping the next hand leaves the organizer at 70 even while dealing.
 - With 16 players, a hand through the river uses 32 private cards, five community cards and three burn cards, leaving 12 in the deck.
-- Two winners split 150 into 75 each using chips worth 5. A 100 pot split three ways cannot be divided equally in units of 5.
+- Four players sit clockwise in order A, B, C, D. A acts first and goes all-in. B folds. C and D call with chips left. C acts first on the flop. A remains eligible for the main pot.
+- Two winners split 150 into 75 each. Three winners split 100 into 35, 35 and 30 in turn order.
+- Three players tied for third target 50 cm and extend 48, 52 and 55 cm. Only the first two replay for third. Once third is decided, the other two share fourth without another attempt.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. Total chips remain 170.
 
 | Required capability | Proposed evidence for acceptance |
@@ -154,7 +158,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Review the program with the owner. Confirm who acts first on each poker street, how to distribute indivisible pot remainders and how to break a repeat tie in the final length estimate.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.

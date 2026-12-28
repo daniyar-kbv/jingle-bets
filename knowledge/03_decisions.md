@@ -79,4 +79,10 @@ Players may opt in separately for each hand. The organizer deals throughout and 
 
 ## 2026-12-28 - Poker dealing and first action
 
-The organizer deals throughout. Only the first player to act needs to be tracked. The first hand starts with a randomly selected player and the starting position rotates clockwise between hands. Burn one card before each community street. Decisions have no time limit. Chips worth 5 allow finer splits without changing the 10-chip minimum opening bet. The [rules](02_goals_and_requirements.md) distinguish equal splits from unresolved remainders.
+The organizer deals throughout. Only the first player to act needs to be tracked. The first hand starts with a randomly selected player and the starting position rotates clockwise between hands. Burn one card before each community street. Decisions have no time limit. Chips worth 5 allow finer splits without changing the 10-chip minimum opening bet. The [rules](02_goals_and_requirements.md) cover equal splits and remainders.
+
+## 2026-12-28 - Poker order and final standings
+
+Keep the same starting position for every betting round in a hand. Skip players who cannot act. Split each pot in units of 5 and distribute leftover units in turn order.
+
+The podium has three distinct places. The organizer may announce each length error immediately. Only contenders tied for the smallest error repeat with a new target for that place. Lower places can be shared, so the tiebreak stops once the podium is complete.
