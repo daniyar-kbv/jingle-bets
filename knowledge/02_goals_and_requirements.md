@@ -92,7 +92,11 @@ The schedule and amounts above incorporate the later roster and scoring decision
    In a trio, play all three pairings once, each to one win over one shared cup. Rank players by wins. If everyone wins once, the group ends in a draw. Award 20 chips to each player and refund every spectator stake. Do not repeat the round.
 
    Each spectator may place one bet on the overall winner before the first match. There are no separate bets on individual matches or replays.
-6. **Blackjack.** Five hands at one table with two decks and a shared dealer. Stake 10 or 20. Deal two cards each, one dealer card hidden. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately. Dealer hits below 17 and stands on all 17s or higher. Beat the dealer or survive a dealer bust for a 2x return. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance.
+6. **Blackjack.** Play five hands at one table. Before each deal, each player may skip that hand or stake 10 or 20 chips from their balance. Skipping costs nothing and does not prevent joining a later hand. The organizer deals all five hands and may play a personal hand. The house has a separate hand and chip bank. Only the organizer's personal bets affect their tournament balance.
+
+   Deal two cards to each participating player and two to the house. All player cards, including hits, are face up. Only the second house card is face down. Nobody, including the organizer, looks at it until all players have finished. Play clockwise. Each player completes their turn before the next player acts. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately.
+
+   Reveal the hidden card, then draw for the house below 17 and stand on all totals of 17 or more. Beat the house or survive a house bust for a 2x return including the stake. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance. After each hand, collect every card and reshuffle both full decks together.
 
 ### Block 3
 
@@ -131,6 +135,7 @@ These are paper examples for review, not verified software behavior.
 - A 4-4-2 Memory result pays 60, 60 and 0 and refunds all bets. A 4-3-3 result pays 80, 20 and 20. A 20 bet on that sole winner returns 60 including the stake. Ten pairs cannot be split equally among three players.
 - A player with 50 may skip all five roulette draws and finish with 50. After skipping the first draw, the player may bet 10 on hearts in the second. A second pick on red in that draw is invalid. A heart leaves 80, any other suit leaves 40.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
+- In Blackjack the organizer starts with 50 and stakes 20. Their 19 beats the house's 18. Two other players lose 20 and 10. The organizer finishes with 70. The house nets 10 separately. Skipping the next hand leaves the organizer at 70 even while dealing.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. Total chips remain 170.
 
 | Required capability | Proposed evidence for acceptance |
@@ -145,7 +150,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Review the program with the owner. Confirm how to handle tied estimates, dealer rotation and indivisible pot remainders.
+- Review the program with the owner. Confirm how to handle tied estimates, poker dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
 - Decide organizer privileges while playing, registration access and what each screen may reveal.

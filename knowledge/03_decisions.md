@@ -72,3 +72,7 @@ In a Memory trio, tied players share the awards for their places equally. The tr
 ## 2026-12-28 - Optional Card Roulette bets
 
 The owner confirmed a maximum of one 10-chip bet per player per draw. A player can skip any or all draws. This supersedes mandatory participation in the original guide. The [casino entry credit](02_goals_and_requirements.md) still applies once before the game. Skipping a draw does not trigger another credit.
+
+## 2026-12-28 - Blackjack participation and dealing
+
+Players may opt in separately for each hand. The organizer deals throughout and can compete with a separate player hand. Keeping the house bank separate and its second card hidden from everyone until player turns end allows the organizer to play under the same conditions. The [rules](02_goals_and_requirements.md) specify face-up player cards, complete clockwise turns and a full two-deck reshuffle after each hand.
