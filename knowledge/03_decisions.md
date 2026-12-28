@@ -116,3 +116,13 @@ Withdrawal preserves the roster for the current game, removes the player from fu
 When an assigned trio plays as a pair because of absence, refund bets on the absentee and use 2x for the remaining picks. A known forfeit skips betting, a post-close forfeit settles locked bets, and an entirely absent group receives no awards and triggers full refunds. Defer only while another duel remains in the same game. For the last one, wait or apply the absence rules.
 
 Settle earned team awards before freezing a departing participant's balance. Restoration returns ranking and betting eligibility immediately without changing fixed groups. An unassigned returnee plays from the next game. See [rules and examples](02_goals_and_requirements.md).
+
+## 2026-12-28 - Turn order, forfeits, corrections and early finish
+
+The app draws the starting team for each team game and the first player in each Memory duel. Strict team alternation with independent thrower rotations keeps both pong games playable with unequal rosters. Minesweeper retains collective turns.
+
+A forfeit that determines the winner during open betting immediately closes betting and settles confirmed bets on the technical result. The existing refunds for a group with no available players still apply.
+
+The organizer resolves disputes even when involved. This settles the earlier question about dispute procedures. The previous result remains reversible until the next duel actually starts, including after bets are revealed. Treatment of bets on that next duel during a correction remains open.
+
+The organizer may finish after any complete game, including a full series of duels. Use the current balances and the usual podium rules. See the [rules and examples](02_goals_and_requirements.md).

@@ -16,7 +16,7 @@ Play in order, one game at a time. Each block starts with a team game, continues
 
 The app assigns every active player automatically. The organizer cannot manually change teams, pairs or trios, even before play. A zero balance does not prevent participation. Players can decline or substitute drinks without affecting their scores.
 
-**Teams.** Use two teams with sizes differing by at most one. Draw the Beer Pong teams at random. Before Minesweeper and again before Bounce Pong, choose a split that minimizes the absolute difference between the two teams' total current chip balances, subject to the size rule. Previous teammates have no bearing on the choice, even when several splits are equally balanced.
+**Teams.** Use two teams with sizes differing by at most one. Draw the Beer Pong teams at random. Before Minesweeper and again before Bounce Pong, choose a split that minimizes the absolute difference between the two teams' total current chip balances, subject to the size rule. Previous teammates have no bearing on the choice, even when several splits are equally balanced. The app randomly selects the starting team separately for Beer Pong, Minesweeper and Bounce Pong. In both pong games, teams strictly alternate throws. Each team cycles through its own throwers independently, even when the teams differ in size.
 
 **Duels.** Before the first duel in each block, take the current standings in descending balance order. Randomize the order within each tied balance for pairing purposes only. Form all groups and fix their playing order at once, subject to the postponement rule below. Play from the lowest-ranked group up to the leaders. Results and spectator bets change live balances but never change that game's groups or order.
 
@@ -38,7 +38,7 @@ The app assigns every active player automatically. The organizer cannot manually
 
 **Postponements.** Move an unavailable duel to the end of the current duel game, keeping its assigned opponents. The organizer may do this repeatedly while another duel in the same game remains unfinished. For the last outstanding duel, wait or record the applicable absence outcome. Never carry it into a later game. Refund any stakes already taken for the postponed duel. Open a fresh betting window just before it is played. A postponement is distinct from a tied result, which keeps its original bets locked.
 
-**Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award and absent players receive zero. If the winner is known before betting opens, skip betting. If the forfeit is established after betting closes, settle locked bets normally. If nobody is available in a pair or trio, close the event without a winner, award no chips and refund all stakes.
+**Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award and absent players receive zero. If the winner is known before betting opens, skip betting. If a forfeit determines the winner while betting is open, immediately close betting and settle all confirmed bets on that result. If the forfeit is established after betting closes, settle locked bets normally. If nobody is available in a pair or trio, close the event without a winner, award no chips and refund all stakes.
 
 | Available players in an assigned trio | Outcome |
 | --- | --- |
@@ -88,7 +88,7 @@ Open betting only for the upcoming duel, immediately before it starts and only i
 
 1. **Confirm.** Deduct the stake immediately from the bettor's available balance. Until closing, only the bettor can see their bet. The organizer has no privileged view. Public balances and standings must not expose another player's open stake.
 2. **Edit or cancel.** While betting is open the bettor can change the pick or amount, or cancel. Adjust the available balance by the difference when editing and restore the current stake on cancellation.
-3. **Close.** The organizer manually closes betting before play. There is no automatic countdown. Lock all picks and amounts, then show all confirmed bets on the TV with the bettor, pick and stake.
+3. **Close.** The organizer manually closes betting before play. A decisive forfeit closes betting immediately. There is no automatic countdown. Lock all picks and amounts, then show all confirmed bets on the TV with the bettor, pick and stake.
 4. **Replay if needed.** A tie for first keeps the same duel open with all original bets locked. A replay or tiebreak never reopens betting. No new, changed or cancelled bets, additional debits, refunds, awards or payouts are allowed during the replay.
 5. **Settle.** For a completed duel, the organizer confirms the final result with a single winner. Award placements and settle all bets automatically, once per duel. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
 
@@ -98,7 +98,8 @@ The digital balance is the tournament record. Before each casino game, give each
 
 ### Corrections and transaction history
 
-- The organizer may undo only the latest result before the next game event starts. Reverse all related awards, debits and payouts together. Restore the state immediately before result confirmation, including any locked bets. A corrected result settles once. Starting the next event closes the undo window.
+- The organizer has the final say in disputes, including those involving their own play. This authority does not allow arbitrary balance changes.
+- The organizer may undo only the latest result before the next game event starts. Reverse all related awards, debits and payouts together. Restore the state immediately before result confirmation, including any locked bets. A corrected result settles once. If the next event is a duel, the cutoff is the start of play. Opening betting, closing it and revealing the bets all precede that cutoff.
 - No manual balance adjustments are permitted. Confirming a physical casino count is a specific settlement step, not a general balance editor.
 - Players can see only their own transaction history. The organizer can see all transaction histories. This access must not reveal anyone else's open bets before betting closes. The TV still shows the current duel's bets after closing.
 
@@ -146,7 +147,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 3
 
 7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
-8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. If two players share second place, split their awards without replaying.
+8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. The app randomly chooses the first player in each pair or trio. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. If two players share second place, split their awards without replaying.
 
    **Mini Memory.** For a 5-5 pair or two players tied for first in a trio (5-5-0 or 4-4-2), only those two players play a fresh board of three pairs (six cards) under the same matching rules. The first to collect two pairs wins. Keep third place fixed in a trio. Settle all bets before poker.
 9. **Texas Hold'em.** One table, one full 52-card deck, five no-limit hands. No blinds or antes. All accumulated chips are available, with no borrowing. The organizer deals all five hands. Track only who acts first. Choose the first player at random for the opening hand and rotate the first action clockwise from hand to hand. The same player acts first on every betting round of that hand. If they have folded or gone all-in, start with the next player clockwise who can act. There is no decision clock or automatic action for taking time.
@@ -157,7 +158,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 ### Final standings
 
-Rank active players by final chip balance after poker. End poker early if one player holds all chips still in play. Award first, second and third place to one player each. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
+Normally finish after poker. End poker early if one player holds all chips still in play. The organizer may also end the tournament after any completed game in the program. For a duel game, finish all its groups first. In all cases, rank active players by their chip balances at the finish. Award first, second and third place to one player each. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
 
 For each contested podium place, the organizer announces a length in centimeters. Contenders take turns extending a measuring tape without seeing the scale. The organizer may announce each absolute error immediately after the attempt. The smallest absolute error wins that place. If several players share the smallest error, only those players repeat with a new target until one wins. Keep settled places and chip balances unchanged. If another podium place is still contested, resolve it among the remaining eligible players.
 
@@ -169,6 +170,7 @@ These are paper examples for review, not verified software behavior.
 - With 13 players numbered from the top, a trio at positions 5, 6 and 7 allows the order (12, 13), (10, 11), (8, 9), (5, 6, 7), (3, 4), (1, 2). A trio starting at position 4 would leave three players above it and is invalid.
 - If the player initially in position 8 moves to the top after winning a spectator bet, they still play against the player originally in position 9 in this example. The organizer cannot swap them.
 - With 13 players holding 100 each, the smallest possible team balance gap is 100 (600 versus 700). An exact match is not required when impossible.
+- If the six-player team starts a pong game, the seventh pair of throws is its first thrower against the seven-player team's seventh thrower.
 - In Minesweeper, the same teammate may lift two successive cups for their team after a collective decision and a declaration on each turn. A declaration after seeing the contents is too late.
 - If a row originally held two mines and one has been revealed, scouting it reports one. The team still lifts a cup that turn. No second request is allowed on the same turn and no fourth request is allowed in the game.
 - After 12 turns per team, four cups remain on each board. A tie can therefore require up to four extra pairs of turns before mini Minesweeper.
@@ -192,11 +194,13 @@ These are paper examples for review, not verified software behavior.
 - A player with 50 may skip all five roulette draws and finish with 50. After skipping the first draw, the player may bet 10 on hearts in the second. A second pick on red in that draw is invalid. A heart leaves 80, any other suit leaves 40.
 - If a teammate stepped away after participating, a block 2 team win pays 40. A teammate marked as a nonparticipant receives zero. Neither case changes the team roster.
 - A 20 stake from 50 leaves 30. Postponement restores 50 once. A fresh 20 bet on A in a pair locks before B withdraws. When A wins by forfeit, the bettor finishes with 70.
+- Two spectators start with 50 each and stake 20 on opposite players in a pair. B forfeits while betting is open. Close betting immediately, reject further edits and settle once. A's backer finishes with 70 and B's with 30.
 - If a spectator leaves with the same bet still open, refund it and preserve 50. If the bet was locked and wins, preserve 70 after settlement. Do not rank that player while withdrawn.
 - Three spectators start with 50 each and bet 20 on A, B and C respectively. C is absent and the trio plays as a pair. If A wins, the spectators finish at 70, 30 and 50. If nobody is available instead, all three finish at 50. This differs from a Mini Memory tiebreak in a trio where all three played and 3x still applies.
 - A player with 50 who participated before leaving a winning block 2 team keeps 90. If restored after the next game's groups are fixed without them, they reappear in the standings with 90 and can bet on others immediately. They join play in the following game.
 - If 12 players started and one withdraws, keep existing assignments. The next team game has five and six players. The next duel game has four pairs and one trio if the roster stays at 11.
 - A spectator starts with 50 and stakes 20 on A. Confirming A as the pair winner leaves 70. Undoing that confirmation restores 30 available with 20 still committed. Correcting the winner to B leaves 30. The original award to A must also be reversed. Reject undo after the next event starts.
+- With no bets placed on the next duel, allow undo before and after betting closes. Reject it once play begins.
 - A player issued 80 casino chips returns 65. Show a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
 - A player cannot inspect a rival's transaction history, even after the TV reveals a bet. The organizer's history view cannot expose that bet before closing.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
@@ -205,6 +209,7 @@ These are paper examples for review, not verified software behavior.
 - Four players sit clockwise in order A, B, C, D. A acts first and goes all-in. B folds. C and D call with chips left. C acts first on the flop. A remains eligible for the main pot.
 - Two winners split 150 into 75 each. Three winners split 100 into 35, 35 and 30 in turn order.
 - Three players tied for third target 50 cm and extend 48, 52 and 55 cm. Only the first two replay for third. Once third is decided, the other two share fourth without another attempt.
+- After the first of several Memory groups, the organizer cannot finish the tournament. After the final group settles, the organizer can finish without poker. Resolve a tie for third by the usual length estimate.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. Total chips remain 170.
 
 | Required capability | Proposed evidence for acceptance |
@@ -219,7 +224,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Decide how to manage turn order in unequal teams and resolve disputed results.
-- Decide how to handle a forfeit discovered after betting opens but before it closes.
-- Define the event boundary for undo, registration access and remaining screen visibility rules.
+- Decide what happens to open or locked bets on the next duel when the preceding result is undone. A correction may remove chips already staked on the next duel.
+- Define registration, role access and remaining screen visibility rules.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
