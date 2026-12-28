@@ -54,3 +54,7 @@ Players may aim from either half. The contact and direct blowing fouls still app
 ## 2026-12-28 - First win ends each duel
 
 The first win now decides every duel. This supersedes the two-win target in Internal Timer. Air Hockey already used one win per match. In Memory, one win means winning the game on the completed board. The owner confirmed the trio review applies only to Air Hockey. Internal Timer and Memory retain their existing group formats.
+
+## 2026-12-28 - Keep the shared cup in Air Hockey trios
+
+The two opponents must be able to counter each other's moves on the same cup. Solo time trials and parallel races with separate cups remove that interaction and are excluded from the trio format.

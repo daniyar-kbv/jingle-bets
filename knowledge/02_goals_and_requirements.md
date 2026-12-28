@@ -77,7 +77,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    Touching the cup with a hand or balloon and blowing directly on it by mouth are fouls. On a player's first foul, warn that player and restore the cup to its previous position. A second foul by that player loses the match.
 
-   Only the Air Hockey trio format is under review. In the current round-robin proposal, each pair plays to one win. The three results determine the group standings. One win each requires a separate tiebreak.
+   Air Hockey matches in a trio must preserve direct competition. Both opponents use their balloons simultaneously to move the same cup toward opposite ends. In the current round-robin proposal, each pair plays to one win. The three results determine the group standings. One win each requires a separate tiebreak.
 
    Award 40, 20 and 0 chips for first, second and third in the Air Hockey trio. Pay once for the final standings. If a full round is replayed, only the final round counts. Each spectator may place one bet on the overall winner before the first match. A correct pick returns three times the stake, including the stake. There are no separate bets on individual matches or replays.
 6. **Blackjack.** Five hands at one table with two decks and a shared dealer. Stake 10 or 20. Deal two cards each, one dealer card hidden. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately. Dealer hits below 17 and stands on all 17s or higher. Beat the dealer or survive a dealer bust for a 2x return. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance.
@@ -129,7 +129,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Resolve the Air Hockey trio format and, if retaining the round robin, the case where each player wins once.
+- Settle how to rank the Air Hockey trio if each player wins once. Confirm whether all three duel games should use the same proportion of the block win award for each place.
 - Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.

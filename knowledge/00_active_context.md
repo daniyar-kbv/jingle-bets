@@ -1,6 +1,6 @@
 # Active context
 
-Resolve the [Air Hockey trio](02_goals_and_requirements.md) only. Keep its agreed placement awards and single group bet. Internal Timer and Memory group formats are settled. Review the updated program and chip amounts together.
+Settle the [Air Hockey trio](02_goals_and_requirements.md) using head-to-head matches over one shared cup. Keep its agreed placement awards and single group bet. Review the payout rule across trios without reopening the Internal Timer or Memory formats. Review the updated program and chip amounts together.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 
