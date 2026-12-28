@@ -49,4 +49,8 @@ The owner named the balloon duel Air Hockey and confirmed free movement along th
 
 ## 2026-12-28 - Air Hockey movement and trio awards
 
-Players may aim from either half. The contact and direct blowing fouls still apply. The owner chose 40, 20 and 0 chips for the three places in Air Hockey. This keeps the average award at 20 per player, equal to a decisive pair. The owner reopened how trios play. The [rules](02_goals_and_requirements.md) retain the round robin as the baseline under review.
+Players may aim from either half. The contact and direct blowing fouls still apply. The owner chose 40, 20 and 0 chips for the three places in Air Hockey. This keeps the average award at 20 per player, equal to a decisive pair. The owner reopened how Air Hockey trios play. The [rules](02_goals_and_requirements.md) retain the round robin as the baseline under review.
+
+## 2026-12-28 - First win ends each duel
+
+The first win now decides every duel. This supersedes the two-win target in Internal Timer. Air Hockey already used one win per match. In Memory, one win means winning the game on the completed board. The owner confirmed the trio review applies only to Air Hockey. Internal Timer and Memory retain their existing group formats.

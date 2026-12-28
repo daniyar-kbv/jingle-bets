@@ -12,7 +12,7 @@ Play in order, one game at a time. Each block starts with a team game, continues
 | 2 | 4. Minesweeper | 5. Air Hockey | 6. Blackjack |
 | 3 | 7. Bounce Pong | 8. Memory | 9. Texas Hold'em |
 
-Use two teams as equal in size as possible for 12 to 16 players. Draw teams at random for Beer Pong. Regroup for each later team game to keep total chip balances roughly equal. Pair neighbors in the standings for duels. With an odd count, form one group of three in each duel game. A zero balance does not prevent team or duel participation. Players can decline or substitute drinks without affecting their scores.
+Use two teams as equal in size as possible for 12 to 16 players. Draw teams at random for Beer Pong. Regroup for each later team game to keep total chip balances roughly equal. Pair neighbors in the standings for duels. Each duel ends on the first win. The game-specific rules for scoring a win and handling draws still apply. With an odd count, form one group of three in each duel game. A zero balance does not prevent team or duel participation. Players can decline or substitute drinks without affecting their scores.
 
 | Players | Team sizes | Duel groups per block |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 1
 
 1. **Beer Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
-2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. The smallest absolute error wins a point. Equal errors score no point in a pair. First to two wins, with at most three mini-rounds. At the limit compare wins and allow a draw if level.
+2. **Internal Timer.** Announce a new target in seconds for each mini-round. Players start together, hide their stopwatch displays and stop by feel. Each gets one attempt. The smallest absolute error wins the duel immediately. In a pair, equal errors produce no winner for that attempt. The existing limit of three attempts allows a draw if all three are tied.
 3. **Card Roulette.** Five draws from a standard deck. Before each reveal, stake exactly 10 per selected outcome. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement. The guide describes a single pick per player. Confirm the pick limit before implementing it.
 
 ### Block 2
@@ -77,7 +77,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    Touching the cup with a hand or balloon and blowing directly on it by mouth are fouls. On a player's first foul, warn that player and restore the cup to its previous position. A second foul by that player loses the match.
 
-   The current trio format is under review. In the round robin, each pair plays once to a decisive result. Two wins take the group. One win each requires a separate tiebreak.
+   Only the Air Hockey trio format is under review. In the current round-robin proposal, each pair plays to one win. The three results determine the group standings. One win each requires a separate tiebreak.
 
    Award 40, 20 and 0 chips for first, second and third in the Air Hockey trio. Pay once for the final standings. If a full round is replayed, only the final round counts. Each spectator may place one bet on the overall winner before the first match. A correct pick returns three times the stake, including the stake. There are no separate bets on individual matches or replays.
 6. **Blackjack.** Five hands at one table with two decks and a shared dealer. Stake 10 or 20. Deal two cards each, one dealer card hidden. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately. Dealer hits below 17 and stands on all 17s or higher. Beat the dealer or survive a dealer bust for a 2x return. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance.
@@ -108,6 +108,7 @@ These are paper examples for review, not verified software behavior.
 - If one team opens its target mine and the other defuses its target mine, the second wins (+2 versus -2). Revealing both mines alone does not trigger a reset.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
+- For a 17-second Internal Timer target, 16.8 beats 17.3 on the first attempt. Stop there. In Memory, finding the first matching pair earns another turn. It does not win the duel.
 - In Air Hockey, aiming from the other half is legal. Touching the cup with the balloon is still a foul.
 - If three Air Hockey players start at 50 each and place first, second and third, their balances become 90, 70 and 50 before any other events. The total award is 60 even after a replay.
 - For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. All three matches have winners but the group bet remains unsettled until the tiebreak.
@@ -128,7 +129,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Review the trio format for each duel game. Resolve the Air Hockey cycle if retaining the round robin. Define placements and awards for Internal Timer and Memory trios.
+- Resolve the Air Hockey trio format and, if retaining the round robin, the case where each player wins once.
 - Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.
