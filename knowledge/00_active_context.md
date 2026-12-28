@@ -1,6 +1,6 @@
 # Active context
 
-Resolve [voids and result corrections](02_goals_and_requirements.md) with the owner. Distinguish an unfinished duel with locked bets from a cancelled event. Cover corrections before and after winnings are spent.
+Confirm [absence and withdrawal rules](02_goals_and_requirements.md) with the owner. Cover deferred duels, forfeits, existing bets, active games, future assignments and podium eligibility. Preserve settled results and the limits on corrections.
 
 Next, rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 

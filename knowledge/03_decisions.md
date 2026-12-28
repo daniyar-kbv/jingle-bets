@@ -98,3 +98,9 @@ Betting runs one duel at a time. A confirmed bet immediately reduces available c
 ## 2026-12-28 - Require one winner for every completed duel
 
 This supersedes the earlier awards and refunds for tied first place. Replay the full Air Hockey round robin if each player wins once. In Memory, tied leaders play Mini Memory while tied runners-up still share second place. Internal Timer keeps its existing replay procedure. The [original bets](02_goals_and_requirements.md) stay locked under the original pair or trio multiplier until a final result is confirmed. Settle once. Team games and Blackjack keep their existing tie rules.
+
+## 2026-12-28 - Result corrections, absences and history
+
+Undo is limited to the latest result before the next event and reverses the whole settlement. There are no direct chip adjustments. Casino reconciliation uses actual closing counts, a preview of changes and organizer confirmation. Players see their own transaction histories and the organizer sees all, subject to open bet privacy.
+
+Defer an unavailable duel to the end of the current game. A player who still cannot participate forfeits so play can continue. The [rules](02_goals_and_requirements.md) distinguish this from permanent withdrawal, whose consequences remain open.

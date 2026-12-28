@@ -18,7 +18,7 @@ The app assigns every player automatically. The organizer cannot manually change
 
 **Teams.** Use two teams with sizes differing by at most one. Draw the Beer Pong teams at random. Before Minesweeper and again before Bounce Pong, choose a split that minimizes the absolute difference between the two teams' total current chip balances, subject to the size rule. Previous teammates have no bearing on the choice, even when several splits are equally balanced.
 
-**Duels.** Before the first duel in each block, take the current standings in descending balance order. Randomize the order within each tied balance for pairing purposes only. Form all groups and fix their playing order at once. Play from the lowest-ranked group up to the leaders. Results and spectator bets change live balances but never change that game's groups or order.
+**Duels.** Before the first duel in each block, take the current standings in descending balance order. Randomize the order within each tied balance for pairing purposes only. Form all groups and fix their playing order at once, subject to the postponement rule below. Play from the lowest-ranked group up to the leaders. Results and spectator bets change live balances but never change that game's groups or order.
 
 - With an even count, pair adjacent players from the top of the list.
 - With an odd count, choose one trio of consecutive players that leaves an even number on either side. Among eligible trios, minimize repeat participation from earlier trios in this tournament. Draw randomly among equally suitable candidates. Pair adjacent players above and below the trio.
@@ -31,6 +31,10 @@ The app assigns every player automatically. The organizer cannot manually change
 | 14 | 7 and 7 | 7 pairs |
 | 15 | 7 and 8 | 6 pairs and 1 trio |
 | 16 | 8 and 8 | 8 pairs |
+
+### Unavailable players
+
+If a duel cannot proceed as scheduled, move it to the end of the current duel game. Keep the assigned opponents and continue with the next group. The organizer cannot simply cancel the duel. A player who cannot participate when the deferred duel is due forfeits. A temporary absence from one duel does not itself establish permanent withdrawal.
 
 ## Individual balances
 
@@ -69,7 +73,13 @@ Open betting only for the upcoming duel, immediately before it starts. Each spec
 
 ### Casino accounting
 
-The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Issue physical chips for the resulting balances. A player who runs out during the game sits out its remaining hands or draws. Count and collect physical chips after each game and reconcile the digital balances before continuing. A closing count already includes the opening stack and any entry credit. Do not add it as winnings.
+The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Issue physical chips for the resulting balances. A player who runs out during the game sits out its remaining hands or draws. After each casino game, count and collect the physical chips. The organizer enters each player's actual closing count. Show each change against the balance issued at entry and require organizer confirmation before applying the counts as the new digital balances. The count already includes the opening stack and any entry credit. Do not add it as winnings.
+
+### Corrections and transaction history
+
+- The organizer may undo only the latest result before the next game event starts. Reverse all related awards, debits and payouts together. Restore the state immediately before result confirmation, including any locked bets. A corrected result settles once. Starting the next event closes the undo window.
+- No manual balance adjustments are permitted. Confirming a physical casino count is a specific settlement step, not a general balance editor.
+- Players can see only their own transaction history. The organizer can see all transaction histories. This access must not reveal anyone else's open bets before betting closes. The TV still shows the current duel's bets after closing.
 
 ## Game rules
 
@@ -159,6 +169,9 @@ These are paper examples for review, not verified software behavior.
 - At 5-5, Mini Memory decides the pair's 80 and 0 awards. A correct 20 bet returns 40.
 - At 4-4-2 or 5-5-0, the Mini Memory winner receives 80, the runner-up 40 and the third player 0. At 4-3-3, award 80, 20 and 20 immediately. In either case a correct 20 bet returns 60 because the original group was a trio.
 - A player with 50 may skip all five roulette draws and finish with 50. After skipping the first draw, the player may bet 10 on hearts in the second. A second pick on red in that draw is invalid. A heart leaves 80, any other suit leaves 40.
+- A spectator starts with 50 and stakes 20 on A. Confirming A as the pair winner leaves 70. Undoing that confirmation restores 30 available with 20 still committed. Correcting the winner to B leaves 30. The original award to A must also be reversed. Reject undo after the next event starts.
+- A player issued 80 casino chips returns 65. Show a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
+- A player cannot inspect a rival's transaction history, even after the TV reveals a bet. The organizer's history view cannot expose that bet before closing.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - In Blackjack the organizer starts with 50 and stakes 20. Their 19 beats the house's 18. Two other players lose 20 and 10. The organizer finishes with 70. The house nets 10 separately. Skipping the next hand leaves the organizer at 70 even while dealing.
 - With 16 players, a hand through the river uses 32 private cards, five community cards and three burn cards, leaving 12 in the deck.
@@ -180,6 +193,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 ## Open requirements
 
 - Decide how to manage turn order in unequal teams and resolve disputed results.
-- Define voids, result corrections and reconciliation of physical count discrepancies.
-- Decide organizer privileges while playing, registration access and what each screen may reveal.
+- Settle how postponements and forfeits affect existing bets, awards and incomplete groups. Define permanent withdrawal during a team game, duel or casino hand, including future eligibility, balances and final standings.
+- Define the event boundary for undo, registration access and remaining screen visibility rules.
 - Agree on UI language, screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
