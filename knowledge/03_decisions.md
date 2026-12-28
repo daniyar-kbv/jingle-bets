@@ -136,3 +136,15 @@ Cancel and refund all bets on the upcoming duel, even after disclosure, before r
 The interface uses Russian with English game and tournament names. Players join immediately by QR code or link with a unique nickname and an avatar from the available set. The organizer can remove entries before the start and admit late arrivals with 50 chips for the next game. Each player needs a personal device.
 
 The organizer has extra controls in the player interface. The TV uses a separate read-only link. The final device decision supersedes organizer-assisted transfers. Restore access automatically on the original device only. See [registration and checks](02_goals_and_requirements.md).
+
+## 2026-12-28 - Late entry and device availability
+
+The original registration link stays usable after the start. Organizer approval admits a late player with 50 chips and immediate spectator betting access. Physical play starts with the next game. This clarifies the earlier late entry rule. Losing battery power temporarily prevents betting while preserving physical participation and eligibility. The organizer registers through a separate secret link.
+
+## 2026-12-28 - Tournament controls and resumption
+
+The organizer reviews the roster, starts the tournament and advances manually after viewing each result and updated standings. Manual transitions allow breaks without a pause control. An unstarted game can be skipped without awards.
+
+Opening bets, closing and revealing bets, starting play and confirming a result are distinct organizer actions. The explicit start ends the previous result's correction window. Only confirmation triggers settlement.
+
+Ending the tournament requires a warning and confirmation. Reopening restores the state before the finish without repeating awards or payouts. See the [rules and checks](02_goals_and_requirements.md).

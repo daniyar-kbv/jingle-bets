@@ -1,6 +1,8 @@
 # Active context
 
-Define tournament controls and late entry under the [registration rules](02_goals_and_requirements.md). Decide how to handle loss of access on the original device, including the organizer's device. Device transfers are out of scope.
+Decide which actions the organizer records during each of the nine physical games and which calculations the app performs. Keep the agreed [rules](02_goals_and_requirements.md), separate duel start and result confirmation, and physical casino reconciliation intact. Include podium tiebreaks.
+
+Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 
 Rehearse one team result, a pair and a three-player duel, casino reconciliation and the final standings with fictional players. Resolve the remaining rule and administration questions before specifying screens or choosing storage.
 
