@@ -9,7 +9,7 @@ Play in order, one game at a time. Each block starts with a team game, continues
 | Block | Team | Duel | Casino |
 | --- | --- | --- | --- |
 | 1 | 1. Beer Pong | 2. Internal Timer | 3. Card Roulette |
-| 2 | 4. Minesweeper | 5. Balloon duel | 6. Blackjack |
+| 2 | 4. Minesweeper | 5. Air Hockey | 6. Blackjack |
 | 3 | 7. Bounce Pong | 8. Memory | 9. Texas Hold'em |
 
 Use two teams as equal in size as possible for 12 to 16 players. Draw teams at random for Beer Pong. Regroup for each later team game to keep total chip balances roughly equal. Pair neighbors in the standings for duels. With an odd count, form one group of three in each duel game. A zero balance does not prevent team or duel participation. Players can decline or substitute drinks without affecting their scores.
@@ -71,9 +71,13 @@ The schedule and amounts above incorporate the later roster and scoring decision
    If the teams are level after 12 turns each, give each team one more turn. Repeat until one team leads after equal turns. A lead halfway through an extra pair of turns does not end the game. The game requires a winner.
 
    **Mini Minesweeper.** If both boards run out while tied, each team secretly hides one mine under one of four cups. Keep the same scoring rules and allow no scouting. After both teams have played one turn each, the higher score wins. If tied with both mines still hidden, leave the remaining cups in place and play another pair of turns. If tied with both mines revealed, restore four cups per side and secretly hide one mine on each side again. Repeat until one team wins.
-5. **Balloon duel (working title).** Players face each other across a table. Both start with uninflated balloons. On the signal, each inflates their balloon by mouth and uses the released air to push an upside-down cup toward the opponent. The first player to send the cup off the opponent's end wins the match immediately.
+5. **Air Hockey.** Put an upside-down cup at the center of the table. Players start at opposite short ends with uninflated balloons and may move along the full length of the table. On the signal, each inflates their balloon by mouth and releases air from it to move the cup. Players may reinflate as often as needed. The first to send the cup off the opponent's short end wins. There is no time limit. Replay a tied pair until someone wins.
 
-In a trio, each pair plays once. Three matches give each player two appearances. A player with two wins takes the group. If all three finish with one win each, a tiebreak is required.
+   If the cup falls off a long side, return it to the center and continue. If a balloon bursts, pause, replace it and preserve the cup position. Both players resume with uninflated balloons.
+
+   Touching the cup with a hand or balloon and blowing directly on it by mouth are fouls. On a player's first foul, warn that player and restore the cup to its previous position. A second foul by that player loses the match.
+
+   In a trio, each pair plays once to a decisive result. Two wins take the group. One win each requires a separate tiebreak. Each spectator may place one bet on the overall winner before the first match. A correct pick returns three times the stake, including the stake. There are no separate bets on individual matches or replays.
 6. **Blackjack.** Five hands at one table with two decks and a shared dealer. Stake 10 or 20. Deal two cards each, one dealer card hidden. Face cards count 10, aces 1 or 11. Hit or stand. Busts lose immediately. Dealer hits below 17 and stands on all 17s or higher. Beat the dealer or survive a dealer bust for a 2x return. Equal totals refund the stake. All 21s are equal. No splits, doubling or insurance.
 
 ### Block 3
@@ -101,8 +105,8 @@ These are paper examples for review, not verified software behavior.
 - If both teams first open safe cups, each side keeps three cups in place. If both then defuse their mines, the teams are still level and each side sets up four cups with one hidden mine again.
 - If one team opens its target mine and the other defuses its target mine, the second wins (+2 versus -2). Revealing both mines alone does not trigger a reset.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
-- If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a side edge needs a separate ruling.
-- For a balloon trio, if A beats B, B beats C and C beats A, all three have one win. The group has no winner until the tiebreak.
+- If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
+- For an Air Hockey trio, if A beats B, B beats C and C beats A, all three have one win. All three matches have winners but the group bet remains unsettled until the tiebreak.
 - From 50, a 20 bet in a pair leaves 70 on a win, 30 on a loss or 50 on a draw. In a trio a correct pick leaves 90. A repeated result must not pay twice.
 - A 5-5 Memory draw awards 20 each and refunds spectators. A decisive result awards the winner 80.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
@@ -120,7 +124,7 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- For game 5, decide the name, cup position, reinflation, contact, side falls, stalls and the three-way tiebreak. Confirm how spectator bets and awards apply to the group versus individual matches.
+- For Air Hockey, clarify whether the balloon must stay on the player's own half when the player moves along the table. Settle the three-way tiebreak and awards for each finishing position.
 - Review the program with the owner. Confirm the roulette pick limit, trio placements, partial ties, tied estimates, dealer rotation and indivisible pot remainders.
 - Decide how to break ranking ties for pairings, select the trio, manage turn order in unequal teams and resolve disputed results.
 - Define betting cutoff control, stake reservation, edits, cancellation, voids, corrections and discrepancies in physical counts.

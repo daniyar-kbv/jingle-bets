@@ -42,3 +42,7 @@ The owner retained the 4 by 4 board with four mines per side and chose 12 regula
 ## 2026-12-28 - Mini Minesweeper reset
 
 The owner selected a conditional reset. After equal turns, a tie preserves the remaining cups while the mines are hidden. A tie after both mines are revealed starts a fresh four-cup layout on each side. This keeps the increasing risk of a shrinking board without playing through known safe cups. See the [rules and examples](02_goals_and_requirements.md).
+
+## 2026-12-28 - Air Hockey match rules and spectator bets
+
+The owner named the balloon duel Air Hockey and confirmed free movement along the table, unlimited reinflation, no time limit and decisive pair results. The [rules](02_goals_and_requirements.md) distinguish side falls, fouls and burst balloons. A trio has one betting result for the whole group, even when a pair needs a replay. A cycle of three decisive matches can still leave the group tied.
