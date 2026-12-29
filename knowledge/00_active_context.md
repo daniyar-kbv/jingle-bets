@@ -1,6 +1,6 @@
 # Active context
 
-Choose a visual direction for the TV and participant devices. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially during betting and Internal Timer. No visual reference has been approved.
+Compare three TV registration lobby concepts and choose the palette, logo and typography before extending the design to other screens. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially during betting and Internal Timer. No visual reference has been approved.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 

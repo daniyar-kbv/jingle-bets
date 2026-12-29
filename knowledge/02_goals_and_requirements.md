@@ -2,6 +2,12 @@
 
 One organizer plays and runs the tournament. The web app handles registration, administration, electronic duel bets, results and individual balances. Players follow their own balance on their devices. The TV shows the live competition and standings. All nine games take place in person.
 
+## Visual direction
+
+Start with three comparable TV registration lobby concepts. Keep seasonal details moderate. Use a premium casino aesthetic without game-show staging. Explore flat 2D illustration. Avatars must be humorous illustrated characters or animals, with no objects or 3D rendering. Use a signature gold chip for balances and match physical chip colors by denomination during distribution.
+
+Keep activity on the TV lively with restrained, polished motion. Use a simpler version of the same identity on phones. Check Cyrillic legibility, separation of the QR area and roster, and readability at a distance before choosing a direction.
+
 ## Registration and roles
 
 Use Russian throughout the interface, including game titles where a Russian translation exists. Keep Jingle Bets in English. The program lists the Russian display titles alongside the English names used in this document.
@@ -392,6 +398,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Choose visual direction and validate organizer screen density.
+- Select the palette, logo and typography from visual studies and validate organizer screen density.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

@@ -220,3 +220,7 @@ Use optional checkboxes only during collection. Prefer usable change in the allo
 A capacity check gives a sufficient bound for initial distribution. Reserve up to 1, 5, 2, 2, 3, 1 and 1 chips per player in ascending denomination order. Sixteen such independent sets fit in stock. Enumerating subset sums gives all 400 multiples of five from 0 to 1,995 per player. This is a feasibility proof only. Larger balances may fit, and the check does not guarantee later house payouts or convenient change for every bet.
 
 Keep individual timer progress private until simultaneous disclosure. The TV shows only contestants and target during the attempt. This supersedes the earlier attempt status display.
+
+## 2026-12-29 - New Year's casino identity
+
+Remove the game-show styling from the visual brief. Retain the TV broadcast behavior and animations with restrained motion. Use moderate seasonal decoration, humorous 2D character or animal avatars, a gold currency chip and physical chip colors for distribution. Keep phones visually simpler. Compare three lobby concepts before selecting colors, lettering and logo. No concept is approved yet.
