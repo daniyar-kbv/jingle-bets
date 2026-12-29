@@ -29,6 +29,17 @@ There is no fixed tournament duration. Follow participant interest and use the e
 - The organizer may skip any game that has not started. A skipped game grants no awards. Continue in program order. Once a game starts, the skip action is unavailable.
 - Selecting a winner or assigning placements prepares a result. Only explicit organizer confirmation applies it. For duels, follow the betting and start sequence below. For casino games, confirm the physical counts.
 
+### Organizer interface
+
+Use the participant screen with contextual organizer controls, subject to a usability check for crowding. Pin the primary next action at the bottom. Keep the device's normal screen timeout. Hide actions that do not apply.
+
+- Put participant management, showing current rules on the TV, undoing the last result, skipping a game and ending the tournament in the organizer menu. No program or sound control.
+- Show avatar, nickname, balance and status in the roster. Allow history lookup, withdrawal, restoration and pre-start removal. Respect bet privacy and hide rankings between automatic reveals except when preparing awards.
+- Show team scores, the active team, game-specific indicators, large scoring controls and undo during Minesweeper and Bounce Pong. Calculate the winner and request confirmation. For team awards assume everyone participated until the organizer uses "Кто не участвовал?" to exclude nonparticipants.
+- During a duel, "Игрок отсутствует" opens the applicable options for the selected player. Show the number of bets out of all eligible spectators and the nicknames of those eligible who have not bet. This reveals participation by inference. Keep choices and amounts private. Allow immediate closure even with zero bets.
+- Require extra confirmation for tournament start, player removal or withdrawal, reversal of a confirmed result, game skip, timer restart and tournament finish. Keep existing result and casino count confirmations. No extra prompt when closing betting.
+- Make "Разделить банк" available directly during poker. Allow clearing the calculation without saving a history.
+
 ### In-game controls
 
 Only the organizer records scores for Minesweeper and Bounce Pong.
@@ -38,7 +49,7 @@ Keep the automatic assignments, starting draws and settlement rules below. Durin
 | Game | Organizer or player actions | App behavior |
 | --- | --- | --- |
 | Rum Pong | Select the winning team or a draw. | Apply the team result without tracking individual throws or cups. |
-| Internal Timer | Each contestant stops a hidden stopwatch on their own device. | Measure elapsed time, compute absolute errors, rank players and identify who must replay. |
+| Internal Timer | Each contestant independently starts and stops a hidden stopwatch on their own device. | Measure elapsed time, compute absolute errors, rank players and identify who must replay. |
 | Card Roulette | Use physical chips for the five draws. Enter closing counts. | Show opening balances and reconcile closing counts. No draw log is required. |
 | Minesweeper | Record the outcome of each turn. Use a separate scouting control. | Track scores, turns and remaining scouting requests. Alternate teams and manage extra turns and Mini Minesweeper. |
 | Air Hockey | Enter the winner of a pair or each individual match in a trio. | For trios, calculate standings and require another full round if everyone wins once. Settle only the confirmed overall result. |
@@ -125,7 +136,7 @@ Only Memory permits a shared second place. The winner receives 80 and the two ru
 
 When the organizer advances to a duel, its introduction automatically opens betting for that group if the outcome is undecided. A known forfeit still skips betting. Each spectator may place one electronic bet on the winner. The organizer may bet under the same rules. Nobody may bet on their own pair or trio, a team game or a casino game. There is no cap on the number of eligible duels a spectator can back.
 
-1. **Confirm.** Deduct the stake immediately from the bettor's available balance. Until closing, only the bettor can see their bet. The organizer has no privileged view. Public balances and standings must not expose another player's open stake.
+1. **Confirm.** Deduct the stake immediately from the bettor's available balance. Until closing, only the bettor can see their bet. The organizer sees participation through the outstanding list only. Hide stake deductions from other players' balances in organizer views. Public balances and standings must not expose another player's open stake.
 2. **Edit or cancel.** While betting is open the bettor can change the pick or amount, or cancel. Adjust the available balance by the difference when editing and restore the current stake on cancellation.
 3. **Close.** The organizer manually closes betting before play. A decisive forfeit closes betting immediately. There is no automatic countdown. Lock all picks and amounts, then show all confirmed bets on the TV with the bettor, pick and stake.
 4. **Start the duel.** After bets are revealed, the organizer explicitly starts play. This closes the previous result's undo window. Closing betting alone leaves that window open.
@@ -134,7 +145,7 @@ When the organizer advances to a duel, its introduction automatically opens bett
 
 ### Casino accounting
 
-The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Issue physical chips for the resulting balances. A player who runs out during the game sits out its remaining hands or draws. After each casino game the organizer opens chip collection. Each player groups their chips by denomination, keeps them visible and enters one numeric total on their phone. Only the submitting player and organizer may see that provisional amount. Keep provisional totals off the TV and out of public results.
+The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Plan denomination combinations for all resulting balances together, respecting the available count of each denomination. Show each allocation to the organizer without issuance checkboxes. Issue physical chips for those balances. A player who runs out during the game sits out its remaining hands or draws. After each casino game the organizer opens chip collection. Each player, including the organizer using the same submission screen, groups their chips by denomination, keeps them visible and enters one numeric total on their phone. Only the submitting player and organizer may see that provisional amount. Keep provisional totals off the TV and out of public results.
 
 The organizer sees one table with each player's opening balance, closing amount or pending status, and change from the opening balance. Verify amounts against the stacks as chips are collected. The organizer can correct a count or enter it for a player without device access. Distinguish a reported zero from a missing entry. Confirm the table once to apply all verified counts as digital balances. The count already includes the opening stack and any entry credit. Do not add it as winnings.
 
@@ -165,12 +176,12 @@ The TV carries the shared roster, program, rules, team assignments, duel schedul
 
 - To bet, select a contestant's card with avatar and nickname, select an allowed stake and press the button showing the amount. Before submission, distinguish potential net winnings from the total return including the stake.
 - After confirmation, show the pick, stake and potential payout. Offer edit and cancel while betting is open. After closing, keep the player's own locked bet visible. Show the full bet reveal only on the TV.
-- For Internal Timer, show the target prominently before the start. During the attempt, use a full-screen view with a large "СТОП" button. Only a tap on that button stops the attempt. Hide clocks, rhythmic animation and other timing cues. After stopping, show a waiting message until the simultaneous reveal.
+- For Internal Timer, show the target prominently. Starting the duel enables a personal "СТАРТ" button for every contestant. During the attempt, use a full-screen view with a large "СТОП" button. Only a tap on that button stops the attempt. Hide clocks, rhythmic animation and other timing cues. After stopping, show a waiting message until the simultaneous reveal.
 - During the ceremony, show "Подводим итоги" and hide updated balances, rankings, statistics and history across the participant interface. Keep the podium reveal on the TV. Restore access to personal information after the ceremony.
 
 ## TV broadcast
 
-The read-only TV automatically follows the organizer's actions. The only manual content override is a temporary view of the current game's rules. Preserve play, betting status and privacy. There is no manual shortcut for the standings or program. Use short sound effects that can be muted for arrivals, draws, betting close, result reveals and awards.
+The read-only TV automatically follows the organizer's actions. The only manual content override is a temporary view of the current game's rules. Preserve play, betting status and privacy. There is no manual shortcut for the standings or program. Use short sound effects for arrivals, draws, betting close, result reveals and awards.
 
 ### Registration and introductions
 
@@ -215,7 +226,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 1
 
 1. **Rum Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
-2. **Internal Timer.** The app draws a random whole number of seconds from 10 through 60 inclusive separately for each pair or trio. Everyone in that group shares the target for the attempt. The organizer starts the stopwatches together without waiting for readiness confirmations. Players stop by feel with elapsed time hidden. Each gets one attempt. Measure and compare to the nearest hundredth of a second. Reveal the group's results together on the TV only after every competing player has stopped. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed. If an attempt fails technically, the organizer may restart that attempt. Discard the interrupted attempt's readings, preserve locked bets and already settled places, and ignore late readings from the interrupted attempt. No manual time entry.
+2. **Internal Timer.** The app draws a random whole number of seconds from 10 through 60 inclusive separately for each pair or trio. Everyone in that group shares the target for the attempt. The organizer starts the duel, ending the preceding result's undo window. Each contestant then starts and stops their own timer independently, with no countdown. Measure each interval from that contestant's start. Hold all results even if one contestant finishes before another starts. Players stop by feel with elapsed time hidden. Each gets one attempt. Measure and compare to the nearest hundredth of a second. Reveal the group's results together on the TV only after every competing player has stopped. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed. If an attempt fails technically, the organizer may restart that attempt. Discard the interrupted attempt's readings, preserve locked bets and already settled places, and ignore late readings from the interrupted attempt. No manual time entry.
 3. **Card Roulette.** Play five draws with a standard 52-card deck. Before each reveal, each player may skip the draw or stake exactly 10 chips on one color, one suit or one rank. Only one bet per player is allowed across all categories in that draw. Skipping leaves the balance unchanged and the player may bet on a later draw if funded. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement.
 
 ### Block 2
@@ -281,6 +292,9 @@ These are paper examples for review, not verified software behavior.
 - A player's battery runs out during a team game. Keep the player on the team, apply the earned award and restore the updated balance on reconnection. Do not record a forfeit.
 - Two players cannot hold the same avatar. Allow a change to a free avatar before the start and reject nickname or avatar edits after the start.
 - With 50 chips, preview a 20-chip pair bet as 20 potential profit and 40 total return. On confirmation, show 30 available privately. On closing, show both sides' bets on the TV and only the player's own pick and amount on their phone. After a win, personal history shows the debit to 30 and the credit to 70. Another player cannot open the bettor's profile.
+- Start the duel. A starts and finishes while B has yet to start. Neither device nor the TV may show A's result. B's later start measures only B's own interval. Reveal both once B stops.
+- With four eligible spectators and three accepted bets, show 3 of 4 and the one outstanding nickname to the organizer. Editing a stake must not expose its value. Cancelling changes the count to two. Closing needs no extra confirmation.
+- Check the organizer's own bet and the pinned close action for overlap. A personal timer tap must not trigger an administrative action. Verify that chip allocations sum to each issued balance and never exceed shared inventory.
 - Tapping outside the timer button leaves the attempt running. Pressing "СТОП" shows the waiting state without an elapsed time while another player is still running.
 - Reconnect during awards. The phone shows only the waiting message while the TV reveals each place. After awards, the player sees their own result and history, and the TV shows the final standings. An early finish after published standings requires no advance flag.
 - With 16 ranked players, the TV shows all 16 in two columns. Verify the team animation ends on the assigned rosters. A temporary rules view must preserve the active team and score.
@@ -361,6 +375,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Define organizer controls during play, including exceptions and casino verification.
+- Resolve whether to mark physical chip collection per player. Confirm the available denominations, inventory, allocation objective and behavior when exact distribution is impossible. Validate organizer screen density.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

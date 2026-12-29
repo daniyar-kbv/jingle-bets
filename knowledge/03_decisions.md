@@ -204,3 +204,11 @@ A failed timer attempt can now be restarted with bets locked. This supersedes th
 Replace routine organizer entry with private player submissions. Players enter one total and leave chips sorted for inspection. The organizer checks the stacks, fills gaps or corrects errors and confirms one table. Existing poker total checks and final standings restrictions still apply.
 
 During play the phone shows the available balance without rank. Reveal positions through automatic TV standings only. This supersedes the rank in the personal header and pre-bet presentation. Keep current game rules as the only manual TV content shortcut. See the [requirements](02_goals_and_requirements.md).
+
+## 2026-12-29 - Organizer controls and personal timer starts
+
+Keep contextual organizer controls on the participant screen if it stays easy to use. Pin the primary action and reserve the menu for exceptions and TV rules. Keep normal screen timeout and TV effects without an in-app sound control. Organizer betting visibility expands to outstanding eligible nicknames and counts only. Picks and amounts remain private.
+
+Independent starts replace the simultaneous stopwatch start. Opening the duel enables each contestant's start button. Wait for every contestant to stop before releasing results. The organizer can restart a failed attempt with confirmation.
+
+Plan physical chip allocations across all players without issuance tracking. The organizer submits their own count like other players. Collection marking remains open. See the [controls and examples](02_goals_and_requirements.md).

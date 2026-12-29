@@ -1,6 +1,6 @@
 # Active context
 
-Specify the organizer interface for a host who also plays. Focus on current actions, access to exceptional cases, casino verification and TV rules display. Then address visual direction. Keep the [agreed rules](02_goals_and_requirements.md) in scope.
+Resolve chip inventory, allocation priorities and physical collection marking. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially while betting or playing Internal Timer. Then address visual direction.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 
