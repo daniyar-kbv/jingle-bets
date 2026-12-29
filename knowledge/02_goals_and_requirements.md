@@ -4,7 +4,13 @@ One organizer plays and runs the tournament. The web app handles registration, a
 
 ## Visual direction
 
-Use concept A throughout. Pair deep emerald with gold, ivory text and red accents. Keep the gilded Art Deco wordmark and bells, classic bold serif interface lettering, expressive illustrated animals in circular gold medallions and the original level of festive decoration. Keep seasonal details moderate. Use a premium casino aesthetic without game-show staging. Explore flat 2D illustration. Avatars must be humorous illustrated characters or animals, with no objects or 3D rendering. Use a signature gold chip for balances and match physical chip colors by denomination during distribution.
+Apply [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) throughout the web app, including registration, spectator and organizer states, the TV broadcast, errors and awards. Use iOS guidance for the phone and TV viewing guidance for the shared display. The approved 16-player concept A lobby is the identity reference. Reassess its structure, spacing, emphasis, hierarchy, typography, color and motion along with every other screen.
+
+- Check alignment, grouping, safe areas and clear prioritization of the main task. Test larger text, contrast, selection beyond color, reduced motion and assistive technology. Check phone touch regions against the 44 by 44 point target and keep controls clear of browser chrome.
+- Check the entire TV frame at viewing distance with 16 players, long Cyrillic names and a working registration code. Verify essential text and statuses have room near display edges. Keep decoration secondary.
+- Check complete screens and interaction states on target devices before acceptance. Static studies alone cannot establish accessibility, operability or visual acceptance.
+
+Use concept A for branding. Pair deep emerald with gold, ivory text and red accents. Keep the gilded Art Deco wordmark and bells, classic bold serif display lettering, expressive illustrated animals in circular gold medallions and the original level of festive decoration. Keep seasonal details moderate. Use a premium casino aesthetic without game-show staging. Explore flat 2D illustration. Avatars must be humorous illustrated characters or animals, with no objects or 3D rendering. Use a signature gold chip for balances and match physical chip colors by denomination during distribution.
 
 Keep activity on the TV lively with restrained, polished motion. Use a simpler version of the same identity on phones. Check Cyrillic legibility, separation of the QR area and roster, and readability at a distance at full capacity.
 

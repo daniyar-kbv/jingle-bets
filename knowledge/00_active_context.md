@@ -1,6 +1,6 @@
 # Active context
 
-Review the 16-player TV lobby in the selected emerald Art Deco style. Check longer nicknames and TV legibility before locking the layout. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially during betting and Internal Timer. The selected visual direction does not yet lock a particular screen layout.
+Review the lobby and both open-betting screens against the [HIG requirements](02_goals_and_requirements.md). The approved 16-player serif lobby anchors the identity. Layouts remain open. Check longer names, TV viewing distance and the combined organizer and player controls before locking screens.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 

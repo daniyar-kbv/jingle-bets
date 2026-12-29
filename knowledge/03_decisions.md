@@ -228,3 +228,7 @@ Remove the game-show styling from the visual brief. Retain the TV broadcast beha
 ## 2026-12-29 - Emerald registration lobby
 
 Use the original concept A for the palette, logo, animal portraits, medallions, decoration density and interface lettering. The final typography choice is the ivory serif style from A. The 16-player layout remains a study pending review.
+
+## 2026-12-29 - Lobby reference and interface design standard
+
+The owner approved the emerald 16-player lobby with a 4 by 4 roster and serif labels as a visual reference. Apply Apple HIG across every screen, including that lobby. Revisit the visual hierarchy, spacing, emphasis, color and accessibility of all views. The reference establishes the brand direction. The updated lobby and open-bet studies are still proposals.

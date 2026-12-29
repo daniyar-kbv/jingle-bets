@@ -4,6 +4,6 @@ Jingle Bets 2027 is a personal software product for one private New Year's Eve t
 
 Nine physical games span individual challenges, team competitions, duels and casino-style play. Each player competes individually with fictional chips. Physical chips are used during casino games.
 
-The visual direction combines a festive New Year's atmosphere with an upscale casino. Avoid game-show staging. The selected direction is the emerald and gold Art Deco concept with serif typography. Screen layouts remain under review.
+The visual direction combines a festive New Year's atmosphere with an upscale casino. Avoid game-show staging. The selected direction is the emerald and gold Art Deco concept with serif typography. Apple Human Interface Guidelines apply to every screen, including the lobby. Screen layouts remain under review.
 
 The single public repository is daniyar-kbv/jingle-bets. Sensitivity is ORDINARY. Event logistics remain private. Hosting, network conditions, supported devices and environments are unknown.
