@@ -1,6 +1,6 @@
 # Active context
 
-Resolve chip inventory, allocation priorities and physical collection marking. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially while betting or playing Internal Timer. Then address visual direction.
+Choose a visual direction for the TV and participant devices. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially during betting and Internal Timer. No visual reference has been approved.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 

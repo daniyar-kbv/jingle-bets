@@ -211,4 +211,12 @@ Keep contextual organizer controls on the participant screen if it stays easy to
 
 Independent starts replace the simultaneous stopwatch start. Opening the duel enables each contestant's start button. Wait for every contestant to stop before releasing results. The organizer can restart a failed attempt with confirmation.
 
-Plan physical chip allocations across all players without issuance tracking. The organizer submits their own count like other players. Collection marking remains open. See the [controls and examples](02_goals_and_requirements.md).
+Plan physical chip allocations across all players without issuance tracking. The organizer submits their own count like other players. The subsequent inventory decision settles collection marking. See the [controls and examples](02_goals_and_requirements.md).
+
+## 2026-12-29 - Physical inventory and timer privacy
+
+Use optional checkboxes only during collection. Prefer usable change in the allocation and warn the organizer about shortages without rescaling. The [inventory](02_goals_and_requirements.md) transcribes the owner-supplied set description.
+
+A capacity check gives a sufficient bound for initial distribution. Reserve up to 1, 5, 2, 2, 3, 1 and 1 chips per player in ascending denomination order. Sixteen such independent sets fit in stock. Enumerating subset sums gives all 400 multiples of five from 0 to 1,995 per player. This is a feasibility proof only. Larger balances may fit, and the check does not guarantee later house payouts or convenient change for every bet.
+
+Keep individual timer progress private until simultaneous disclosure. The TV shows only contestants and target during the attempt. This supersedes the earlier attempt status display.

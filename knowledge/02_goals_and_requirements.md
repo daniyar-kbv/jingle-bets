@@ -145,9 +145,24 @@ When the organizer advances to a duel, its introduction automatically opens bett
 
 ### Casino accounting
 
+Use the supplied set specification for allocation. The physical contents have not been independently counted.
+
+| Denomination | Available | Face value |
+| ---: | ---: | ---: |
+| 5 | 20 | 100 |
+| 10 | 100 | 1,000 |
+| 20 | 40 | 800 |
+| 50 | 40 | 2,000 |
+| 100 | 60 | 6,000 |
+| 500 | 20 | 10,000 |
+| 1,000 | 20 | 20,000 |
+| Total | 300 | 39,900 |
+
+Prefer playable stacks with enough small chips for the game's bets and change. Match each balance exactly using a common inventory. If an exact allocation is impossible, warn the organizer and leave the exchange to them. Keep denominations and digital balances unchanged.
+
 The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Plan denomination combinations for all resulting balances together, respecting the available count of each denomination. Show each allocation to the organizer without issuance checkboxes. Issue physical chips for those balances. A player who runs out during the game sits out its remaining hands or draws. After each casino game the organizer opens chip collection. Each player, including the organizer using the same submission screen, groups their chips by denomination, keeps them visible and enters one numeric total on their phone. Only the submitting player and organizer may see that provisional amount. Keep provisional totals off the TV and out of public results.
 
-The organizer sees one table with each player's opening balance, closing amount or pending status, and change from the opening balance. Verify amounts against the stacks as chips are collected. The organizer can correct a count or enter it for a player without device access. Distinguish a reported zero from a missing entry. Confirm the table once to apply all verified counts as digital balances. The count already includes the opening stack and any entry credit. Do not add it as winnings.
+The organizer sees one table with each player's opening balance, closing amount or pending status, and change from the opening balance. Verify amounts against the stacks as chips are collected. Optional checkboxes mark which stacks have been checked and collected. Unchecked boxes do not prevent confirmation. These markers are separate from submitted amounts and do not affect balances. The organizer can correct a count or enter it for a player without device access. Distinguish a reported zero from a missing entry. Confirm the table once to apply all verified counts as digital balances. The count already includes the opening stack and any entry credit. Do not add it as winnings.
 
 Show the combined closing total for each casino game. In poker, compare it with the total issued after entry credits, including any departing player's collected chips exactly once on the closing side. Warn about a mismatch. Roulette and Blackjack allow changes against the house and do not require equal totals.
 
@@ -176,7 +191,7 @@ The TV carries the shared roster, program, rules, team assignments, duel schedul
 
 - To bet, select a contestant's card with avatar and nickname, select an allowed stake and press the button showing the amount. Before submission, distinguish potential net winnings from the total return including the stake.
 - After confirmation, show the pick, stake and potential payout. Offer edit and cancel while betting is open. After closing, keep the player's own locked bet visible. Show the full bet reveal only on the TV.
-- For Internal Timer, show the target prominently. Starting the duel enables a personal "СТАРТ" button for every contestant. During the attempt, use a full-screen view with a large "СТОП" button. Only a tap on that button stops the attempt. Hide clocks, rhythmic animation and other timing cues. After stopping, show a waiting message until the simultaneous reveal.
+- For Internal Timer, show the target prominently. Starting the duel enables a personal "СТАРТ" button for every contestant. During the attempt, use a full-screen view with a large "СТОП" button. Only a tap on that button stops the attempt. Hide clocks, rhythmic animation and other timing cues. After stopping, show a neutral waiting message until the simultaneous reveal. No player or organizer sees other contestants' progress or a count of completed attempts.
 - During the ceremony, show "Подводим итоги" and hide updated balances, rankings, statistics and history across the participant interface. Keep the podium reveal on the TV. Restore access to personal information after the ceremony.
 
 ## TV broadcast
@@ -210,7 +225,7 @@ The read-only TV automatically follows the organizer's actions. The only manual 
 | Game | TV content |
 | --- | --- |
 | Rum Pong | Team rosters and awards |
-| Internal Timer | Opponents, target and attempt status. Hide elapsed time and reveal results together after all contestants stop. |
+| Internal Timer | Opponents and target only. Hide elapsed time and individual start and stop states until everyone finishes. Reveal results together. |
 | Card Roulette | Betting options and payout multipliers |
 | Minesweeper | Scores, active team, turns and scouting requests remaining |
 | Air Hockey | Opponents, revealed bets and individual match results in a trio |
@@ -350,6 +365,8 @@ These are paper examples for review, not verified software behavior.
 - After closing bets, show the picks and wait for the organizer to start the duel. Selecting a winner after play leaves balances unchanged until confirmation. Confirming twice must settle only once.
 - With no bets placed on the next duel, allow undo before and after betting closes. Reject it once play begins.
 - A spectator stakes their last 10 on a pair, receives 20 and stakes all 20 on the next duel. Another spectator stakes 10 from 50 on that next duel. Undo the first result before the next duel starts. Refund both new stakes, then correct the first bet to a loss. The two balances must be 0 and 50, with no bets carried over. Check both open and already revealed bets. Reopening must not refund either stake twice.
+- With the complete set, 16 stacks of 150 can each use two 50s, one 20 and three 10s. An aggregate request of 40,000 must raise a shortage warning and leave balances untouched.
+- With all counts entered, leave the collection checkboxes clear and confirm successfully. Toggling a checkbox alone cannot supply a missing amount or change the submitted count.
 - A player issued 80 enters 60. Only that player and the organizer can see the submission. The organizer counts 65, corrects the entry and sees a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
 - A player cannot inspect a rival's transaction history, even after the TV reveals a bet. The organizer's history view cannot expose that bet before closing.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
@@ -375,6 +392,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Resolve whether to mark physical chip collection per player. Confirm the available denominations, inventory, allocation objective and behavior when exact distribution is impossible. Validate organizer screen density.
+- Choose visual direction and validate organizer screen density.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
