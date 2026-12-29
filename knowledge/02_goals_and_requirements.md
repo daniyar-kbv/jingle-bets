@@ -134,7 +134,9 @@ When the organizer advances to a duel, its introduction automatically opens bett
 
 ### Casino accounting
 
-The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Issue physical chips for the resulting balances. A player who runs out during the game sits out its remaining hands or draws. After each casino game, count and collect the physical chips. The organizer enters each player's actual closing count. Show each change against the balance issued at entry and require organizer confirmation before applying the counts as the new digital balances. The count already includes the opening stack and any entry credit. Do not add it as winnings.
+The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Issue physical chips for the resulting balances. A player who runs out during the game sits out its remaining hands or draws. After each casino game the organizer opens chip collection. Each player groups their chips by denomination, keeps them visible and enters one numeric total on their phone. Only the submitting player and organizer may see that provisional amount. Keep provisional totals off the TV and out of public results.
+
+The organizer sees one table with each player's opening balance, closing amount or pending status, and change from the opening balance. Verify amounts against the stacks as chips are collected. The organizer can correct a count or enter it for a player without device access. Distinguish a reported zero from a missing entry. Confirm the table once to apply all verified counts as digital balances. The count already includes the opening stack and any entry credit. Do not add it as winnings.
 
 Show the combined closing total for each casino game. In poker, compare it with the total issued after entry credits, including any departing player's collected chips exactly once on the closing side. Warn about a mismatch. Roulette and Blackjack allow changes against the house and do not require equal totals.
 
@@ -149,13 +151,14 @@ Show the combined closing total for each casino game. In poker, compare it with 
 
 ## Participant interface
 
-After registration use one dynamic screen without tabs or separate notification banners. Changes to the screen communicate the current state. During ordinary play show the player's avatar, nickname, personal rank and available balance. Tapping the balance opens private transaction history with the reason, signed change and resulting balance for each entry. Keep pre-start nickname and avatar editing. Omit statistics and other players' profiles.
+After registration use one dynamic screen without tabs or separate notification banners. Changes to the screen communicate the current state. During ordinary play show the player's avatar, nickname and available balance. Hide rank and rank changes on phones during play. The automatic TV standings reveal positions. Tapping the balance opens private transaction history with the reason, signed change and resulting balance for each entry. Keep pre-start nickname and avatar editing. Omit statistics and other players' profiles.
 
 | State | Participant device |
 | --- | --- |
 | Waiting or playing at the table | Personal header and current game |
 | Eligible spectator | Current contestants, bet controls and the player's own bet |
 | Own duel | Opponents and the necessary game controls, including the integrated stopwatch for Internal Timer |
+| Casino chip collection | One numeric field for the player's own closing amount |
 | Finish | "Подводим итоги" during awards, then the player's own result |
 
 The TV carries the shared roster, program, rules, team assignments, duel schedule, live scores, full standings, all revealed bets, public results and awards. Do not duplicate those views on participant devices. The organizer retains administrative access.
@@ -167,7 +170,7 @@ The TV carries the shared roster, program, rules, team assignments, duel schedul
 
 ## TV broadcast
 
-The read-only TV automatically follows the organizer's actions. The organizer can temporarily show the standings, program or current rules without changing play, locking bets or disclosing open stakes. Use short sound effects that can be muted for arrivals, draws, betting close, result reveals and awards.
+The read-only TV automatically follows the organizer's actions. The only manual content override is a temporary view of the current game's rules. Preserve play, betting status and privacy. There is no manual shortcut for the standings or program. Use short sound effects that can be muted for arrivals, draws, betting close, result reveals and awards.
 
 ### Registration and introductions
 
@@ -179,14 +182,14 @@ The read-only TV automatically follows the organizer's actions. The organizer ca
 
 ### Bets and results
 
-- While betting is open, show the opponents' avatars, nicknames, pre-betting ranks and balances, win award, payout multiplier, betting status and number of confirmed bets. Keep bettors, picks, individual stakes and the total staked private until closing.
+- While betting is open, show the opponents' avatars, nicknames, pre-betting balances, win award, payout multiplier, betting status and number of confirmed bets. Keep bettors, picks, individual stakes and the total staked private until closing.
 - At closing, animate bets into groups under the selected opponents. Show each bettor's avatar, nickname and stake. Play starts on the organizer's separate command.
 - After the organizer confirms a duel, automatically animate the winner, show awards, winning and losing bets and the resulting balance changes, then show the standings subject to the ceremony rules. Wait for the organizer to press "Следующая дуэль" before advancing to another group.
 - Show updated standings after every duel and game except for the final standings held for the ceremony. Display all ranked players at once in two columns, with rank, avatar, nickname, balance and changes in balance and rank. Compare against the immediately preceding confirmed result. Each settled duel, team game or casino game counts once. Viewing the standings or placing a bet does not reset the comparison.
 
 ### Awards ceremony
 
-- After the last game, only the organizer's administrative view can show the updated standings until the ceremony is complete. Apply this restriction to the TV, temporary standings views and participant devices, including after a refresh or reconnect. Keep unrevealed places and rank changes hidden.
+- After the last game, only the organizer's administrative view can show the updated standings until the ceremony is complete. Apply this restriction to the TV and participant devices, including after a refresh or reconnect. Keep unrevealed places and rank changes hidden.
 - An early finish may follow an already published result. The organizer need not designate a game as the last in advance. Apply the ceremony restrictions from the early finish onward, even though players may already know the standings.
 - Resolve any podium ties before the ceremony. The organizer starts each reveal separately in order from third place to second to first. Each animation plays automatically once triggered. Wait for the organizer before revealing the next place.
 - After first place, show the podium. Release the complete final standings on the TV after the ceremony. Each phone shows only the participant's own result.
@@ -281,9 +284,9 @@ These are paper examples for review, not verified software behavior.
 - Tapping outside the timer button leaves the attempt running. Pressing "СТОП" shows the waiting state without an elapsed time while another player is still running.
 - Reconnect during awards. The phone shows only the waiting message while the TV reveals each place. After awards, the player sees their own result and history, and the TV shows the final standings. An early finish after published standings requires no advance flag.
 - With 16 ranked players, the TV shows all 16 in two columns. Verify the team animation ends on the assigned rosters. A temporary rules view must preserve the active team and score.
-- Two spectators each start at 50. They stake 10 and 20 on opposite players. The TV shows a count of two. A temporary standings view still shows 50 for both. Closing reveals both picks and stakes. If the first pick wins the pair, show changes of +10 and -20 and balances of 60 and 30 before the next duel.
+- Two spectators each start at 50. They stake 10 and 20 on opposite players. The TV shows a count of two. Neither the TV nor the rules view discloses the open stakes. No manual standings or program action is available. Closing reveals both picks and stakes. If the first pick wins the pair, show changes of +10 and -20 and balances of 60 and 30 before the next duel.
 - Start with 13 registered players. The opening shows 13 players, nine games, one winner and 50 starting chips for 5 to 7 seconds before the first game introduction. Muting must preserve the visual cues.
-- A spectator moves from 50 to 60 and then to 80 after two consecutive winning bets. If their rank changes from sixth to fifth to third, the second update shows +20 chips and a gain of two places. Reopening the table between duels does not change the comparison.
+- A spectator moves from 50 to 60 and then to 80 after two consecutive winning bets. If their rank changes from sixth to fifth to third, the second update shows +20 chips and a gain of two places. The phone shows 80 without a rank. The TV reveals third place on the automatic standings screen.
 - Confirm the last game and resolve any podium tie. Check that the organizer sees the final order while a TV standings request and a reconnected player cannot reveal it. Trigger third place and wait past the animation. Second stays hidden until the organizer triggers it. Repeat for first, then show the podium and verify the complete table becomes available to everyone after the ceremony.
 - Check that the organizer can play and manage the game in one interface. A player cannot administer the tournament. The TV link cannot submit a bet or change a result.
 - With 13 players, form teams of six and seven for the team game, then five pairs and one trio for the duels. A player starting a block 2 duel at 50 ends at 90 after a win.
@@ -333,7 +336,7 @@ These are paper examples for review, not verified software behavior.
 - After closing bets, show the picks and wait for the organizer to start the duel. Selecting a winner after play leaves balances unchanged until confirmation. Confirming twice must settle only once.
 - With no bets placed on the next duel, allow undo before and after betting closes. Reject it once play begins.
 - A spectator stakes their last 10 on a pair, receives 20 and stakes all 20 on the next duel. Another spectator stakes 10 from 50 on that next duel. Undo the first result before the next duel starts. Refund both new stakes, then correct the first bet to a loss. The two balances must be 0 and 50, with no bets carried over. Check both open and already revealed bets. Reopening must not refund either stake twice.
-- A player issued 80 casino chips returns 65. Show a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
+- A player issued 80 enters 60. Only that player and the organizer can see the submission. The organizer counts 65, corrects the entry and sees a change of -15. Keep the digital balance at 80 until confirmation, then set it to 65. Reject a separate manual credit of 15.
 - A player cannot inspect a rival's transaction history, even after the TV reveals a bet. The organizer's history view cannot expose that bet before closing.
 - A zero balance becomes 10 at casino entry. A correct 10 rank bet returns 130 including stake. If the final physical count is 130, record 130 once. A bust during play earns no second credit in that game.
 - In Blackjack the organizer starts with 50 and stakes 20. Their 19 beats the house's 18. Two other players lose 20 and 10. The organizer finishes with 70. The house nets 10 separately. Skipping the next hand leaves the organizer at 70 even while dealing.
@@ -358,6 +361,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Decide whether players submit preliminary casino counts and how to verify them before organizer confirmation. Review manual TV shortcuts for standings, program and rules.
+- Define organizer controls during play, including exceptions and casino verification.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

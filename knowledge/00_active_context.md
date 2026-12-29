@@ -1,6 +1,6 @@
 # Active context
 
-Resolve casino count entry and verification, and the scope of manual TV controls. Then specify the organizer interface and visual direction using the [agreed rules](02_goals_and_requirements.md).
+Specify the organizer interface for a host who also plays. Focus on current actions, access to exceptional cases, casino verification and TV rules display. Then address visual direction. Keep the [agreed rules](02_goals_and_requirements.md) in scope.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 

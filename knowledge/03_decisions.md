@@ -198,3 +198,9 @@ Keep the built-in stopwatch, optional poker payout calculator and animations. Re
 Keep all nine games without a fixed time limit. Handle late requests inline. Only the organizer scores Minesweeper and Bounce Pong. Advancing to an eligible duel now opens betting automatically. Closing and starting remain separate. Confirm results explicitly, then show the outcome and standings automatically and wait for the next advance. Preserve the existing correction cutoff and player restoration rules.
 
 A failed timer attempt can now be restarted with bets locked. This supersedes the earlier exclusion of a restart. Reopening the tournament is limited to the period before the first podium reveal. Show closing totals for all casino games and warn about discrepancies in poker. The [requirements](02_goals_and_requirements.md) retain the existing count entry and TV controls pending review.
+
+## 2026-12-29 - Casino count collection and rank visibility
+
+Replace routine organizer entry with private player submissions. Players enter one total and leave chips sorted for inspection. The organizer checks the stacks, fills gaps or corrects errors and confirms one table. Existing poker total checks and final standings restrictions still apply.
+
+During play the phone shows the available balance without rank. Reveal positions through automatic TV standings only. This supersedes the rank in the personal header and pre-bet presentation. Keep current game rules as the only manual TV content shortcut. See the [requirements](02_goals_and_requirements.md).
