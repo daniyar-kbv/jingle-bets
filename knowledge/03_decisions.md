@@ -186,3 +186,9 @@ The [participant interface](02_goals_and_requirements.md) uses four tabs, a pers
 Show net winnings and total returns before bet confirmation. Reveal all bets on phones after closing. Only the stop button ends a player's timer attempt. Hide personal financial information and standings during awards and synchronize the podium with the TV.
 
 An early finish requires no advance designation. Accept that standings may already have been seen. The owner requested a scope review for a one-off event. No reductions have been approved yet.
+
+## 2026-12-29 - One participant screen and a shared TV
+
+This supersedes the four-tab layout, notification banners and duplicate public views on phones. Use a single changing [participant screen](02_goals_and_requirements.md) for personal status, wagering and duel controls. Open private history from the balance. The TV alone presents shared information, including the complete bet reveal, standings and awards. After the ceremony each phone shows its owner's result.
+
+Keep the built-in stopwatch, optional poker payout calculator and animations. Review the rest of the event workflow for one-time use before committing to further scope changes.
