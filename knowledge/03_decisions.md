@@ -224,3 +224,7 @@ Keep individual timer progress private until simultaneous disclosure. The TV sho
 ## 2026-12-29 - New Year's casino identity
 
 Remove the game-show styling from the visual brief. Retain the TV broadcast behavior and animations with restrained motion. Use moderate seasonal decoration, humorous 2D character or animal avatars, a gold currency chip and physical chip colors for distribution. Keep phones visually simpler. Compare three lobby concepts before selecting colors, lettering and logo. No concept is approved yet.
+
+## 2026-12-29 - Emerald registration lobby
+
+Use the original concept A for the palette, logo, animal portraits, medallions, decoration density and interface lettering. The final typography choice is the ivory serif style from A. The 16-player layout remains a study pending review.

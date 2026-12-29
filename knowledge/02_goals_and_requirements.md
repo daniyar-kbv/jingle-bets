@@ -4,9 +4,9 @@ One organizer plays and runs the tournament. The web app handles registration, a
 
 ## Visual direction
 
-Start with three comparable TV registration lobby concepts. Keep seasonal details moderate. Use a premium casino aesthetic without game-show staging. Explore flat 2D illustration. Avatars must be humorous illustrated characters or animals, with no objects or 3D rendering. Use a signature gold chip for balances and match physical chip colors by denomination during distribution.
+Use concept A throughout. Pair deep emerald with gold, ivory text and red accents. Keep the gilded Art Deco wordmark and bells, classic bold serif interface lettering, expressive illustrated animals in circular gold medallions and the original level of festive decoration. Keep seasonal details moderate. Use a premium casino aesthetic without game-show staging. Explore flat 2D illustration. Avatars must be humorous illustrated characters or animals, with no objects or 3D rendering. Use a signature gold chip for balances and match physical chip colors by denomination during distribution.
 
-Keep activity on the TV lively with restrained, polished motion. Use a simpler version of the same identity on phones. Check Cyrillic legibility, separation of the QR area and roster, and readability at a distance before choosing a direction.
+Keep activity on the TV lively with restrained, polished motion. Use a simpler version of the same identity on phones. Check Cyrillic legibility, separation of the QR area and roster, and readability at a distance at full capacity.
 
 ## Registration and roles
 
@@ -398,6 +398,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Select the palette, logo and typography from visual studies and validate organizer screen density.
+- Validate the full lobby layout and organizer screen density.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

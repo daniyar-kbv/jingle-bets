@@ -1,6 +1,6 @@
 # Active context
 
-Compare three TV registration lobby concepts and choose the palette, logo and typography before extending the design to other screens. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially during betting and Internal Timer. No visual reference has been approved.
+Review the 16-player TV lobby in the selected emerald Art Deco style. Check longer nicknames and TV legibility before locking the layout. Check the [combined organizer and player view](02_goals_and_requirements.md) for crowding, especially during betting and Internal Timer. The selected visual direction does not yet lock a particular screen layout.
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 
