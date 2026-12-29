@@ -7,14 +7,14 @@ One organizer plays and runs the tournament. The web app handles registration, a
 Use Russian throughout the interface, including game titles where a Russian translation exists. Keep Jingle Bets in English. The program lists the Russian display titles alongside the English names used in this document.
 
 - Each player needs their own device. Before the tournament starts, players register through the QR code on the TV or a link, choose a unique nickname and select an unused avatar from the supplied set. They join the roster immediately. Each avatar belongs to one player at a time. Players can change their nickname or avatar before the tournament starts. Both are locked during play. The organizer can remove an entry before the start.
-- After the tournament starts, the same registration link accepts requests that require organizer approval. On approval, credit the late arrival with 50 chips once and allow spectator bets immediately on eligible duels while betting is open. They join physical play in the next game. Keep the current assignments intact. Returning players retain their previous balance under the withdrawal rules.
+- After the tournament starts, the same registration link accepts requests that require organizer approval. Show each request inline with accept and decline actions, without a separate requests section. On approval, credit the late arrival with 50 chips once and allow spectator bets immediately on eligible duels while betting is open. They join physical play in the next game. Keep the current assignments intact. Returning players retain their previous balance under the withdrawal rules.
 - Restore access automatically on the original device. Device transfers are unsupported, including organizer-assisted transfers. A reconnect must preserve the same player, balance, bets and history. A player whose device runs out of power continues playing in person and remains eligible for awards. They cannot place electronic bets until they reconnect. A flat battery alone does not count as absence or withdrawal.
 - The organizer registers through a separate secret link and plays through the same player interface with additional administration controls. The organizer follows the same betting rules and cannot see other players' open bets.
 - A separate read-only link opens the TV broadcast. The registration QR code leads to player registration. The TV view has no player or administration controls.
 
 ## Program
 
-Play in order, one game at a time. Each block starts with a team game, continues with sequential duels and ends with a casino game. There is no round countdown. Only the stopwatch challenge uses a time target.
+There is no fixed tournament duration. Follow participant interest and use the existing skip and early finish options. Play in order, one game at a time. Each block starts with a team game, continues with sequential duels and ends with a casino game. There is no round countdown. Only the stopwatch challenge uses a time target.
 
 | Block | Team | Duel | Casino |
 | --- | --- | --- | --- |
@@ -30,6 +30,8 @@ Play in order, one game at a time. Each block starts with a team game, continues
 - Selecting a winner or assigning placements prepares a result. Only explicit organizer confirmation applies it. For duels, follow the betting and start sequence below. For casino games, confirm the physical counts.
 
 ### In-game controls
+
+Only the organizer records scores for Minesweeper and Bounce Pong.
 
 Keep the automatic assignments, starting draws and settlement rules below. During play, collect only the information each game needs. Results remain subject to organizer confirmation.
 
@@ -121,18 +123,20 @@ Only Memory permits a shared second place. The winner receives 80 and the two ru
 
 ### Spectator bets
 
-The organizer manually opens betting only for the upcoming duel, immediately before it starts and only if the outcome is still undecided. Each spectator may place one electronic bet on the winner. The organizer may bet under the same rules. Nobody may bet on their own pair or trio, a team game or a casino game. There is no cap on the number of eligible duels a spectator can back.
+When the organizer advances to a duel, its introduction automatically opens betting for that group if the outcome is undecided. A known forfeit still skips betting. Each spectator may place one electronic bet on the winner. The organizer may bet under the same rules. Nobody may bet on their own pair or trio, a team game or a casino game. There is no cap on the number of eligible duels a spectator can back.
 
 1. **Confirm.** Deduct the stake immediately from the bettor's available balance. Until closing, only the bettor can see their bet. The organizer has no privileged view. Public balances and standings must not expose another player's open stake.
 2. **Edit or cancel.** While betting is open the bettor can change the pick or amount, or cancel. Adjust the available balance by the difference when editing and restore the current stake on cancellation.
 3. **Close.** The organizer manually closes betting before play. A decisive forfeit closes betting immediately. There is no automatic countdown. Lock all picks and amounts, then show all confirmed bets on the TV with the bettor, pick and stake.
 4. **Start the duel.** After bets are revealed, the organizer explicitly starts play. This closes the previous result's undo window. Closing betting alone leaves that window open.
 5. **Replay if needed.** A tie for first keeps the same duel open with all original bets locked. A replay or tiebreak never reopens betting. No new, changed or cancelled bets, additional debits, refunds, awards or payouts are allowed during the replay.
-6. **Settle.** For a completed duel, the organizer confirms the final result with a single winner. Award placements and settle all bets automatically, once per duel. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
+6. **Settle.** The organizer selects the pair winner or reviews the group placements, then separately confirms the final result with a single winner. Award placements and settle all bets automatically, once per duel. Returns are immediately available for the next duel. Gross returns include the stake. A correct pick returns 2x for a pair or 3x for a trio, including when second place is shared. Losing stakes go to the house even if nobody picked the winner. Losing stakes never increase the next duel's payout.
 
 ### Casino accounting
 
 The digital balance is the tournament record. Before each casino game, give each player at zero a single 10-chip credit. Issue physical chips for the resulting balances. A player who runs out during the game sits out its remaining hands or draws. After each casino game, count and collect the physical chips. The organizer enters each player's actual closing count. Show each change against the balance issued at entry and require organizer confirmation before applying the counts as the new digital balances. The count already includes the opening stack and any entry credit. Do not add it as winnings.
+
+Show the combined closing total for each casino game. In poker, compare it with the total issued after entry credits, including any departing player's collected chips exactly once on the closing side. Warn about a mismatch. Roulette and Blackjack allow changes against the house and do not require equal totals.
 
 ### Corrections and transaction history
 
@@ -171,13 +175,13 @@ The read-only TV automatically follows the organizer's actions. The organizer ca
 - When the tournament starts, play a 5 to 7 second opening with the Jingle Bets logo, actual participant count, "9 игр · 1 победитель" and the 50-chip starting balance. Transition directly into the first game introduction.
 - Introduce every game with its title, a themed illustration, concise rules and available rewards. The organizer advances after explaining the game.
 - Animate the team assignments already calculated by the app, then show both rosters. Preserve balance-based assignments for Minesweeper and Bounce Pong.
-- Before a series of duels, show every pair and trio in playing order. Introduce each group separately before opening its bets.
+- Before a series of duels, show every pair and trio in playing order. Introduce each group as its betting window opens, unless betting is skipped.
 
 ### Bets and results
 
 - While betting is open, show the opponents' avatars, nicknames, pre-betting ranks and balances, win award, payout multiplier, betting status and number of confirmed bets. Keep bettors, picks, individual stakes and the total staked private until closing.
 - At closing, animate bets into groups under the selected opponents. Show each bettor's avatar, nickname and stake. Play starts on the organizer's separate command.
-- After the organizer confirms a duel, animate the winner and show awards, winning and losing bets and the resulting balance changes.
+- After the organizer confirms a duel, automatically animate the winner, show awards, winning and losing bets and the resulting balance changes, then show the standings subject to the ceremony rules. Wait for the organizer to press "Следующая дуэль" before advancing to another group.
 - Show updated standings after every duel and game except for the final standings held for the ceremony. Display all ranked players at once in two columns, with rank, avatar, nickname, balance and changes in balance and rank. Compare against the immediately preceding confirmed result. Each settled duel, team game or casino game counts once. Viewing the standings or placing a bet does not reset the comparison.
 
 ### Awards ceremony
@@ -208,7 +212,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 ### Block 1
 
 1. **Rum Pong.** Set up 15 cups per side in a triangle. Alternate single throws and rotate throwers within each team. Remove a cup on a direct hit. Bounces do not count. Clear the other side to win. If the starting team clears first, allow one reply to equalize attempts. Clearing in equal attempts is a draw.
-2. **Internal Timer.** The app draws a random whole number of seconds from 10 through 60 inclusive separately for each pair or trio. Everyone in that group shares the target for the attempt. The organizer starts the stopwatches together without waiting for readiness confirmations. Players stop by feel with elapsed time hidden. Each gets one attempt. Measure and compare to the nearest hundredth of a second. Reveal the group's results together on the TV only after every competing player has stopped. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed. There is no dedicated technical failure flow, manual time entry or restart control for a missing attempt.
+2. **Internal Timer.** The app draws a random whole number of seconds from 10 through 60 inclusive separately for each pair or trio. Everyone in that group shares the target for the attempt. The organizer starts the stopwatches together without waiting for readiness confirmations. Players stop by feel with elapsed time hidden. Each gets one attempt. Measure and compare to the nearest hundredth of a second. Reveal the group's results together on the TV only after every competing player has stopped. Rank by absolute error, smallest first. A unique smallest error wins immediately. If absolute errors are equal, only the tied players try again with a new target. Keep all uncontested places fixed and repeat for any remaining ties until every place is decided. No final draw is allowed. If an attempt fails technically, the organizer may restart that attempt. Discard the interrupted attempt's readings, preserve locked bets and already settled places, and ignore late readings from the interrupted attempt. No manual time entry.
 3. **Card Roulette.** Play five draws with a standard 52-card deck. Before each reveal, each player may skip the draw or stake exactly 10 chips on one color, one suit or one rank. Only one bet per player is allowed across all categories in that draw. Skipping leaves the balance unchanged and the player may bet on a later draw if funded. Gross returns are 2x for color, 4x for suit and 13x for rank. A miss pays zero. Replace the card and shuffle after settlement.
 
 ### Block 2
@@ -260,7 +264,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 Normally finish after poker. End poker early if one player holds all chips still in play. The organizer may also end the tournament after any completed game in the program. For a duel game, finish all its groups first. In all cases, rank active players by their chip balances at the finish. Award first, second and third place to one player each. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
 
-Before ending the tournament, show a warning about the consequences and require explicit organizer confirmation. The organizer may reopen a finished tournament. Restore the state immediately before finishing, including the position in the program, balances, results and skipped games. Reopening must not repeat any settlement.
+Before ending the tournament, show a warning about the consequences and require explicit organizer confirmation. The organizer may reopen a finished tournament only before starting the third-place reveal. Once that first reveal starts, the finish is final. On reopening, restore the state immediately before finishing, including the position in the program, balances, results and skipped games. Reopening must not repeat any settlement.
 
 For each contested podium place, the organizer announces a length in centimeters. Contenders take turns extending a measuring tape without seeing the scale. The organizer may announce each absolute error immediately after the attempt. The smallest absolute error wins that place. If several players share the smallest error, only those players repeat with a new target until one wins. Keep settled places and chip balances unchanged. If another podium place is still contested, resolve it among the remaining eligible players.
 
@@ -323,6 +327,9 @@ These are paper examples for review, not verified software behavior.
 - A player with 50 who participated before leaving a winning block 2 team keeps 90. If restored after the next game's groups are fixed without them, they reappear in the standings with 90 and can bet on others immediately. They join play in the following game.
 - If 12 players started and one withdraws, keep existing assignments. The next team game has five and six players. The next duel game has four pairs and one trio if the roster stays at 11.
 - A spectator starts with 50 and stakes 20 on A. Confirming A as the pair winner leaves 70. Undoing that confirmation restores 30 available with 20 still committed. Correcting the winner to B leaves 30. The original award to A must also be reversed. Reject undo after the next event starts.
+- After confirmation, let the results and standings sequence finish. No new betting window opens until the organizer advances. A single advance introduces the next eligible duel and opens betting. Undo of the previous result remains available until play starts.
+- Restart a failed timer attempt with a locked stake of 20. Keep exactly 20 committed. Reject an old stop signal and settle once after the valid attempt and result confirmation.
+- With 500 issued for poker including entry credits, 450 returned at closing and 50 collected earlier from a departing player reconcile. A total of 490 triggers a warning in poker. A 490 total in Blackjack need not match 500.
 - After closing bets, show the picks and wait for the organizer to start the duel. Selecting a winner after play leaves balances unchanged until confirmation. Confirming twice must settle only once.
 - With no bets placed on the next duel, allow undo before and after betting closes. Reject it once play begins.
 - A spectator stakes their last 10 on a pair, receives 20 and stakes all 20 on the next duel. Another spectator stakes 10 from 50 on that next duel. Undo the first result before the next duel starts. Refund both new stakes, then correct the first bet to a loss. The two balances must be 0 and 50, with no bets carried over. Check both open and already revealed bets. Reopening must not refund either stake twice.
@@ -335,7 +342,7 @@ These are paper examples for review, not verified software behavior.
 - Two winners split 150 into 75 each. Three winners split 100 into 35, 35 and 30 in turn order.
 - Three players tied for third target 50 cm and extend 48, 52 and 55 cm. Only the first two replay for third. Once third is decided, the other two share fourth without another attempt.
 - After Rum Pong, show updated standings and wait. Skip Internal Timer before it starts. No duel awards are paid. Start Card Roulette manually and reject attempts to skip it after it starts.
-- Cancel the finish warning after a completed game and verify the tournament stays open. Confirm the finish, then reopen. The same game is complete, skipped games stay skipped, and balances and transaction counts are unchanged.
+- Cancel the finish warning after a completed game and verify the tournament stays open. Confirm the finish, then reopen before the third-place reveal. The same game is complete, skipped games stay skipped, and balances and transaction counts are unchanged. Finish again and start the third-place reveal. Reject reopening from that point onward.
 - After the first of several Memory groups, the organizer cannot finish the tournament. After the final group settles, the organizer can finish without poker. Resolve a tie for third by the usual length estimate.
 - Poker contributions of 30, 70 and 70 create a 90 main pot and an 80 side pot for the two larger contributors. If the first player wins the main pot and the others split the side pot, distribute 90, 40 and 40. Total chips remain 170. Consulting the tool twice makes no digital balance changes.
 
@@ -351,6 +358,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Review organizer workload, repeated steps and failure paths across the event. Define organizer interactions.
+- Decide whether players submit preliminary casino counts and how to verify them before organizer confirmation. Review manual TV shortcuts for standings, program and rules.
 - Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
 - Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.

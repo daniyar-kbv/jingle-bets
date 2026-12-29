@@ -192,3 +192,9 @@ An early finish requires no advance designation. Accept that standings may alrea
 This supersedes the four-tab layout, notification banners and duplicate public views on phones. Use a single changing [participant screen](02_goals_and_requirements.md) for personal status, wagering and duel controls. Open private history from the balance. The TV alone presents shared information, including the complete bet reveal, standings and awards. After the ceremony each phone shows its owner's result.
 
 Keep the built-in stopwatch, optional poker payout calculator and animations. Review the rest of the event workflow for one-time use before committing to further scope changes.
+
+## 2026-12-29 - Organizer workflow review
+
+Keep all nine games without a fixed time limit. Handle late requests inline. Only the organizer scores Minesweeper and Bounce Pong. Advancing to an eligible duel now opens betting automatically. Closing and starting remain separate. Confirm results explicitly, then show the outcome and standings automatically and wait for the next advance. Preserve the existing correction cutoff and player restoration rules.
+
+A failed timer attempt can now be restarted with bets locked. This supersedes the earlier exclusion of a restart. Reopening the tournament is limited to the period before the first podium reveal. Show closing totals for all casino games and warn about discrepancies in poker. The [requirements](02_goals_and_requirements.md) retain the existing count entry and TV controls pending review.

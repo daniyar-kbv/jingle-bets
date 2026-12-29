@@ -1,6 +1,6 @@
 # Active context
 
-Review the full one-off tournament workflow, especially organizer effort, repeated duel actions and recovery from interruptions. Keep the agreed [participant and TV split](02_goals_and_requirements.md), integrated timer, optional poker calculator and animations. Resolve scope changes before specifying the organizer interface and visual direction.
+Resolve casino count entry and verification, and the scope of manual TV controls. Then specify the organizer interface and visual direction using the [agreed rules](02_goals_and_requirements.md).
 
 Organizer device downtime and loss of access on the original device remain open. Device transfers are out of scope.
 
