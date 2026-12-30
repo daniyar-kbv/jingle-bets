@@ -247,7 +247,25 @@ Keep the approved lobby identity. Use these principles across the [interface](02
 8. Allow vertical scrolling on phones when needed. Keep the primary action accessible without obscuring content.
 9. Fit every TV state in one frame without scrolling. Adapt composition to density and keep the full standings visible.
 
-Exact typefaces, remaining color values, dimensions and screen layouts still require visual review. These decisions do not establish device acceptance.
+The typography baseline is recorded below. Remaining color values, layout dimensions and screen compositions still require visual review. These decisions do not establish device acceptance.
+
+## 2026-12-30 - Typography baseline
+
+The owner approved the following sizes and line heights in design pixels. Use the platform system UI font for functional text. Inter represents it in Figma. Keep the illustrated wordmark intact.
+
+| Role | Typeface and weight | Size / line height |
+| --- | --- | --- |
+| Phone title | PT Serif Bold | 32 / 40 |
+| Section heading | PT Serif Bold | 24 / 32 |
+| Body | System UI Regular | 17 / 24 |
+| Button | System UI Semibold | 17 / 24 |
+| Caption | System UI Regular | 15 / 22 |
+| TV title | PT Serif Bold | 48 / 58 |
+| TV player name | PT Serif Bold | 36 / 44 |
+| Standings name | PT Serif Bold | 19 / 26 |
+| Score | System UI Semibold | 32 / 40 |
+
+Check Cyrillic wrapping with the actual fonts on phones. Verify TV readability at viewing distance with long names and the full 16-player standings before locking layouts.
 
 ## 2026-12-30 - Festive ruby accent
 
