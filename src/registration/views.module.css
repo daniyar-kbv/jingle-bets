@@ -73,7 +73,7 @@
   align-content: start;
   gap: 4px;
   min-height: 90px;
-  padding: 8px 4px;
+  padding: 8px 0;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--panel);
@@ -114,20 +114,21 @@
 .primary:enabled:active { background: var(--pressed); }
 .primary:disabled { background: var(--panel); border-color: var(--line); }
 .secondary { background: var(--panel); }
+.danger:enabled { color: var(--error); border-color: var(--error); background: transparent; }
 .balance { padding-block: 0; font-size: 32px; line-height: 40px; color: var(--gold); }
 .identity { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; overflow-wrap: anywhere; }
 .identity small { display: block; color: var(--secondary-text); font-size: 15px; line-height: 22px; }
 .personalIdentity {
   width: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  row-gap: 4px;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--panel);
 }
 .personalIdentity .avatar { width: 40px; }
-.personalIdentity .balance { display: flex; align-items: center; gap: 6px; font-size: 17px; line-height: 24px; }
+.personalIdentity > strong { max-width: calc(100% - 52px); }
+.personalIdentity .balance { display: flex; align-items: center; margin-inline-start: auto; gap: 6px; font-size: 17px; line-height: 24px; }
 .balanceChip { display: block; width: 20px; height: 20px; }
 .notice { display: grid; gap: 8px; justify-items: start; }
 .connectionCard, .connectionMessage {
@@ -256,7 +257,19 @@
 }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+.phone:has(> .gameActions button) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+.phoneLogo { align-self: center; }
 .gameActions:not(:empty) {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
   position: sticky;
   bottom: 0;
   z-index: 1;
@@ -264,7 +277,6 @@
   background: var(--background);
   padding-block: 8px max(8px, env(safe-area-inset-bottom));
 }
-.gameActions:not(:empty) { display: flex; gap: 8px; flex-wrap: wrap; }
 .phone details { width: 100%; min-width: 0; }
 .phone details > summary {
   padding: 12px;
@@ -280,7 +292,6 @@
 .gameActions > .primary { inline-size: 100%; }
 .outcomes { border: 0; margin: 0; padding: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .outcomes button[aria-pressed="true"] { border-color: var(--gold); background: var(--selected-surface); }
-.scoredTeamAssignments { margin-block: 0; overflow-wrap: anywhere; }
 .minesSetup { grid-column: 1 / -1; }
 .bounceCups {
   margin: 0;
@@ -372,10 +383,16 @@
   margin: 0;
   padding: 0 8px;
   border-radius: 8px;
-  background: var(--background);
   list-style: none;
   scrollbar-width: thin;
   scrollbar-color: var(--control-border) var(--background);
+  /* Keep a cue at either end that still has offscreen names on overlay-scrollbar devices. */
+  background:
+    linear-gradient(var(--background), var(--background)) right 3px top / 4px 36px no-repeat local,
+    linear-gradient(var(--background), var(--background)) right 3px bottom / 4px 36px no-repeat local,
+    linear-gradient(var(--control-border), transparent) right 3px top / 3px 36px no-repeat scroll,
+    linear-gradient(transparent, var(--control-border)) right 3px bottom / 3px 36px no-repeat scroll,
+    var(--background);
 }
 .outstandingBets > li { padding: 8px 4px; }
 .outstandingBets > li + li { border-block-start: 1px solid var(--line); }

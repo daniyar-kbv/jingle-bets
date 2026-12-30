@@ -161,9 +161,11 @@ describe('registration and lobby', () => {
     expect(within(sheet).getAllByRole('columnheader').map(head=>head.textContent)).toEqual(['Игрок','Выдано','Номиналы'])
     const rows=within(sheet).getAllByRole('rowheader')
     expect(rows.map(row=>row.textContent)).toEqual(members.map(person=>person.nickname))
-    for(const row of rows) expect(within(row.closest('tr')!).getAllByRole('cell').map(cell=>cell.textContent)).toEqual([
-      '50','5 × 2, 10 × 2, 20 × 1',
-    ])
+    for(const row of rows) {
+      const [opening,allocation]=within(row.closest('tr')!).getAllByRole('cell')
+      expect([opening.textContent,allocation.textContent]).toEqual(['50','5 × 2, 10 × 2, 20 × 1'])
+      expect(Array.from(allocation.children,group=>group.textContent)).toEqual(['5 × 2','10 × 2','20 × 1'])
+    }
   })
 
   it('shows Hold’em rules and the ranked hands on the read-only TV',async()=>{
@@ -305,6 +307,7 @@ describe('registration and lobby', () => {
       expect(await screen.findByRole('heading',{name:'Сапёр'})).toBeTruthy()
       expect(screen.getByText(/А −2 : 2 Б/)).toBeTruthy()
       expect(screen.getByText(/Ходы · А 1 : 1 Б/)).toBeTruthy()
+      expect(screen.queryByText(/Начинает команда/)).toBeNull()
       expect(screen.getByText(/Разведка · А 3 : 3 Б/)).toBeTruthy()
       expect(screen.getByText(/Стаканы · А 15 : 15 Б/)).toBeTruthy()
       expect(screen.queryAllByRole('button')).toEqual([])
@@ -406,7 +409,7 @@ describe('registration and lobby', () => {
       expect(await screen.findByRole('heading',{name:'Понг с отскоком'})).toBeTruthy()
       expect(screen.getByText('Ходит команда Б.')).toBeTruthy()
       expect(screen.getByText('2 очка · 0')).toBeTruthy()
-      expect(screen.getByText(/Победа · 80 фишек/)).toBeTruthy()
+      expect(screen.getByText(/За победу · 80 фишек/)).toBeTruthy()
       expect(screen.queryAllByRole('button')).toEqual([])
     } finally { fetch.mockRestore() }
   })
@@ -434,6 +437,7 @@ describe('registration and lobby', () => {
     const scoring=await screen.findByRole('group',{name:'Результат броска'})
     const undo=screen.getByRole('button',{name:'Отменить последнее действие'})
     const rosters=screen.getByRole('list',{name:'Составы команд'})
+    expect(within(rosters).getAllByRole('list').map(list=>list.children.length)).toEqual([8,8])
     expect(undo.compareDocumentPosition(rosters)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(scoring.compareDocumentPosition(undo)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByRole('list',{name:'Стаканы на общем поле'}).classList.contains(styles.bounceCups)).toBe(true)
@@ -449,6 +453,8 @@ describe('registration and lobby', () => {
     const cups=within(body).getByRole('list',{name:'Стаканы на общем поле'})
     expect(body.classList.contains(styles.bounceBroadcast)).toBe(true)
     expect(cups.classList.contains(styles.bounceCups)).toBe(true)
+    expect(within(body).queryByText(/Начинает команда/)).toBeNull()
+    expect(Boolean(within(body).queryByText('Проверка результата'))).toBe(review)
     expect(within(cups).getAllByRole('listitem')).toHaveLength(4)
     for(const member of bounceMembers) expect(within(body).getByText(member.nickname)).toBeTruthy()
     if(review) {
@@ -797,7 +803,8 @@ describe('registration and lobby', () => {
     render(<Phone api={api}/>)
     fireEvent.click(await screen.findByRole('button',{name:'Выдать фишки'}))
     expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'issue_chips',game_id:'blackjack'}))
-    expect(await screen.findByText('10 × 3, 20 × 1')).toBeTruthy()
+    expect(await screen.findByText('10 × 3')).toBeTruthy()
+    expect(screen.getByText('20 × 1')).toBeTruthy()
     fireEvent.click(screen.getByRole('button',{name:'Начать Блэкджек'}))
     expect(api.casino).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'play',game_id:'blackjack'}))
   })
@@ -1088,7 +1095,7 @@ describe('registration and lobby', () => {
 
     api.state.mockResolvedValue(settled)
     await act(async()=>refresh())
-    expect(within(screen.getByRole('region',{name:'Управление дуэлью'})).getByRole('button',{name:'Следующая дуэль'})).toBeTruthy()
+    expect(screen.getByRole('button',{name:'Следующая дуэль'}).closest('footer')).toBeTruthy()
     expect(screen.queryByRole('button',{name:'Закрыть ставки'})).toBeNull()
     fireEvent.click(screen.getByRole('button',{name:'Игрок отсутствует'}))
     expect((screen.getByRole('checkbox',{name:player.nickname}) as HTMLInputElement).checked).toBe(true)

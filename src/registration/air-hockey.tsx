@@ -32,9 +32,9 @@ export function AirHockeyRules() {
   </>
 }
 
-export function AirHockeyControls({lineup,matches,places,playing,canUndo,disabled,name,win,undo,replay,confirm}:{
+export function AirHockeyControls({lineup,matches,places,playing,canUndo,disabled,name,win,undo,replay,confirm,pinAction}:{
   lineup:Id[]; matches:Match[]; places:StandingPlace[]; playing:boolean; canUndo:boolean; disabled:boolean;
-  name:Names; win:(id:Id)=>void; undo:()=>void; replay:()=>void; confirm:()=>void
+  name:Names; win:(id:Id)=>void; undo:()=>void; replay:()=>void; confirm:()=>void; pinAction:(action:ReactNode)=>ReactNode
 }) {
   const next=hockeyPairings(lineup)[matches.length]
   const tied=!playing && matches.length===3 && places.length===0
@@ -48,13 +48,11 @@ export function AirHockeyControls({lineup,matches,places,playing,canUndo,disable
       {places.map(row=><li key={row.player_id}>{row.place}-е место · {name(row.player_id)}</li>)}
     </ul>}
     {tied&&<p>У каждого по одной победе. Переиграйте весь круг.</p>}
-    <div className={styles.actions}>
-      {canUndo&&<button type="button" disabled={disabled} onClick={undo}>Отменить последний матч</button>}
-      {tied&&<button className={styles.primary} type="button" disabled={disabled} onClick={replay}>Переиграть круг</button>}
-      {!playing&&places.length>0&&<button className={styles.primary} type="button" disabled={disabled} onClick={confirm}>
+    {canUndo&&<div className={styles.actions}><button type="button" disabled={disabled} onClick={undo}>Отменить последний матч</button></div>}
+    {tied&&pinAction(<button className={styles.primary} type="button" disabled={disabled} onClick={replay}>Переиграть круг</button>)}
+    {!playing&&places.length>0&&pinAction(<button className={styles.primary} type="button" disabled={disabled} onClick={confirm}>
         Подтвердить результат
-      </button>}
-    </div>
+    </button>)}
   </>
 }
 

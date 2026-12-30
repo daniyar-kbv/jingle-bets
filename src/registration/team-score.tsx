@@ -6,6 +6,7 @@ const signed = (value:number) => value < 0 ? '−' + Math.abs(value) : String(va
 
 export function TeamScore({state,ended}:{state:TeamPlay;ended:boolean}) {
   return <>
+    {ended && <strong className={layout.review}>Проверка результата</strong>}
     <div className={styles.srOnly} aria-live="polite" aria-atomic="true">
       <p>Счёт · А {signed(state.scores.A)} : {signed(state.scores.B)} Б</p>
       {!ended && <p>Ходит команда {state.active==='A'?'А':'Б'}.</p>}

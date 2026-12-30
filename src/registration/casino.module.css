@@ -35,6 +35,11 @@
 .sheet th, .sheet td { text-align: left; padding: 8px 4px; }
 .sheet tr:has(th) { border-bottom: 1px solid var(--line); }
 .sheet td[colspan] { background: var(--panel); }
+.denominations span { white-space: nowrap; }
+@media (max-width: 431px) {
+  .sheet table:has(.denominations) th:nth-child(2) { width: 76px; }
+  .sheet table:has(.denominations) th:nth-child(3) { width: 104px; }
+}
 .sheet td[colspan] > div { padding: 4px; }
 .sheet td[colspan] label { display: flex; align-items: center; min-height: 44px; gap: 8px; }
 .sheet td[colspan] .count label { display: grid; }

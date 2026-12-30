@@ -77,6 +77,12 @@
   border-radius: calc(12 * var(--tv-unit));
   background: var(--surface);
 }
+.ticketGroups:not(:has(li)) {
+  align-self: center;
+  align-items: stretch;
+  justify-content: center;
+}
+.ticketGroups:not(:has(li)) > section { flex: 0 1 calc(300 * var(--tv-unit)); }
 .ticketGroups header {
   display: flex;
   align-items: center;
@@ -246,6 +252,10 @@
 .phoneRows { margin: 0; padding: 0; display: grid; gap: 4px; list-style: none; }
 .phoneRows > li { padding: 8px 12px; background: var(--panel); border-radius: 8px; overflow-wrap: anywhere; }
 
+:global([data-duel-action-slot]) { display: contents; }
+:global([data-duel-action-slot] > button) { inline-size: 100%; }
+:global(footer:has(> [data-duel-action-slot]:only-child:empty)) { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   .ticketGroups li, .readings li { animation: reveal .3s ease-out; }
 }
@@ -255,6 +265,7 @@
   .tvHeading h1 { margin-inline: 0; }
   .ballLeft, .ballRight { display: none; }
   .ticketGroups { flex-direction: column; }
+  .ticketGroups:not(:has(li)) > section { flex: none; }
   .tvCandidates, .round ol { gap: 8px; }
   .tvCandidates > li { padding: 8px; }
   .tvCandidates > li > [aria-hidden="true"] { width: min(100%, calc(140 * var(--tv-unit))); }

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, ChevronDown, LockKeyhole } from 'lucide-react'
 import type { Ack, Face, MyTask, MyView, Reply, Stake, TVScene, Writes } from '../contracts'
 import { Logo, Ornament } from './branding'
@@ -162,8 +163,9 @@ function OutstandingBets({ids,name}:{ids:string[]; name:(id:string)=>string}) {
   </>
 }
 
-export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
-  view:MyView; disabled:boolean; act:(action:DuelAction)=>void; showSchedule:(game:string)=>void; confirm:(duel:string)=>void
+export function DuelOrganizer({view,disabled,act,showSchedule,confirm,actionSlot}:{
+  view:MyView; disabled:boolean; act:(action:DuelAction)=>void; showSchedule:(game:string)=>void; confirm:(duel:string)=>void;
+  actionSlot:HTMLDivElement|null
 }) {
   const [absence,setAbsence] = useState<string[]|null>(null)
   const [restart,setRestart] = useState<string|null>(null)
@@ -188,6 +190,7 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
   const starts=control.active_play&&'starts' in control.active_play?control.active_play.starts:null
   const hockey=view.game==='air_hockey'&&control.active_play&&'matches' in control.active_play?control.active_play:null
   const places=control.draft?.type==='played'?control.draft.places:[]
+  const pinAction=(action:ReactNode)=>actionSlot&&createPortal(action,actionSlot)
   return <section className={styles.duelOrganizer} aria-label="Управление дуэлью">
     {active&&status==='betting_open'&&control.response&&<div className={styles.bettingControls}>
       <p>Ставки · {control.response.confirmed} из {control.response.eligible}</p>
@@ -225,14 +228,14 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
       <MemoryPlaces key={JSON.stringify(places)} available={control.available} initial={places}
         disabled={disabled} canUndo={control.can_undo_step} name={lookup}
         save={places=>act({game_id,duel_id:active,action:'memory_result',places})}
-        undo={()=>act({game_id,duel_id:active,action:'undo_step'})} confirm={()=>confirm(active)}/>
+        undo={()=>act({game_id,duel_id:active,action:'undo_step'})} confirm={()=>confirm(active)} pinAction={pinAction}/>
     </>}
     {hockey&&active&&!rulesCorrection&&<AirHockeyControls matches={hockey.matches} places={places} playing={status==='playing'}
       lineup={control.assigned.filter(id=>control.available.includes(id))} name={lookup} disabled={disabled}
       canUndo={control.can_undo_step} win={winner=>act({game_id,duel_id:active,action:'hockey_win',winner})}
       undo={()=>act({game_id,duel_id:active,action:'undo_step'})}
-      replay={()=>act({game_id,duel_id:active,action:'start'})} confirm={()=>confirm(active)}/>}
-    <div className={styles.actions}>
+      replay={()=>act({game_id,duel_id:active,action:'start'})} confirm={()=>confirm(active)} pinAction={pinAction}/>}
+    {pinAction(<>
       {view.status==='intro'&&control.can_skip&&!control.schedule.length&&<button className={styles.primary} type="button" disabled={disabled}
         onClick={()=>showSchedule(game_id)}>Показать расписание</button>}
       {next&&(!status||status==='settled')&&<button className={styles.primary} type="button" disabled={disabled}
@@ -243,7 +246,7 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
         ?<button className={styles.primary} type="button" disabled={disabled} onClick={()=>confirm(active)}>Подтвердить результат</button>
         :<button className={styles.primary} type="button" disabled={disabled}
           onClick={()=>act({game_id,duel_id:active,action:'start'})}>Начать переигровку</button>)}
-    </div>
+    </>)}
   </section>
 }
 

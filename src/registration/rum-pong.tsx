@@ -54,8 +54,13 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   const showRules = !!view.game && (intro || view.status === 'playing' || view.status === 'review')
   const pending = participants ? control.roster.filter(member => member.status === 'pending').length
     + (control.recovery_requests?.length ?? 0) : 0
-  const assignments=setup&&<ul className={liveScoring?styles.scoredTeamAssignments:undefined} aria-label={liveScoring?'Составы команд':undefined}>
-    {teams.map(seat => <li key={seat}>{teamName(seat)} · {setup.teams[seat].map(id => roster.get(id)).join(', ')}</li>)}
+  const assignments=setup&&<ul className={layout.assignments} role="list" aria-label="Составы команд">
+    {teams.map(seat => <li key={seat}>
+      <strong>{teamName(seat)}</strong>
+      <ul role="list" aria-label={teamName(seat)}>
+        {setup.teams[seat].map(id => <li key={id}>{roster.get(id)}</li>)}
+      </ul>
+    </li>)}
   </ul>
 
   return <>
@@ -196,21 +201,26 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
         <HoldemRules/>
       </>}
     </section>
-    case 'teams': return <section className={`${styles.bounceBroadcast} ${layout.teams}`}>
-      <div className={layout.field}>
-      <h2>{game==='bounce_pong'||game==='minesweeper'?gameNames[game]:gameNames.rum_pong}</h2>
-      <p>Начинает {teamInText(scene.starts)}. Победа · {scene.award} фишек.</p>
-      {game==='bounce_pong'&&scene.scores&&'remaining' in scene.scores&&<BouncePongScoreboard state={scene.scores}/>}
-      {game==='minesweeper'&&scene.scores&&'mines_left' in scene.scores&&<MinesweeperScoreboard state={scene.scores}/>}
-      </div>
-      <div className={layout.lineup}>
-        {teams.map(seat => <section key={seat}>
-          <h3>{teamName(seat)}</h3><ul>
-            {scene.teams[seat].map(member => <li key={member.id}>{portrait(member)}<span>{member.nickname}</span></li>)}
-          </ul>
-        </section>)}
-      </div>
-    </section>
+    case 'teams': {
+      const play = scene.scores && 'turns' in scene.scores ? scene.scores : null
+      const opening = !play || (play.turns.A === 0 && play.turns.B === 0 &&
+        (!('mode' in play) || play.mode === 'regular'))
+      return <section className={`${styles.bounceBroadcast} ${layout.teams}`}>
+        <div className={layout.field}>
+          <h2>{game==='bounce_pong'||game==='minesweeper'?gameNames[game]:gameNames.rum_pong}</h2>
+          <p>{opening && `Начинает ${teamInText(scene.starts)}. `}За победу · {scene.award} фишек.</p>
+          {game==='bounce_pong'&&scene.scores&&'remaining' in scene.scores&&<BouncePongScoreboard state={scene.scores}/>}
+          {game==='minesweeper'&&scene.scores&&'mines_left' in scene.scores&&<MinesweeperScoreboard state={scene.scores}/>}
+        </div>
+        <div className={layout.lineup}>
+          {teams.map(seat => <section key={seat}>
+            <h3>{teamName(seat)}</h3><ul>
+              {scene.teams[seat].map(member => <li key={member.id}>{portrait(member)}<span>{member.nickname}</span></li>)}
+            </ul>
+          </section>)}
+        </div>
+      </section>
+    }
     case 'result': return <section className={layout.result}>
       <h2>{scene.outcome==='team'?outcomeName(scene.winning_team??'draw')
         :scene.outcome==='casino'?casinoResult

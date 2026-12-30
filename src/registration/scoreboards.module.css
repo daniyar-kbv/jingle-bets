@@ -19,12 +19,22 @@ main section.controls {
 .controls button[aria-pressed=true] { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .controls button[aria-pressed=true] svg { color: var(--gold); }
 .controls > ul, .finish ul { margin: 0; padding: 0; list-style: none; }
-.controls > ul li, .finish li {
+.controls > ul > li, .finish li {
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
   min-height: 52px;
 }
 .controls .undo { color: var(--gold); background: transparent; border: 0; }
+.review, .assignments strong { color: var(--gold); }
+.assignments ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  padding: 0;
+  margin: 8px 0 0;
+  gap: 8px;
+}
+.assignments ul li { background: var(--panel); border-radius: 8px; padding: 8px; }
 .controls .undo:disabled { color: var(--disabled-text); }
 .board, .outcome, .resources, .throws {
   display: grid;

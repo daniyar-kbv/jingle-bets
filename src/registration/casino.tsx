@@ -81,7 +81,11 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
         const controls=collecting||early||row.early
         return <Fragment key={row.player_id}>
           <tr><th scope="row">{name}</th><td>{row.opening}</td>
-            {stage==='issued'&&control.allocation&&<td>{Object.entries(allocation??{}).map(([denom,count])=>`${denom} × ${count}`).join(', ')}</td>}
+            {stage==='issued'&&control.allocation&&<td className={layout.denominations}>
+              {Object.entries(allocation??{}).map(([denom,count],index)=><Fragment key={denom}>
+                {index>0&&', '}<span>{denom} × {count}</span>
+              </Fragment>)}
+            </td>}
             {checking&&<><td className={row.value===null?styles.holdemPending:undefined}>{row.value??'Ожидается'}</td>
               <td data-change={row.value===null?undefined:Math.sign(row.value-row.opening)}>{row.value===null?'':amount(row.value-row.opening)}</td></>}
           </tr>

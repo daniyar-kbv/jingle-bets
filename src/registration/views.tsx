@@ -168,7 +168,7 @@ function Roster({
             {member.status !== 'pending' && <button type="button" disabled={disabled || phase === 'awards'}
               onClick={() => inspect(member)}>История</button>}
             {member.status === 'active' && phase === 'lobby' && member.id !== me &&
-              <button type="button" disabled={disabled} onClick={() => setConfirmation({ member, action: 'remove' })}>
+              <button type="button" className={styles.danger} disabled={disabled} onClick={() => setConfirmation({ member, action: 'remove' })}>
                 Удалить
               </button>}
             {member.status === 'active' && phase === 'running' &&
@@ -193,7 +193,7 @@ function Roster({
     {confirmation && current?.status === 'active' && <div className={styles.notice} role="group" aria-label="Подтверждение">
       <p>{confirmation.action === 'remove' ? 'Удалить регистрацию' : 'Отметить уход игрока'} {current.nickname}?</p>
       <div className={styles.actions}>
-        <button type="button" disabled={disabled} onClick={() => {
+        <button type="button" className={styles.danger} disabled={disabled} onClick={() => {
           manage(current, confirmation.action)
           setConfirmation(null)
         }}>Подтвердить</button>
@@ -421,6 +421,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   const duelGame = value?.game === 'internal_timer' || value?.game === 'memory' || value?.game === 'air_hockey'
   const closingBetWindow = running && !embargo && duelGame && control?.duel_status==='betting_open' && value?.duel_id && value.game_id
     ? {game_id:value.game_id,duel_id:value.duel_id} : null
+  const [duelActionSlot, setDuelActionSlot] = useState<HTMLDivElement|null>(null)
   const managedDuel = control?.duel_status === 'settled' ? control.next_duel_id : value?.duel_id ?? control?.next_duel_id
   const roster = control && value && <Roster key={embargo?'awards':'playing'} control={control} me={me?.id}
     phase={embargo?'awards':value.phase} disabled={disabled}
@@ -484,7 +485,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     {!running && roster}
     {!historyInMenu && historyView}
     {running && !embargo && control && duelGame && <DuelOrganizer key={`duel-controls:${managedDuel ?? value.game_id}`}
-      view={value} disabled={disabled} act={duel}
+      view={value} disabled={disabled} act={duel} actionSlot={duelActionSlot}
       showSchedule={game_id=>tournamentCommand('step',{action:'show_schedule',game_id})}
       confirm={duel_id=>{if(value.game_id) confirm(value.game_id,duel_id)}} />}
     {running && !embargo && control && casinoGame && <CasinoSheet key={`casino:${value.game_id}`}
@@ -494,6 +495,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       primaryAction={closingBetWindow
         ? <button className={`${styles.primary} ${styles.closeBets}`} type="button" disabled={disabled}
             onClick={()=>duel({...closingBetWindow,action:'close_bets'})}>Закрыть ставки</button>
+        : running && !embargo && duelGame ? <div ref={setDuelActionSlot} data-duel-action-slot/>
         : casinoGame&&<CasinoNextAction view={value} disabled={disabled}
             issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
       step={fields => tournamentCommand('step', fields)} score={fields => tournamentCommand('score', fields)} confirm={confirm} />}

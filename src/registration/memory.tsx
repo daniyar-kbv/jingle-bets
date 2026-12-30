@@ -12,9 +12,9 @@ export function MemoryRules() {
   </>
 }
 
-export function MemoryPlaces({available,initial,disabled,canUndo,name,save,undo,confirm}:{
+export function MemoryPlaces({available,initial,disabled,canUndo,name,save,undo,confirm,pinAction}:{
   available:Id[]; initial:StandingPlace[]; disabled:boolean; canUndo:boolean; name:(id:Id)=>string;
-  save:(places:StandingPlace[])=>void; undo:()=>void; confirm:()=>void
+  save:(places:StandingPlace[])=>void; undo:()=>void; confirm:()=>void; pinAction:(action:ReactNode)=>ReactNode
 }) {
   const initialWinner=initial.find(row=>row.place===1)?.player_id??''
   const second=initial.filter(row=>row.place===2)
@@ -53,8 +53,8 @@ export function MemoryPlaces({available,initial,disabled,canUndo,name,save,undo,
           place:!trio||shared||id===runnerUp?2:3}))])
       }}>Проверить места</button>}
       {canUndo&&<button type="button" onClick={undo}>Отменить последние места</button>}
-      {lastSaved&&<button className={styles.primary} type="button" onClick={confirm}>Подтвердить результат</button>}
     </div>
+    {lastSaved&&pinAction(<button className={styles.primary} type="button" disabled={disabled} onClick={confirm}>Подтвердить результат</button>)}
   </fieldset>
 }
 
