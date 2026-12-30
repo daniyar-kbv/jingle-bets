@@ -94,7 +94,9 @@ The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) sectio
 
 The owner approved the [organizer guide components](03_decisions.md#2026-12-31---organizer-game-guides). The 360 px sheet shows Air Hockey. The 390 px expanded view previews Bounce Pong while the TV action still names Air Hockey. The nine-game selector distinguishes the current game from the reading selection. Gesture handling, draft preservation and private versus public content still need runtime checks.
 
-The [Bounce Pong](03_decisions.md#2026-12-31---shared-bounce-pong-field) components await owner review. The phone and TV examples show the same shared field at 25–20 with no five-point cups left. A three-point hit takes the organizer directly to result review at 28–20. The TV example still needs a viewing-distance check.
+The owner approved the [Bounce Pong](03_decisions.md#2026-12-31---shared-bounce-pong-field) components. The phone and TV examples show the same shared field at 25–20 with no five-point cups left. A three-point hit takes the organizer directly to result review at 28–20. The TV example still needs a viewing-distance check.
+
+The [TV duel components](02_goals_and_requirements.md#bets-and-results) await owner review. The Air Hockey pair shows only the confirmed count during betting and groups 14 bets by pick after closing. The trio shows 13 locked bets, two results and the next pairing. A replacement strip keeps all three results visible before a replay at one win each. These examples fit the 1184 × 624 TV content area. Check uneven bet distributions, long names and viewing distance in the running application.
 
 Figma previews at 328 and 358 px of usable width showed long player names, betting summaries, organizer controls, multiline information cards and list rows without clipping or overlap. Edit and cancel fit on one line. The chip field kept the same width across states at 228, 328 and 358 px. The error for 123 wrapped below the field.
 
