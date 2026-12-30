@@ -1,6 +1,6 @@
 # Jingle Bets 2027
 
-A web app in pre-implementation design for a single New Year's Eve tournament. Players compete in nine physical games and wager fictional chips. A shared TV shows the competition while the organizer plays and runs the event. No money or material prizes are involved.
+A web app in development for a single New Year's Eve tournament. Players compete in nine physical games and wager fictional chips. A shared TV shows the competition while the organizer plays and runs the event. No money or material prizes are involved.
 
 ## Resume work
 
@@ -8,7 +8,7 @@ Start with the [active context](knowledge/00_active_context.md) and [current sta
 
 Follow the [implementation plan](knowledge/07_implementation_plan.md) for build order and rehearsal cases. The [database and RPC specification](knowledge/05_database_and_rpc.md) and [TypeScript contracts](knowledge/06_typescript_contracts.md) describe the approved architecture.
 
-This public repository will hold documentation, code and tests together. [Repository boundaries](repos/README.md) apply even when a change touches both documentation and code. There is no runnable application yet.
+This public repository will hold documentation, code and tests together. [Repository boundaries](repos/README.md) apply even when a change touches both documentation and code. The published documentation describes the intended behavior. See current status for implementation and verification progress.
 
 ## Public content
 

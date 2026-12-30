@@ -286,3 +286,7 @@ Keep the global posting sequence internal. Number only visible entries within ea
 Reversing an erroneous full absence restores the bets refunded by that result. Keep earlier independent refunds intact. A technical failure affects only the player whose timer failed, even in a tiebreak. This supersedes any group-wide technical restart. A tie still requires a fresh target for the tied contestants.
 
 The organizer will finish with participants still active. No special zero-player ceremony or last-player withdrawal restriction is requested. Existing [finish conditions](02_goals_and_requirements.md#final-standings) remain in force.
+
+## 2026-12-30 - Lobby QR code and component testing
+
+Render the TV registration code as SVG with `qrcode.react` 4.2.0 in the browser. Encode only the public player registration URL. Keep the TV token and organizer invitation out of the QR code. Use `jsdom` as a development dependency for Vitest and React Testing Library. Component tests do not establish physical QR scanning or device behavior.

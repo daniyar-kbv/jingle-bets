@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - technical baseline documented, visual design in progress. Next is [stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby).
+**Active** - [stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) in local development alongside visual design.
 
 ## Engineering
 
@@ -8,7 +8,7 @@ The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-1
 
 The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. Counts match seven tables, 94 fields, nine game codes, three reads and twelve writes. The [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) is an arithmetic example only.
 
-No application, migrations, deployment or release yet. Permissions, concurrency, runtime recovery, physical chip inventory, actual play times, device behavior, full rehearsal and owner acceptance remain unverified.
+Application and database work is local. No deployment or release yet. Permissions, concurrency, runtime recovery, physical chip inventory, actual play times, device behavior, full rehearsal and owner acceptance remain unverified.
 
 ## Design
 
