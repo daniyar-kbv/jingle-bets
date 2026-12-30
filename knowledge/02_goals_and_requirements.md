@@ -230,7 +230,7 @@ The read-only TV automatically follows the organizer's actions. The only manual 
 - While betting is open, show the opponents' avatars, nicknames, pre-betting balances, win award, payout multiplier, betting status and number of confirmed bets. Keep bettors, picks, individual stakes and the total staked private until closing.
 - At closing, animate bets into groups under the selected opponents. Show each bettor's avatar, nickname and stake. Play starts on the organizer's separate command.
 - After the organizer confirms a duel, automatically animate the winner, show awards, winning and losing bets and the resulting balance changes, then show the standings subject to the ceremony rules. Wait for the organizer to press "Следующая дуэль" before advancing to another group.
-- Show updated standings after every duel and game except for the final standings held for the ceremony. Display all ranked players at once in two columns, with rank, avatar, nickname, balance and changes in balance and rank. Compare against the immediately preceding confirmed result. Each settled duel, team game or casino game counts once. Viewing the standings or placing a bet does not reset the comparison.
+- Show updated standings after every duel and game except for the final standings held for the ceremony. Display all ranked players at once in two columns, with rank, avatar, nickname, balance and changes in balance and rank. During play, assign the same rank to equal balances and use consecutive ranks for distinct balances. For example, 90, 90 and 50 rank first, first and second. This display order does not change the group draw or final podium rules. On the first table show each player's rank, balance and chip change from 50 without a rank arrow. From the second result onward compare against the immediately preceding confirmed result. Each settled duel, team game or casino game counts once. Viewing the standings or placing a bet does not reset the comparison.
 
 ### Awards ceremony
 
@@ -356,6 +356,7 @@ These examples define expected behavior. See the [implementation plan](07_implem
 - If one team opens its target mine and the other defuses its target mine, the second wins (+2 versus -2). Revealing both mines alone does not trigger a reset.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
+- In Rum Pong select team A, exclude one player, then undo once. Expect team A and no exclusions. Undo again and expect no proposed winner. The teams and opening side remain unchanged throughout. Neither undo changes a balance.
 - A Rum Pong draw entered without a throw log awards 20 to each eligible player on confirmation.
 - Draw once for a pair and again for the following trio. Each draw applies to all players in its own group. Independent draws may coincide.
 - Accept both 10 and 60 seconds as timer targets. For a target of 17, keep 16.80 hidden while the opponent is running. After the opponent stops at 17.30, reveal both results together. Errors of 0.20 and 0.30 put the first player ahead.

@@ -347,3 +347,9 @@ The organizer will finish with participants still active. No special zero-player
 ## 2026-12-30 - Lobby QR code and component testing
 
 Render the TV registration code as SVG with `qrcode.react` 4.2.0 in the browser. Encode only the public player registration URL. Keep the TV token and organizer invitation out of the QR code. Use `jsdom` as a development dependency for Vitest and React Testing Library. Component tests do not establish physical QR scanning or device behavior.
+
+## 2026-12-30 - Rum Pong drafts and live ranks
+
+Keep the previous Rum Pong draft on every reversible edit, including the empty draft before selecting an outcome. This replaces the team setup snapshot for Rum Pong only. Keep the published draw unchanged.
+
+Use consecutive shared ranks during play. Seven winners on 90 share first place and the other six players on 50 share second. Show chip changes from the starting 50 on the first table. Rank movement begins with the second confirmed result. Correcting the first result still leaves only one result. Use the existing separate rules for duel pairing and the final podium.
