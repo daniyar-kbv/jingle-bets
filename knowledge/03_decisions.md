@@ -155,7 +155,7 @@ Translate game titles into Russian wherever possible. Rum Pong replaces Beer Pon
 
 Rum Pong and Memory need only final outcomes. Internal Timer uses a built-in player stopwatch. Air Hockey trios use match winners to calculate places and replay rounds. Minesweeper and Bounce Pong need live scoring assistance. For podium ties the app compares measured lengths against the target.
 
-Card Roulette and Blackjack use opening balances and physical closing counts. Poker also draws the first player for the opening hand and provides optional payout assistance. Physical counts remain authoritative for casino settlement. Intermediate entries can be undone repeatedly in reverse order until the result is confirmed.
+Card Roulette and Blackjack use opening balances and physical closing counts. Poker also draws the first player for the opening hand and provides optional payout assistance. Physical counts remain authoritative for casino settlement. The [casino count decision](#2026-12-30---casino-count-corrections) supersedes step-by-step undo for casino entries.
 
 ## 2026-12-28 - Game controls and timer results
 
@@ -367,3 +367,7 @@ For a forfeit, preserve the last effective group multiplier. A direct change fro
 Keep access working for at least four hours. This supersedes the earlier prohibition on organizer-assisted recovery and the single-use restriction for organizer access. When the original session is lost, recover a player through roster selection and organizer approval. The organizer uses the private link again. Reuse the existing tournament identity and ledger in both cases.
 
 Requests await approval or rejection without an expiry or a numeric code. Preserve withdrawal status and permit recovery in every phase. Only one browser identity can act for each player in a tournament. The reusable organizer link is a credential. Anyone holding it can take control by pressing the recovery button. Keep it private. Add one tournament field and one write RPC for [recovery](05_database_and_rpc.md#access-and-recovery).
+
+## 2026-12-30 - Casino count corrections
+
+Each physical count must be a nonnegative multiple of five, the smallest denomination. Before confirmation, replace a count directly or toggle its collection mark. Reopen collection from review to edit a row. This supersedes the general step-by-step undo rule for casino entries and preserves other players’ submissions. The [latest-result rule](02_goals_and_requirements.md#corrections-and-transaction-history) applies after confirmation.

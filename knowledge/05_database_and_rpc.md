@@ -84,7 +84,7 @@ All columns are NOT NULL unless marked ?. All tables have `id uuid primary key d
 
 - `game_id uuid`, `player_id uuid`, `kind text` (timer or count), `duel_id uuid?`, `attempt_no integer?`, `value integer?`, `version integer = 0`, `checked boolean = false`, `early boolean = false`, `corrected boolean = false`.
 - Timer requires duel, attempt and nonnegative elapsed centiseconds. Unique (duel_id, attempt_no, player_id) where kind = timer. Flags remain false. Never overwrite a stop. Ignore superseded attempts in scoring.
-- Count requires null duel and attempt. Unique (game_id, player_id) where kind = count. Create a row per issued stack. Null means missing. Zero is a valid report. Early or corrected counts are protected from subsequent player edits. Checked is informational.
+- Count requires null duel and attempt. Unique (game_id, player_id) where kind = count. Create a row per issued stack. Null means missing. For `submit_count`, `correct` and `collect_early`, accept integer multiples of five including zero. Reject negative, fractional and off-denomination amounts with `invalid_input` before any changes. Early or corrected counts are protected from subsequent player edits. Checked is informational.
 
 ### transactions
 
@@ -115,8 +115,8 @@ Every write includes tournament_id and a fresh operation_id (UUIDs). Host comman
 | duel_step | InDuel, DuelInput | Advance, close, start, postpone, record availability or confirm a no-play settlement, hockey or memory result, undo a step or restart one player's timer. |
 | write_bet | Self, duel_id, window_no, bet_version, set with pick_id and stake or cancel | Replace the current choice, debit only the difference or refund once. |
 | submit_timer | Self, duel_id, attempt_no, elapsed_cs | Check the caller's own `state.attempts` number. Return `attempt_expired` for a superseded stop. Accept once. Release the group together. |
-| submit_count | Self, game_id, count_version, total | Set a nonnegative provisional total during collection. No balance effect. |
-| casino_step | InGame, action and row arguments where applicable | Start play, collect, correct, mark, record early exit, freeze for review or resume collection. |
+| submit_count | Self, game_id, count_version, total | Set a valid physical count during collection. No balance effect. |
+| casino_step | InGame, action and row arguments where applicable | Start play, collect, correct, mark, record early exit, freeze for review or resume collection. Edit rows directly during collection. There is no `undo_step` action for casino counts. |
 | confirm_result | InGame, duel_id explicitly null for team or casino | Settle exactly the reviewed draft, including awards, payouts or verified counts. No amounts supplied by caller. |
 | award_step | Host, action with target_cm, player_id and length_cm, or place as applicable | Resolve ties, trigger each occupied place in order and publish automatically after the podium. |
 
