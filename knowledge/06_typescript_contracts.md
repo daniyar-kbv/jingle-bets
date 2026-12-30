@@ -32,7 +32,7 @@ export type Tiebreak = {
 }
 export type Finish = {
   step: Reveal
-  entered_at: Instant
+  entered_at: Instant // Start of the current awards step
   ordered: Standing[]
   tie: Tiebreak | null
   fixed_places: Partial<Record<1 | 2 | 3, Id>>
@@ -349,6 +349,7 @@ export type TVView = {
   next: TVScene | null
   rules_until: Instant | null
 }
+// Project seq per visible player history. Never return the global posting number.
 export type HistoryItem = Pick<
   TransactionRow,
   'seq' | 'created_at' | 'reason' | 'delta' | 'balance_after'

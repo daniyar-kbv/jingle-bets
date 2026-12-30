@@ -272,3 +272,9 @@ Use the [connection rules](02_goals_and_requirements.md#connection-and-recovery)
 Distinguish game skip eligibility from previous-result correction. A first betting window commits the series to play but leaves correction available. A confirmed decisive absence settles immediately. Preserve published draws. See the [transition table](05_database_and_rpc.md#progression-and-correction).
 
 The first occupied place reveal locks reopening, superseding a fixed third-place cutoff. Publish automatically after the podium. Keep all nine games. The [implementation order](07_implementation_plan.md) prioritizes one complete block and early finish before extending each game family. It does not alter tournament order.
+
+## 2026-12-30 - Test environment, history and awards recovery
+
+Use Vitest and React Testing Library for application tests. Run isolated database, authentication and RPC checks with local Supabase through the Supabase CLI and Colima. Keep these development tools separate from event infrastructure.
+
+Keep the global posting sequence internal. Number only visible entries within each player's history so gaps cannot disclose unrelated or hidden transactions. During awards, use the start of the current step to resume playback and automatic publication. See the [RPC contract](05_database_and_rpc.md#access-and-recovery).

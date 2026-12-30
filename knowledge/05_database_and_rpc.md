@@ -129,6 +129,10 @@ After a successful write, use the acknowledgement and read the current view. Tra
 
 ## Access and recovery
 
+For `get_history`, apply tournament, player and visibility filters first. Derive `HistoryItem.seq` from the visible entries for that player in posting order, then return newest first. Never copy the global `transactions.seq` into the response. Hidden activity must not create visible numbering gaps.
+
+`Finish.entered_at` is the time the current awards step began. Update it on step changes only. On reconnect, resume from that timestamp and the current step. If podium playback has already ended, the organizer client reconciles publication and sends `publish` if still due. A reload must not restart playback or trigger a second publication.
+
 Keep base tables private. Grant only the intended RPC access, constrain privileged function search paths and validate every caller. No service key in the browser. Use anonymous authenticated sessions for players. A registration link identifies only the tournament. The organizer invite grants the role once. A TV token only authorizes its scoped view.
 
 Build views from allowed fields. Give ordinary players no control block. Hide open stakes, edits, cancellations and derived balance changes from other users, including organizer reports. TV shows pre-bet balances and the confirmed count until close. Counts are private to submitter and organizer. Withdrawn players retain their own settled history outside awards. Suppress personal history and balances during awards. Keep unpublished rankings in administrative controls only.

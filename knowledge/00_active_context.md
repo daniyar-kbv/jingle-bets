@@ -2,7 +2,7 @@
 
 ## Engineering
 
-The architecture and [implementation sequence](07_implementation_plan.md) are agreed. Prepare stage 1 by resolving history numbering and selecting isolated database and test tooling. Start with the registration and recovery acceptance cases after implementation approval. Use synthetic data only. See [status](04_current_status.md) for proof limits and [later dependencies](07_implementation_plan.md#dependencies-by-stage) for open cases.
+The architecture and [implementation sequence](07_implementation_plan.md) are agreed. After implementation approval, set up the [local test environment](03_decisions.md#2026-12-30---test-environment-history-and-awards-recovery) and start with failing registration and recovery acceptance cases. Use synthetic data only. See [status](04_current_status.md) for proof limits and [later dependencies](07_implementation_plan.md#dependencies-by-stage) for open cases.
 
 ## Design
 

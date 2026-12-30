@@ -76,7 +76,7 @@ Immediately after the first pair, B, C and D have 90, 50 and 70. D's own later r
 
 Resolve these before implementing the affected paths. The [approved types](06_typescript_contracts.md) remain unchanged pending any contract decisions.
 
-- **1.** Select an isolated database and authentication test setup and testing dependencies. Define how `HistoryItem.seq` preserves display order without disclosing gaps in the global transaction sequence. Verify masking also covers hidden edits and cancellations. Final visual acceptance depends on approved layouts and cleared artwork.
+- **1.** Set up the [approved test tools](03_decisions.md#2026-12-30---test-environment-history-and-awards-recovery). Interleave postings from two players and verify that unrelated postings, hidden edits and cancellations leave no gaps in visible history numbering. Final visual acceptance depends on approved layouts and cleared artwork.
 - **3.** Trace undo of a fully absent group. Restore the pre-confirmation ticket state for refunds belonging to the reversed result only. Earlier refunds on a reduced trio must survive. Confirm how an incorrect fixed timer placement from an earlier attempt can be revisited, given that a normal restart preserves fixed places.
-- **5.** Define the outcome with zero active players. Specify what `Finish.entered_at` anchors so the organizer can recover the automatic publication deadline. Verify that neither TV scene can disclose unrevealed places, including indirectly through final poker deltas.
+- **5.** Define the outcome with zero active players. Reload during podium playback and again after its deadline. Verify the original step start is preserved and publication completes once. Verify that neither TV scene can disclose unrevealed places, including indirectly through final poker deltas.
 - **7.** External provisioning, hosting, device rehearsal, independent visual acceptance and release each need their own evidence.
