@@ -247,4 +247,8 @@ Keep the approved lobby identity. Use these principles across the [interface](02
 8. Allow vertical scrolling on phones when needed. Keep the primary action accessible without obscuring content.
 9. Fit every TV state in one frame without scrolling. Adapt composition to density and keep the full standings visible.
 
-Exact typefaces, color values, dimensions and screen layouts still require visual review. These decisions do not establish device acceptance.
+Exact typefaces, remaining color values, dimensions and screen layouts still require visual review. These decisions do not establish device acceptance.
+
+## 2026-12-30 - Festive ruby accent
+
+The owner approved ruby `#A92330` for seasonal decoration on phones and TV. Use it sparingly on phones and pair it with gold on hanging TV ornaments. Keep the error color distinct and retain flat gold for key actions and selection.
