@@ -232,3 +232,19 @@ Use the original concept A for the palette, logo, animal portraits, medallions, 
 ## 2026-12-29 - Lobby reference and interface design standard
 
 The owner approved the emerald 16-player lobby with a 4 by 4 roster and serif labels as a visual reference. Apply Apple HIG across every screen, including that lobby. Revisit the visual hierarchy, spacing, emphasis, color and accessibility of all views. The reference establishes the brand direction. The updated lobby and open-bet studies are still proposals.
+
+## 2026-12-30 - Shared phone and TV design system
+
+Keep the approved lobby identity. Use these principles across the [interface](02_goals_and_requirements.md#visual-direction).
+
+1. Use serif lettering for branding and titles, including TV roster names. Use system UI typography for functional text and controls.
+2. Reserve textured gold for decorative artwork. Use flat gold for key actions and selection, with a noncolor selection cue.
+3. Use the most decoration for the lobby, opening and awards, moderate decoration for TV play and results, and minimal decoration on phones.
+4. Use soft iOS-style corners on phones and Art Deco geometry on TV.
+5. Prefer matte surfaces. Limit glass effects to floating controls and keep TV content opaque.
+6. Use Lucide for functional icons and custom illustrations for brand assets. Verify licensing before distribution.
+7. Keep personal and organizer controls on one screen. Separate the pinned bottom organizer action from personal actions such as submitting a bet.
+8. Allow vertical scrolling on phones when needed. Keep the primary action accessible without obscuring content.
+9. Fit every TV state in one frame without scrolling. Adapt composition to density and keep the full standings visible.
+
+Exact typefaces, color values, dimensions and screen layouts still require visual review. These decisions do not establish device acceptance.
