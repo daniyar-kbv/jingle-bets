@@ -247,7 +247,27 @@ Keep the approved lobby identity. Use these principles across the [interface](02
 8. Allow vertical scrolling on phones when needed. Keep the primary action accessible without obscuring content.
 9. Fit every TV state in one frame without scrolling. Adapt composition to density and keep the full standings visible.
 
-The typography baseline is recorded below. Remaining color values, layout dimensions and screen compositions still require visual review. These decisions do not establish device acceptance.
+The approved palette and typography baseline are recorded below. Layout dimensions and screen compositions still require visual review. These decisions do not establish device acceptance.
+
+## 2026-12-30 - Approved palette
+
+| Role | Color |
+| --- | --- |
+| Background and text on gold | `#031D14` |
+| Subtle panel | `#09281C` |
+| Surface | `#113427` |
+| Selected surface | `#234D39` |
+| Decorative line | `#315443` |
+| Normal control border and disabled text | `#748F80` |
+| Key action, focus and selection | `#FFD477` |
+| Pressed action | `#C48D3B` |
+| Festive decoration | `#A92330` |
+| Primary text | `#FFF3DC` |
+| Secondary text | `#BBCFC2` |
+| Positive status | `#82E2AC` |
+| Error and negative status | `#FF938A` |
+
+Use the lighter border on the empty numeric field, ordinary secondary button and unselected player card. Keep control borders and disabled text as separate roles even though they share a value. Preserve the dark decorative dividers, gold selection with a checkmark and distinct error treatment.
 
 ## 2026-12-30 - Typography baseline
 
