@@ -8,7 +8,21 @@ Start with the [active context](knowledge/00_active_context.md) and [current sta
 
 Follow the [implementation plan](knowledge/07_implementation_plan.md) for build order and rehearsal cases. The [database and RPC specification](knowledge/05_database_and_rpc.md) and [TypeScript contracts](knowledge/06_typescript_contracts.md) describe the approved architecture.
 
-This public repository will hold documentation, code and tests together. [Repository boundaries](repos/README.md) apply even when a change touches both documentation and code. The published documentation describes the intended behavior. See current status for implementation and verification progress.
+This public repository holds documentation, code and tests together. [Repository boundaries](repos/README.md) apply even when a change touches both documentation and code. The published documentation describes the intended behavior. See current status for implementation and verification progress.
+
+## Local development
+
+Use Node.js 24 or later. Run `npm ci`, then `npm test` for component and recovery tests and `npm run build` for type checking and the application bundle.
+
+The database tests use a dedicated local Supabase instance. They expect the Colima profile `jingle-bets-stage1`, the Docker CLI and the local API at `http://127.0.0.1:54821`. Run `npm run test:db` against the migrated local instance only. The tests create synthetic runs.
+
+For `npm run dev`, supply `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` locally. Browser configuration is public. Never use a service key. Provision a test tournament and its nine game rows before interactive use. See the [storage contract](knowledge/05_database_and_rpc.md#storage). Original portraits and private links are excluded from Git.
+
+## Access
+
+The player link identifies the tournament. Supabase creates an anonymous browser session. Players choose an available name and portrait. The organizer must register through a separate single-use invitation in the lobby. A separate read-only link opens the TV view. Only the player link belongs in the QR code.
+
+Reopen the player link in the same browser profile and on the same site to resume. Clearing site data or losing a private browsing session can permanently lose access. An organizer invitation cannot restore a lost session.
 
 ## Public content
 

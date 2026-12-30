@@ -2,7 +2,7 @@
 
 ## Engineering
 
-The [stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) implementation is local. Keep the unpublished application, tests and migrations together. Before external testing, resolve asset distribution and hosting access. Check the registration QR from a separate device on a reachable origin and verify the approved screens on target devices. The next planned feature is [Rum Pong](07_implementation_plan.md#2-rum-pong). Use synthetic data only. See [status](04_current_status.md) for proof limits and [later dependencies](07_implementation_plan.md#dependencies-by-stage) for open cases.
+[Stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) is on main. [Rum Pong](07_implementation_plan.md#2-rum-pong) is in local development. Verify team assignment, settlement, reversal, standings and manual advancement with synthetic players. Check that a correction preserves unrelated admissions and published assignments. External testing still needs a reachable origin, approved asset distribution and physical devices. See [status](04_current_status.md) for proof limits and [later dependencies](07_implementation_plan.md#dependencies-by-stage) for open cases.
 
 ## Design
 
