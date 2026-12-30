@@ -42,7 +42,9 @@ The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30
 
 The owner approved the [grid and component dimensions](03_decisions.md#2026-12-30---grid-and-component-dimensions), [palette](03_decisions.md#2026-12-30---approved-palette), [typography baseline](03_decisions.md#2026-12-30---typography-baseline) and full standings with 48 px padding on every edge.
 
-The kit header now shows the [three logo versions and tournament chip](03_decisions.md#2026-12-30---logo-and-tournament-chip). The logo components share one transparent raster source. The chip uses vector artwork. All 60 existing component IDs and 147 instance links were preserved. The kit now has 62 components and 150 linked instances.
+The kit header shows the [three logo versions and tournament chip](03_decisions.md#2026-12-30---logo-and-tournament-chip). The logo components share one transparent raster source. The chip uses vector artwork.
+
+The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) section shows the TV lobby and awards header, a phone bet and a TV duel. Five vector components replace the earlier decorative samples. All 62 previous components remain. The single canvas contains 67 components and 189 linked instances.
 
 Figma previews at 328 and 358 px of usable width showed betting summaries, organizer controls and list rows without clipping or overlap. Edit and cancel fit on one line. The organizer example labels closing bets and starting play as successive states of the same pinned action. All 66 TV rank and change labels share one 19 / 26 style. The full standings PNG was identical before and after the style change. Owner review of these revisions and device testing remain open.
 

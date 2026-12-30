@@ -310,6 +310,10 @@ The larger TV standings names supersede the original 19 / 26 setting. Check Cyri
 
 The owner approved ruby `#A92330` for seasonal decoration on phones and TV. Use it sparingly on phones and pair it with gold on hanging TV ornaments. Keep the error color distinct and retain flat gold for key actions and selection.
 
+## 2026-12-31 - Holiday decoration
+
+Use the full logo with mirrored gold fir branches, hanging ruby ornaments, four-point stars and stepped Art Deco corners for the TV lobby and awards. During a TV duel, keep the ornaments at the edges and leave the title and betting status clear. On the phone betting form, use the bell mark and a fine divider above the player cards. The five reusable decorative elements are the branch, ornament, star, divider and corner. Keep them separate from controls and the logo.
+
 ## 2026-12-30 - Logo and tournament chip
 
 The approved standalone logo replaces the cropped lobby header. Use the same gold lettering and twin bells with a ruby bow in the full and compact versions. The full version includes the Russian subtitle. The compact version omits it. Use the bells and bow alone for the small mark. Keep branches, hanging ornaments and the frame separate from the transparent logo artwork.
