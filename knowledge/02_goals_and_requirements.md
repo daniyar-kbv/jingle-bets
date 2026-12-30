@@ -300,7 +300,11 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    Touching the cup with a hand or balloon and blowing directly on it by mouth are fouls. On a player's first foul, warn that player and restore the cup to its previous position. A second foul by that player loses the match.
 
-   In a trio, play all three pairings once, each to one win over one shared cup. Rank players by wins. If everyone wins once, discard that round's scores and replay all three pairings. Repeat until the round has one winner. Only the decisive round counts for placements and the 40, 20 and 0 awards.
+   Resolve absences before starting. Fix the remaining contestants and multiplier at the start, including for all replays. If someone leaves during play, the organizer still selects a winner for each remaining match, including any technical wins.
+
+   For a trio listed as A, B, C, play A against B, B against C, then C against A over one shared cup. Show the next pair and let the organizer select the winner. Finish all three matches even if one player has already won twice. Rank players by wins.
+
+   If everyone wins once, keep the three results on TV until the organizer selects “Переиграть круг”. The organizer can undo the last entry until then. Starting the replay clears that round and its undo history. Repeat the same order until one player wins twice. Only the decisive round counts for the 40, 20 and 0 awards.
 
    Each spectator may place one bet on the overall winner before the first match. There are no separate bets on individual matches or replays.
 6. **Blackjack.** Play five hands at one table. Before each deal, each player may skip that hand or stake 10 or 20 chips from their balance. Skipping costs nothing and does not prevent joining a later hand. The organizer deals all five hands and may play a personal hand. The house has a separate hand and chip bank. Only the organizer's personal bets affect their tournament balance.
@@ -384,6 +388,7 @@ These examples define expected behavior. See the [implementation plan](07_implem
 - At 24 to 24 with equal throws, a 1-point hit gives the first team 25. Allow the reply. If the second team hits for 2, propose a 26 to 25 win for the second team.
 - With a 15-second target, 14.90 and 15.10 both miss by 0.10. If the third player records 15.00, that player keeps first place while the other two replay for second and third.
 - After two Air Hockey trio matches, undo both winner entries in reverse order. Restore the initial match standings, preserve the locked bets and make no payouts.
+- At one win each, undo the third match and re-enter it. Start another round. Undo cannot cross the restart. Repeat the tie, then play a decisive round. Keep the same bets throughout and make one settlement.
 - Enter only first place and two tied runners-up for a Memory trio. On confirmation, award 80, 20 and 20 without requiring card counts.
 - Save a Memory result with A first, then another with B first. Undo once to restore A's result, then again to clear the draft. Keep the same starter, contestants, locked bets and balances.
 - In Memory, finding the first matching pair earns another turn. It does not win the duel.

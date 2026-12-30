@@ -69,7 +69,7 @@ export type GameStates = {
     cups_left: Sides<number>
     mini_mine_hit: Sides<boolean>
   }
-  air_hockey: { schedule_shown: boolean }
+  air_hockey: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   blackjack: CasinoState
   // One shared field. Each value starts at five and can fall to zero.
   bounce_pong: TeamPlay & { remaining: Cups; round: 'regular'; reply_due: boolean }

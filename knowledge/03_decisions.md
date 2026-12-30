@@ -402,6 +402,10 @@ Keep early finish available after a completed game until the next game actually 
 
 Starting play fixes the Memory lineup and multiplier through any Mini Memory. A departure after the start leaves placement decisions to the organizer. [Step-by-step undo](02_goals_and_requirements.md#corrections-and-transaction-history) restores earlier placement drafts, including the empty draft, without a new draw. The same [bet visibility rules](#2026-12-30---timer-recovery-and-bet-visibility) apply to Internal Timer and Memory.
 
+## 2026-12-31 - Air Hockey round controls
+
+Use the [listed order](02_goals_and_requirements.md#block-2) for each round. The organizer records one winner per match, including technical wins after a departure. Starting play fixes the lineup and multiplier. Starting a replay discards the tied round and its undo history. This lets the organizer correct the last entry while the tied scores are still visible. All rounds share one locked betting window.
+
 ## 2026-12-31 - Organizer game guides
 
 Provide [private quick reference](02_goals_and_requirements.md#organizer-game-guides) on the organizer phone before and during play. Use a book icon, an expandable bottom sheet and a selector for all nine games. Default to the current game. Keep guide selection local and separate from tournament progression.

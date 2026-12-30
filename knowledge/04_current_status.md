@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5 and Blackjack are on main. Memory passed local functional checks and awaits approval to publish the code. Visual design continues.
+**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack and Memory are on main. Air Hockey passed local functional checks and awaits approval to publish the code. Visual design continues.
 
 ## Engineering
 
@@ -50,7 +50,7 @@ In the built-in browser, three active players received 130 chips including one 1
 
 At the Blackjack revision, the [documented TypeScript definitions](06_typescript_contracts.md) match [the application types](../src/contracts.ts) apart from formatting and the source header. The 16 [RPC names and parameters](05_database_and_rpc.md#rpc-interface) match the public function declarations in migrations 001–023 and the [generated bindings](../src/database.generated.ts). This comparison covers signatures only. The remaining stage 6 actions still need their own implementation and functional checks.
 
-Local Memory reuses the duel schedule, betting windows and settlement. All 55 application tests and 77 local database tests passed. The production build passed with a Vite warning about a 518 kB chunk. Replaying migrations 001–026 reproduced seven tables, 95 fields and 16 public RPCs with matching function bodies. Memory storage types matched the documented definitions under strict TypeScript checking.
+Memory reuses the duel schedule, betting windows and settlement. All 55 application tests and 77 local database tests passed. The production build passed with a Vite warning about a 518 kB chunk. Replaying migrations 001–026 reproduced seven tables, 95 fields and 16 public RPCs with matching function bodies. Memory storage types matched the documented definitions under strict TypeScript checking.
 
 In a 13-player rehearsal through both casinos, five pairs and one trio played from the lowest balances up. No player repeated their Internal Timer trio assignment. The total rose from 1,210 to 1,960 with five winning stakes of 30 on pairs, one winning stake of 40 on the trio and 520 in awards. Each ledger matched after every confirmation and retry. A mid-game departure preserved the starter, 3× return and both 20-chip awards for shared second. Early finish became available after the last group.
 
@@ -59,6 +59,16 @@ Correcting Blackjack or Internal Timer after intervening skips refunded locked M
 In the built-in browser, a three-player group closed with no bets. Reloading the organizer, participant and TV screens preserved the starter and saved places. Two undo actions restored the previous winner and then a blank draft. A confirmed 1, 2, 2 result awarded 80, 20 and 20. The TV showed the updated standings before manual advancement to the Hold'em introduction.
 
 In a 16-player run at mobile viewport sizes of 360 × 780 and 390 × 844, the organizer could scroll the outstanding list while keeping the close button visible. The list disappeared at 14 of 14 without a reload. The TV hid individual bets until betting closed, then displayed all 14 at 1280 × 720 without scrolling.
+
+Local Air Hockey checks covered all eight combinations of three match winners. Six produced distinct places and two required a full replay. Undo restored the last pairing before a replay and stopped at the start of the new round. Two consecutive ties left the ledger unchanged. Correcting a settled trio to a tie and replaying with a different winner reversed the original payout.
+
+All 65 application tests and 82 local database tests passed. The production build passed with a Vite warning about a 523 kB chunk. Replaying migrations 001–027 in isolated local schemas reproduced seven tables, 95 fields and 16 public RPCs. Function bodies matched the local installation. The documented TypeScript definitions passed strict checking and matched the application except for the pending Bounce Pong change.
+
+In a 13-player run after Roulette, five pairs and one trio added 260 in awards and 90 in net betting winnings. The total rose from 1,200 to 1,550. Correcting Roulette with the first Hockey window locked refunded the stake once and reopened an empty window. After Blackjack, a Bounce Pong skip and Memory, all individual ledgers matched the 2,310 total. Undisclosed edits and postponed picks stayed private.
+
+In the built-in browser, the organizer, player and TV reloaded during a three-way tie. The organizer undid the last match, restored the tie and started a replay. Two wins by one player still required the third pairing. The winning spectator's history showed one debit of 20 and one return of 60. The player in second place gained 20. The TV showed standings and waited for the organizer.
+
+At 1280 × 720 the TV showed all 12 bets on one trio member alongside a tied round, and all 14 bets on one player in a pair. The shared layout also fit 12 long Cyrillic names and stakes at closing and during Memory without overlap or scrolling.
 
 The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 
