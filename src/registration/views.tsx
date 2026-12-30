@@ -4,6 +4,7 @@ import type { Ack, Control, Face, Failure, HistoryItem, MyView, Reply, Writes } 
 import { RejectedRead, type PlayerApi, type TvApi } from './api'
 import { avatars } from './avatars'
 import { useSnapshot } from './useSnapshot'
+import { gameNames, playbackDeadline, RumBroadcast, RumControls, type ScoreAction, type TournamentAction } from './rum-pong'
 import styles from './views.module.css'
 
 const messages: Record<Failure, string> = {
@@ -214,7 +215,7 @@ function History({ player, api, view, close }: { player: Face; api: PlayerApi; v
 export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string }) {
   const { value, status, error, refresh, reconnect } = useSnapshot(api.state, api.watch)
   const [editing, setEditing] = useState(false)
-  const [history, setHistory] = useState<Face | null>(null)
+  const [history, setHistory] = useState<{ player: Face; source: 'personal' | 'roster' } | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [busy, setBusy] = useState(false)
   const [uncertain, setUncertain] = useState<Operation | null>(null)
@@ -229,6 +230,16 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   useEffect(() => {
     if (avatarAccess) return api.watchAvatars(() => { void refresh() })
   }, [api, avatarAccess, refresh])
+
+  useEffect(() => {
+    if (status !== 'ready' || !control || value?.phase !== 'running') return
+    const waiting = (value.status === 'intro' && !control.can_skip)
+      || ((value.status === 'completed' || value.status === 'skipped') && !control.next_game_id)
+    if (waiting || control.rules_until) {
+      const timer = window.setTimeout(() => { void refresh() }, waiting ? 500 : Math.max(250, Date.parse(control.rules_until!) - Date.now()))
+      return () => window.clearTimeout(timer)
+    }
+  }, [control, refresh, status, value])
 
   async function execute(operation: Operation, after?: () => void) {
     if (issuing.current || status !== 'ready' || !navigator.onLine) return
@@ -271,6 +282,35 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     void execute(() => api.manage(request))
   }
 
+  function tournamentCommand(method: 'step' | 'score', fields: TournamentAction | ScoreAction) {
+    if (!value || !control || disabled) return
+    const scope = {
+      tournament_id: value.tournament_id, operation_id: crypto.randomUUID(), control_version: control.control_version,
+    }
+    if (method === 'step') {
+      const request = { ...scope, ...fields as TournamentAction }
+      void execute(() => api.step(request))
+    } else {
+      const request = { ...scope, ...fields as ScoreAction }
+      void execute(() => api.score(request))
+    }
+  }
+
+  function confirm(gameId: string) {
+    if (!value || !control || disabled) return
+    const request = { tournament_id: value.tournament_id, operation_id: crypto.randomUUID(),
+      control_version: control.control_version, game_id: gameId, duel_id: null }
+    void execute(() => api.confirm(request))
+  }
+
+  const running = value?.phase === 'running'
+  const roster = control && value && <Roster control={control} me={me?.id} phase={value.phase} disabled={disabled}
+    manage={manage} inspect={player => setHistory({ player, source: 'roster' })} />
+  const historyView = history && value && status === 'ready' && value.phase !== 'awards'
+    && (control || history.player.id === me?.id)
+    && <History key={history.player.id} player={history.player} api={api} view={value} close={() => setHistory(null)} />
+  const historyInMenu = running && history?.source === 'roster'
+
   return <main className={styles.phone}>
     <h1>Jingle Bets</h1>
     <ConnectionNotice status={status} error={error} retry={() => { void reconnect() }} />
@@ -286,7 +326,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     {me && <div className={styles.identity}>
       <Avatar avatarKey={me.avatar_key} /><strong>{me.nickname}</strong>
       {balance !== undefined && <button type="button" className={styles.balance} disabled={disabled}
-        onClick={() => setHistory(me)}>{balance} фишек<span className={styles.srOnly}> · История</span></button>}
+        onClick={() => setHistory({ player: me, source: 'personal' })}>{balance} фишек<span className={styles.srOnly}> · История</span></button>}
     </div>}
     {personal?.screen === 'lobby' && <>
       {editing ? <ProfileForm editing me={personal.me} taken={personal.taken_avatars}
@@ -295,14 +335,15 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       <p>Ожидаем начала турнира.</p>
     </>}
     {personal?.screen === 'pending' && <p>Заявка ожидает подтверждения организатора.</p>}
-    {personal?.screen === 'playing' && <p>Ожидаем следующего действия организатора.</p>}
+    {personal?.screen === 'playing' && <p>{value?.game ? gameNames[value.game] : 'Ожидаем следующего действия организатора.'}</p>}
     {personal?.screen === 'withdrawn' && <div className={styles.actions}><p>Вы вышли из турнира.</p>
-      <button type="button" disabled={disabled} onClick={() => setHistory(personal.me)}>История</button></div>}
+      <button type="button" disabled={disabled} onClick={() => setHistory({ player: personal.me, source: 'personal' })}>История</button></div>}
     {personal?.screen === 'awards' && <p>Подводим итоги.</p>}
-    {control && value && <Roster control={control} me={me?.id} phase={value.phase} disabled={disabled}
-      manage={manage} inspect={setHistory} />}
-    {history && value && status === 'ready' && value.phase !== 'awards' && (control || history.id === me?.id) &&
-      <History key={history.id} player={history} api={api} view={value} close={() => setHistory(null)} />}
+    {!running && roster}
+    {!historyInMenu && historyView}
+    {control && value && <RumControls key={value.game_id ?? 'lobby'} view={value} disabled={disabled}
+      participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
+      step={fields => tournamentCommand('step', fields)} score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
   </main>
 }
 
@@ -317,11 +358,24 @@ function registrationLink(path: string) {
 }
 
 export function Television({ api }: { api: TvApi }) {
-  const { value, status, error, reconnect } = useSnapshot(api.state, api.watch)
-  const lobby = value?.current.scene === 'lobby' ? value.current : null
+  const { value, status, error, refresh, reconnect } = useSnapshot(api.state, api.watch)
+  const [clock, setClock] = useState(Date.now)
+  const deadline = value ? playbackDeadline(value) : null
+  const scene = value && deadline !== null && deadline <= Math.max(clock, Date.now()) && value.next
+    ? value.next : value?.current
+  useEffect(() => {
+    if (status !== 'ready' || deadline === null) return
+    const timer = window.setTimeout(() => {
+      setClock(Date.now())
+      void refresh()
+    }, Math.max(250, deadline - Date.now() + 30))
+    return () => window.clearTimeout(timer)
+  }, [deadline, refresh, status, value])
+  const lobby = scene?.scene === 'lobby' ? scene : null
   const link = lobby ? registrationLink(lobby.registration_url) : null
   return <main className={styles.tv}>
-    <header className={styles.tvHeading}><h1>Jingle Bets</h1><p>Новогоднее казино</p></header>
+    {scene?.scene !== 'standings' &&
+      <header className={styles.tvHeading}><h1>Jingle Bets</h1><p>Новогоднее казино</p></header>}
     <ConnectionNotice status={status} error={error} retry={() => { void reconnect() }} />
     {lobby && <>
       <aside className={styles.registration}>
@@ -337,6 +391,6 @@ export function Television({ api }: { api: TvApi }) {
         </li>)}
       </ul>
     </>}
-    {value?.current.scene === 'opening' && <p>Участников · {value.current.count}</p>}
+    {scene && !lobby && <RumBroadcast scene={scene} portrait={member => <Avatar avatarKey={member.avatar_key} />} />}
   </main>
 }

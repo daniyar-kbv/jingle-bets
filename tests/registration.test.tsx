@@ -36,6 +36,9 @@ function phone(initial: MyView) {
     join: vi.fn<PlayerApi['join']>().mockResolvedValue(ack),
     edit: vi.fn<PlayerApi['edit']>().mockResolvedValue(ack),
     manage: vi.fn<PlayerApi['manage']>().mockResolvedValue(ack),
+    step: vi.fn().mockResolvedValue(ack),
+    score: vi.fn().mockResolvedValue(ack),
+    confirm: vi.fn().mockResolvedValue(ack),
     watch: (refresh, update) => {
       notify = refresh
       connection = update
@@ -49,6 +52,55 @@ function phone(initial: MyView) {
 afterEach(cleanup)
 
 describe('registration and lobby', () => {
+  it('requires organizer confirmation before starting or applying a Rum Pong result', async () => {
+    const game = 'rum-game'
+    const hostLobby = { ...lobby, control }
+    const { api } = phone(hostLobby)
+    api.state.mockResolvedValueOnce(hostLobby).mockResolvedValue({
+      ...hostLobby, phase: 'running', status: 'review', game: 'rum_pong', game_id: game,
+      control: { ...control, scoring: { teams: { A: [player.id], B: ['opponent'] }, starts: 'A' },
+        draft: { type: 'team', winner: 'A', excluded: [] }, review_ready: true },
+    })
+    render(<Phone api={api} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Начать турнир' }))
+    expect(api.step).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Подтвердить старт' }))
+    const result = await screen.findByRole('button', { name: 'Подтвердить результат' })
+    expect(screen.getByText(/Победила команда А\./)).toBeTruthy()
+    expect(api.confirm).not.toHaveBeenCalled()
+    fireEvent.click(result)
+    await waitFor(() => expect(api.confirm).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      tournament_id: tournament, game_id: game, duel_id: null, control_version: 5,
+    })))
+  })
+
+  it('keeps the Cyrillic team designations uppercase in TV sentences', async () => {
+    const base = { at: new Date().toISOString(), game: 'rum_pong', next: null, rules_until: null } as const
+    const teams: TVView = { ...base, current: {
+      scene: 'teams', teams: { A: [player], B: [] }, starts: 'B', scores: null, award: 40,
+    } }
+    const view = render(<Television api={{ state: async () => teams, watch: () => () => undefined }} />)
+    expect(await screen.findByText(/Начинает команда Б\./)).toBeTruthy()
+    view.unmount()
+    const result: TVView = { ...base, current: {
+      scene: 'result', outcome: 'team', winning_team: 'A', awards: [], bets: [], winner: null,
+    } }
+    render(<Television api={{ state: async () => result, watch: () => () => undefined }} />)
+    expect(await screen.findByRole('heading', { name: 'Победила команда А' })).toBeTruthy()
+  })
+
+  it('shows the automatic standings after result playback on a reloaded TV', async () => {
+    const view: TVView = {
+      at: new Date(Date.now() - 6000).toISOString(), game: 'rum_pong', rules_until: null,
+      current: { scene: 'result', outcome: 'team', winning_team: 'A', awards: [], bets: [], winner: null },
+      next: { scene: 'standings', rows: [{ ...player, player_id: player.id, rank: 1, balance: 90, delta: 40, rank_gain: 0 }] },
+    }
+    render(<Television api={{ state: async () => view, watch: () => () => undefined }} />)
+    expect(await screen.findByRole('heading', { name: 'Турнирная таблица' })).toBeTruthy()
+    expect(screen.getByText(player.nickname)).toBeTruthy()
+    expect(screen.queryAllByRole('button')).toEqual([])
+  })
+
   it('registers one profile, restores the personal balance and reads only its history', async () => {
     const { api } = phone(joining)
     api.state.mockResolvedValueOnce(joining).mockResolvedValue(lobby)
@@ -73,23 +125,52 @@ describe('registration and lobby', () => {
     expect(screen.queryByRole('heading', { name: 'Участники' })).toBeNull()
   })
 
-  it('shows pending requests inside the organizer roster and uses scoped approval', async () => {
+  it('keeps scoring outside the closed roster menu and shows pending requests inline when opened', async () => {
     const pending = { ...player, status: 'pending', visible_balance: 0 } as const
     const own = { ...player, id: 'host', nickname: 'Организатор' }
+    const active = Array.from({ length: 15 }, (_, index) => ({
+      ...player, id: `active-${index}`, nickname: `Участник ${index + 1}`,
+      status: 'active' as const, visible_balance: 50,
+    }))
+    const withdrawn = { ...player, id: 'withdrawn', nickname: 'Вышедший участник', status: 'withdrawn' as const, visible_balance: 50 }
     const host: MyView = {
-      ...lobby, phase: 'running', personal: { screen: 'playing', me: own, balance: 50, task: { kind: 'wait' } },
-      control: { ...control, roster: [pending] },
+      ...lobby, phase: 'running', status: 'playing', game: 'rum_pong', game_id: 'rum-game',
+      personal: { screen: 'playing', me: own, balance: 50, task: { kind: 'wait' } },
+      control: { ...control,
+        scoring: { teams: { A: [own.id], B: [active[0].id] }, starts: 'A' },
+        roster: [{ ...own, status: 'active', visible_balance: 50 }, ...active, withdrawn, pending] },
     }
     const { api } = phone(host)
     render(<Phone api={api} />)
+    const menu = await screen.findByText(/Действия турнира.*Заявки: 1/)
+    const details = menu.closest('details')!
+    expect(details.open).toBe(false)
+    expect(details.contains(screen.getByRole('button', { name: 'Команда А' }))).toBe(false)
+    fireEvent.click(details.querySelector('summary')!)
     const roster = await screen.findByRole('list', { name: 'Участники' })
-    const member = within(roster).getByRole('listitem')
+    expect(details.contains(roster)).toBe(true)
+    expect(within(roster).getAllByRole('listitem')).toHaveLength(18)
+    const member = within(roster).getByText(player.nickname).closest('li')!
     expect(within(member).getByText(player.nickname)).toBeTruthy()
+    expect(within(member).getByRole('button', { name: 'Отклонить' })).toBeTruthy()
+    expect(within(roster).getAllByRole('button', { name: 'Отметить уход' })).toHaveLength(16)
+    expect(within(roster).getAllByRole('button', { name: 'История' })).toHaveLength(17)
+    expect(within(roster).getByRole('button', { name: 'Вернуть' })).toBeTruthy()
     fireEvent.click(within(member).getByRole('button', { name: 'Принять' }))
     await waitFor(() => expect(api.manage).toHaveBeenCalledExactlyOnceWith({
       tournament_id: tournament, operation_id: expect.any(String),
       player_id: player.id, action: 'approve', control_version: 5,
     }))
+  })
+
+  it.each(['completed', null] as const)('offers the roster menu while running with game status %s', async status => {
+    const { api } = phone({ ...lobby, phase: 'running', status,
+      personal: { screen: 'playing', me: player, balance: 50, task: { kind: 'wait' } }, control })
+    render(<Phone api={api} />)
+    const menu = await screen.findByText('Действия турнира')
+    expect(menu.closest('details')?.open).toBe(false)
+    fireEvent.click(menu)
+    expect(menu.closest('details')?.contains(await screen.findByRole('list', { name: 'Участники' }))).toBe(true)
   })
 
   it('preserves stale data and disables controls until a fresh read after reconnect', async () => {

@@ -1,5 +1,5 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
-import type { Ack, Face, Failure, HistoryItem, MyView, Reply, TVView, Writes } from '../contracts'
+import type { Ack, Face, Failure, HistoryItem, MyView, Reply, TVScene, TVView, Writes } from '../contracts'
 import type { Database } from '../database.generated'
 import { RejectedRead, type PlayerApi, type TvApi, type Watch } from './api'
 
@@ -14,6 +14,8 @@ const reasons: ReadonlySet<unknown> = new Set<HistoryItem['reason']>([
 ])
 const phases: ReadonlySet<unknown> = new Set<MyView['phase']>(['lobby', 'running', 'awards', 'finished'])
 const statuses: ReadonlySet<unknown> = new Set(['pending', 'active', 'withdrawn'])
+const games = new Set<unknown>(['rum_pong','internal_timer','card_roulette','minesweeper','air_hockey',
+  'blackjack','bounce_pong','memory','holdem'])
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -52,12 +54,30 @@ function phoneView(value: unknown): value is MyView {
   }
 }
 
+function tvScene(scene: unknown): scene is TVScene {
+  if (!record(scene)) return false
+  switch (scene.scene) {
+    case 'opening': return integer(scene.count)
+    case 'lobby': return Array.isArray(scene.players) && scene.players.every(face) && typeof scene.registration_url === 'string'
+    case 'intro':
+    case 'rules': return games.has(scene.game)
+    case 'teams': return record(scene.teams) && Array.isArray(scene.teams.A) && scene.teams.A.every(face)
+      && Array.isArray(scene.teams.B) && scene.teams.B.every(face) && ['A','B'].includes(String(scene.starts))
+      && integer(scene.award) && scene.scores === null
+    case 'result': return scene.outcome === 'team' && (scene.winning_team === null || ['A','B'].includes(String(scene.winning_team)))
+      && Array.isArray(scene.awards) && scene.awards.every(a => record(a) && face(a.player) && integer(a.delta))
+      && Array.isArray(scene.bets) && scene.bets.length === 0 && scene.winner === null
+    case 'standings': return Array.isArray(scene.rows) && scene.rows.every(row => face(row)
+      && typeof row.player_id === 'string' && integer(row.rank) && integer(row.balance)
+      && integer(row.delta) && (row.rank_gain === null || integer(row.rank_gain)))
+    default: return false
+  }
+}
+
 function televisionView(value: unknown): value is TVView {
-  if (!record(value) || typeof value.at !== 'string' || !record(value.current) || value.next !== null) return false
-  const scene = value.current
-  if (scene.scene === 'opening') return integer(scene.count)
-  return scene.scene === 'lobby' && Array.isArray(scene.players) && scene.players.every(face)
-    && typeof scene.registration_url === 'string'
+  return record(value) && typeof value.at === 'string' && Number.isFinite(Date.parse(value.at))
+    && (value.rules_until === null || (typeof value.rules_until === 'string' && Number.isFinite(Date.parse(value.rules_until))))
+    && tvScene(value.current) && (value.next === null || tvScene(value.next))
 }
 
 function history(value: unknown): value is HistoryItem[] {
@@ -151,7 +171,8 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
     return preparing
   }
 
-  async function write<K extends 'join_tournament' | 'edit_profile' | 'manage_player'>(name: K, p_request: Writes[K]) {
+  async function write<K extends 'join_tournament' | 'edit_profile' | 'manage_player' |
+    'tournament_step' | 'score_team' | 'confirm_result'>(name: K, p_request: Writes[K]) {
     await session()
     const { data, error } = await client.rpc(name, { p_request })
     if (error) throw new Error('Write outcome unavailable')
@@ -173,6 +194,9 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
     join: request => write('join_tournament', request),
     edit: request => write('edit_profile', request),
     manage: request => write('manage_player', request),
+    step: request => write('tournament_step', request),
+    score: request => write('score_team', request),
+    confirm: request => write('confirm_result', request),
     watch: channel.watch,
     watchAvatars: refresh => listen(client, `jingle:avatars:${tournament}`, refresh),
   }

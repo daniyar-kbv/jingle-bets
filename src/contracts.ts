@@ -96,7 +96,7 @@ type GameFields = {
   [K in Game]: {
     code: K
     state: GameStates[K] | null
-    undo_stack: GameStates[K][]
+    undo_stack: K extends 'rum_pong' ? (TeamOutcome | null)[] : GameStates[K][]
     draft: K extends DuelKind
       ? null
       : K extends 'rum_pong' | 'minesweeper' | 'bounce_pong'

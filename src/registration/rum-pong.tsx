@@ -1,0 +1,174 @@
+import { useState, type ReactNode } from 'react'
+import type { Face, Game, MyView, Seat, TeamOutcome, TVScene, TVView, Writes } from '../contracts'
+import styles from './views.module.css'
+
+export const gameNames: Record<Game, string> = {
+  rum_pong: 'Ром понг', internal_timer: 'Внутренний таймер', card_roulette: 'Карточная рулетка',
+  minesweeper: 'Сапёр', air_hockey: 'Воздушный хоккей', blackjack: 'Блэкджек',
+  bounce_pong: 'Понг с отскоком', memory: 'Мемори', holdem: 'Техасский холдем',
+}
+const teams: Seat[] = ['A', 'B']
+const teamName = (seat: Seat) => seat === 'A' ? 'Команда А' : 'Команда Б'
+const teamInText = (seat: Seat) => teamName(seat).replace('Команда', 'команда')
+const outcomeName = (winner: TeamOutcome['winner']) => winner === 'draw' ? 'Ничья' : `Победила ${teamInText(winner)}`
+type Payload<T> = T extends object ? Omit<T, 'tournament_id' | 'operation_id' | 'control_version'> : never
+export type TournamentAction = Payload<Writes['tournament_step']>
+export type ScoreAction = Payload<Writes['score_team']>
+type Confirmable = { label: string; action: TournamentAction; message: string }
+
+export function RumControls({ view, disabled, step, score, confirm, participants }: {
+  view: MyView
+  disabled: boolean
+  step: (fields: TournamentAction) => void
+  score: (fields: ScoreAction) => void
+  confirm: (gameId: string) => void
+  participants?: ReactNode
+}) {
+  const [confirmation, setConfirmation] = useState<Confirmable | null>(null)
+  const [editingExclusions, setEditingExclusions] = useState(false)
+  const control = view.control
+  if (!control) return null
+  const gameId = view.game_id
+  const draft = control.draft?.type === 'team' ? control.draft : null
+  const roster = new Map(control.roster.map(person => [person.id, person.nickname]))
+  const setup = control.scoring
+  const showScoring = view.game === 'rum_pong' && gameId && setup && ['playing', 'review'].includes(view.status ?? '')
+  const start = view.phase === 'lobby'
+  const next = control.next_game_id
+  const undoable = control.undoable
+  const intro = view.status === 'intro' && control.can_skip
+  const showRules = !!view.game && (intro || view.status === 'playing' || view.status === 'review')
+  const pending = participants ? control.roster.filter(member => member.status === 'pending').length : 0
+
+  return <>
+    {showScoring && <section aria-labelledby="rum-control-title">
+      <h2 id="rum-control-title">Ром понг</h2>
+      <p>Начинает {teamInText(setup.starts)}.</p>
+      <ul>
+        {teams.map(seat => <li key={seat}>{teamName(seat)} · {setup.teams[seat].map(id => roster.get(id)).join(', ')}</li>)}
+      </ul>
+      <fieldset className={styles.outcomes} disabled={disabled}>
+        <legend>Результат игры</legend>
+        {(['A', 'B', 'draw'] as const).map(winner => <button key={winner} type="button"
+          aria-pressed={draft?.winner === winner} onClick={() => score({ game_id: gameId, action: 'rum_result', winner })}>
+          {winner === 'draw' ? 'Ничья' : teamName(winner)}
+        </button>)}
+      </fieldset>
+      {draft && <>
+        <p>{outcomeName(draft.winner)}. Исключено из награждения: {draft.excluded.length}.</p>
+        <button type="button" disabled={disabled} onClick={() => setEditingExclusions(!editingExclusions)}>
+          Кто не участвовал?
+        </button>
+        {editingExclusions && <fieldset disabled={disabled}>
+          <legend>Исключить из награждения</legend>
+          {teams.flatMap(seat => setup.teams[seat]).map(id => <label className={styles.exclusion} key={id}>
+            <input type="checkbox" checked={draft.excluded.includes(id)} onChange={event => {
+              const excluded = event.currentTarget.checked ? [...draft.excluded, id] : draft.excluded.filter(person => person !== id)
+              score({ game_id: gameId, action: 'set_exclusions', excluded })
+            }} />{roster.get(id)}
+          </label>)}
+        </fieldset>}
+      </>}
+      {control.can_undo_step && <button type="button" disabled={disabled}
+        onClick={() => score({ game_id: gameId, action: 'undo_step' })}>Отменить последнее действие</button>}
+    </section>}
+    {(participants || showRules || intro || undoable) && <details>
+      <summary>{pending ? `Действия турнира · Заявки: ${pending}` : 'Действия турнира'}</summary>
+      <div className={styles.actions}>
+        {showRules && <button type="button" disabled={disabled} onClick={() =>
+          step({ action: control.rules_until ? 'hide_rules' : 'show_rules' })}>
+          {control.rules_until ? 'Закрыть правила на ТВ' : 'Правила на ТВ'}
+        </button>}
+        {intro && gameId && <button type="button" disabled={disabled} onClick={() => setConfirmation({
+          label: 'Подтвердить пропуск', action: { action: 'skip', game_id: gameId },
+          message: 'Пропустить игру? Начислений за неё не будет.',
+        })}>Пропустить игру</button>}
+        {undoable && <button type="button" disabled={disabled} onClick={() => setConfirmation({
+          label: 'Подтвердить отмену', action: { action: 'undo_result', result_id: undoable.result_id },
+          message: 'Отменить начисления за последний результат и вернуть его на проверку?',
+        })}>Исправить результат</button>}
+      </div>
+      {participants}
+    </details>}
+    <footer className={styles.gameActions}>
+      {confirmation ? <div role="group" aria-label="Подтверждение">
+        <p>{confirmation.message}</p>
+        <button type="button" disabled={disabled} onClick={() => {
+          step(confirmation.action)
+          setConfirmation(null)
+        }}>{confirmation.label}</button>
+        <button type="button" onClick={() => setConfirmation(null)}>Отмена</button>
+      </div> : <>
+        {start && <button className={styles.primary} type="button" disabled={disabled} onClick={() => setConfirmation({
+          label: 'Подтвердить старт', action: { action: 'start' },
+          message: 'Начать турнир? После старта новые участники вступают по заявке.',
+        })}>Начать турнир</button>}
+        {intro && view.game === 'rum_pong' && gameId && <button className={styles.primary} type="button" disabled={disabled}
+          onClick={() => step({ action: 'start_team', game_id: gameId })}>Начать Ром понг</button>}
+        {showScoring && control.review_ready && <button className={styles.primary} type="button" disabled={disabled}
+          onClick={() => confirm(gameId)}>Подтвердить результат</button>}
+        {next && <button className={styles.primary} type="button" disabled={disabled}
+          onClick={() => step({ action: 'introduce', game_id: next })}>Следующая игра</button>}
+      </>}
+    </footer>
+  </>
+}
+
+export function playbackDeadline(view: TVView) {
+  if (view.current.scene === 'rules') return view.rules_until ? Date.parse(view.rules_until) : null
+  if (!view.next) return null
+  if (view.current.scene === 'opening') return Date.parse(view.at) + 6000
+  if (view.current.scene === 'result' || view.current.scene === 'standings') return Date.parse(view.at) + 5000
+  return null
+}
+
+export function RumBroadcast({ scene, portrait }: { scene: TVScene; portrait: (face: Face) => ReactNode }) {
+  switch (scene.scene) {
+    case 'opening': return <section className={styles.broadcast}>
+      <h2>9 игр · 1 победитель</h2><p>Участников · {scene.count}</p><p>Стартовый баланс · 50 фишек</p>
+    </section>
+    case 'intro':
+    case 'rules': return <section className={styles.broadcast}>
+      <h2>{gameNames[scene.game]}</h2>
+      {scene.game === 'rum_pong' && <><p>15 стаканов на сторону. Один бросок за ход, команды чередуются.
+        Засчитывается прямое попадание.</p><p>Если начавшая команда первой убрала все стаканы, соперники получают ответный бросок.
+        Победа · 40 фишек. Ничья · 20 фишек.</p></>}
+      {scene.game === 'internal_timer' && <p>На своём телефоне начните и остановите секундомер.
+        Побеждает игрок, чьё время ближе всего к общей цели.</p>}
+    </section>
+    case 'teams': return <section className={styles.broadcast}>
+      <h2>Ром понг</h2><p>Начинает {teamInText(scene.starts)}. Победа · {scene.award} фишек.</p>
+      <div className={styles.teamColumns}>
+        {teams.map(seat => <section key={seat}>
+          <h3>{teamName(seat)}</h3><ul>
+            {scene.teams[seat].map(member => <li key={member.id}>{portrait(member)}<span>{member.nickname}</span></li>)}
+          </ul>
+        </section>)}
+      </div>
+    </section>
+    case 'result': return <section className={styles.broadcast}>
+      <h2>{outcomeName(scene.winning_team ?? 'draw')}</h2>
+      <ul className={styles.awards}>
+        {scene.awards.map(({ player, delta }) => <li key={player.id}>{portrait(player)}<span>{player.nickname}</span><strong>+{delta}</strong></li>)}
+      </ul>
+    </section>
+    case 'standings': {
+      const split = Math.ceil(scene.rows.length / 2)
+      return <section className={styles.broadcast}>
+        <h2>Турнирная таблица</h2>
+        <div className={styles.standingColumns}>
+          {[scene.rows.slice(0, split), scene.rows.slice(split)].map((rows, index) => <ol key={index} start={index * split + 1}>
+            {rows.map(row => <li key={row.id}>
+              <span aria-label={`Место ${row.rank}`}>{row.rank}</span>{portrait(row)}
+              <span className={styles.standingName}>{row.nickname}</span>
+              <strong aria-label={`Баланс ${row.balance}`}>{row.balance}</strong>
+              <span aria-label={`Изменение баланса ${row.delta}`}>{row.delta > 0 ? '+' : ''}{row.delta}</span>
+              <span>{row.rank_gain ? `${row.rank_gain > 0 ? '↑' : '↓'}${Math.abs(row.rank_gain)}` : ''}</span>
+            </li>)}
+          </ol>)}
+        </div>
+      </section>
+    }
+    default: return null
+  }
+}

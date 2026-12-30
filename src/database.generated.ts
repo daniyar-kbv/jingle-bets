@@ -6,12 +6,15 @@ export type Database = {
     Tables: Record<never, never>
     Views: Record<never, never>
     Functions: {
+      confirm_result: { Args: { p_request: Json }; Returns: Json }
       edit_profile: { Args: { p_request: Json }; Returns: Json }
       get_history: { Args: { p_player_id: string; p_tournament_id: string }; Returns: Json }
       get_state: { Args: { p_tournament_id: string }; Returns: Json }
       get_tv: { Args: { p_tournament_id: string; p_tv_invite: string }; Returns: Json }
       join_tournament: { Args: { p_request: Json }; Returns: Json }
       manage_player: { Args: { p_request: Json }; Returns: Json }
+      score_team: { Args: { p_request: Json }; Returns: Json }
+      tournament_step: { Args: { p_request: Json }; Returns: Json }
     }
     Enums: Record<never, never>
     CompositeTypes: Record<never, never>

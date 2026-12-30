@@ -1,0 +1,238 @@
+import { execFileSync } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
+import { homedir } from 'node:os'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { beforeAll, expect, it, vi } from 'vitest'
+import type { Ack, MyView, Reply, TVView, Writes } from '../../src/contracts'
+
+const endpoint = 'http://127.0.0.1:54821'
+const env = { ...process.env, DOCKER_HOST: `unix://${homedir()}/.colima/jingle-bets-stage1/docker.sock`, DOCKER_CONTEXT: '' }
+const avatars = ['penguin','fox','lion','cat','deer','owl','raccoon','hare','bear','panda','wolf','squirrel','walrus']
+const codes = ['rum_pong','internal_timer','card_roulette','minesweeper','air_hockey','blackjack','bounce_pong','memory','holdem']
+let anonKey: string
+let host: SupabaseClient
+let guest: SupabaseClient
+let tv: SupabaseClient
+let hostId: string
+let guestId: string
+
+function sql(statement: string) {
+  return execFileSync('docker', ['exec', '-i', 'supabase_db_jingle-bets-stage1',
+    'psql', '-XAt', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'],
+  { env, input: statement, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim()
+}
+
+async function call<T>(client: SupabaseClient, rpc: string, args: object) {
+  const { data, error } = await client.rpc(rpc, args)
+  expect(error?.message).toBeUndefined()
+  return data as Reply<T>
+}
+
+function value<T>(reply: Reply<T>): T {
+  if (!reply.ok) throw new Error(reply.error)
+  return reply.data
+}
+
+beforeAll(async () => {
+  const local = JSON.parse(execFileSync('./node_modules/.bin/supabase', ['status', '-o', 'json'],
+    { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }))
+  if (local.API_URL !== endpoint) throw new Error('Expected isolated local API')
+  anonKey = local.ANON_KEY
+  const client = () => createClient(endpoint, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
+  host = client()
+  guest = client()
+  tv = client()
+  const [admin, participant] = await Promise.all([host.auth.signInAnonymously(), guest.auth.signInAnonymously()])
+  hostId = admin.data.user!.id
+  guestId = participant.data.user!.id
+})
+
+function fixture() {
+  const room = randomUUID()
+  const token = randomUUID()
+  const games = codes.map(() => randomUUID())
+  sql(`
+    INSERT INTO jingle.tournaments(id,kind,tv_invite_hash)
+    VALUES ('${room}','test','${createHash('sha256').update(token).digest('hex')}');
+    INSERT INTO jingle.games(id,tournament_id,ordinal,code)
+    VALUES ${codes.map((code,i)=>`('${games[i]}','${room}',${i+1},'${code}')`).join(',')};
+    WITH identities AS (
+      INSERT INTO auth.users(id,is_anonymous) SELECT gen_random_uuid(),true FROM generate_series(1,11) RETURNING id
+    ), actors AS (
+      SELECT id, row_number() OVER () + 2 AS idx FROM identities
+      UNION ALL SELECT '${hostId}'::uuid,1 UNION ALL SELECT '${guestId}'::uuid,2
+    ), roster AS (
+      INSERT INTO jingle.players(tournament_id,auth_user_id,nickname,avatar_key,role,status,balance)
+      SELECT '${room}',id,'Игрок '||idx,(ARRAY[${avatars.map(a=>`'${a}'`).join(',')}])[idx],
+        CASE WHEN idx=1 THEN 'organizer' ELSE 'player' END,'active',50 FROM actors RETURNING id
+    ) INSERT INTO jingle.transactions(tournament_id,player_id,operation_id,reason,delta,balance_after)
+      SELECT '${room}',id,gen_random_uuid(),'entry',50,50 FROM roster;
+  `)
+  const state = async (client=host) => value(await call<MyView>(client,'get_state',{p_tournament_id:room}))
+  const screen = async () => value(await call<TVView>(tv,'get_tv',{p_tournament_id:room,p_tv_invite:token}))
+  const action = async <K extends 'tournament_step'|'score_team'|'confirm_result'|'manage_player'>(
+    rpc: K, request: Omit<Writes[K],'tournament_id'|'operation_id'|'control_version'> | object,
+  ) => call<Ack>(host,rpc,{p_request:{tournament_id:room,operation_id:randomUUID(),
+    control_version:(await state()).control!.control_version,...request}})
+  const step = (actionName: string, args = {}) => action('tournament_step',{action:actionName,...args})
+  const score = (fields: object) => action('score_team',{game_id:games[0],...fields})
+  const confirm = () => action('confirm_result',{game_id:games[0],duel_id:null})
+  const total = () => Number(sql(`SELECT SUM(balance) FROM jingle.players WHERE tournament_id='${room}'`))
+  const ledger = () => sql(`SELECT count(*) FROM jingle.players p WHERE p.tournament_id='${room}' AND
+    p.balance <> (SELECT coalesce(sum(t.delta),0) FROM jingle.transactions t WHERE t.player_id=p.id)`)
+  const elapseOpening = () => sql(`UPDATE jingle.tournaments SET stage_at=stage_at-interval '6 seconds' WHERE id='${room}'`)
+  const tokenHash = createHash('sha256').update(token).digest('hex')
+  const channelName = 'jingle:tv:' + createHash('sha256').update(`jingle-tv:${tokenHash}`).digest('hex')
+  return {room,games,state,screen,action,step,score,confirm,total,ledger,elapseOpening,channelName}
+}
+
+it('plays the opening, keeps the draw frozen, pays 650 → 930 once and waits for manual advance', async () => {
+  const f = fixture()
+  expect(f.total()).toBe(650)
+  const request = { tournament_id:f.room, operation_id:randomUUID(), control_version:(await f.state()).control!.control_version, action:'start' }
+  expect(await call<Ack>(guest,'tournament_step',{p_request:request})).toEqual({ok:false,error:'access_denied'})
+  expect((await tv.rpc('tournament_step',{p_request:request})).error).toBeTruthy()
+  value(await call<Ack>(host,'tournament_step',{p_request:request}))
+  expect((await f.screen()).current).toEqual({scene:'opening',count:13})
+  expect((await f.screen()).next).toEqual({scene:'intro',game:'rum_pong'})
+  expect(await f.step('start_team',{game_id:f.games[0]})).toMatchObject({ok:false})
+  f.elapseOpening()
+  expect((await f.screen()).current).toEqual({scene:'intro',game:'rum_pong'})
+  value(await f.step('start_team',{game_id:f.games[0]}))
+  expect(await f.step('skip',{game_id:f.games[0]})).toMatchObject({ok:false})
+  const setup = (await f.state()).control!.scoring!
+  expect([setup.teams.A.length,setup.teams.B.length].sort()).toEqual([6,7])
+  expect(new Set([...setup.teams.A,...setup.teams.B]).size).toBe(13)
+  expect(['A','B']).toContain(setup.starts)
+  const winner = setup.teams.A.length === 7 ? 'A' : 'B'
+  value(await f.score({action:'rum_result',winner}))
+  expect((await f.screen()).current.scene).toBe('teams')
+  expect(f.total()).toBe(650)
+  const confirmation = {tournament_id:f.room, operation_id:randomUUID(),
+    control_version:(await f.state()).control!.control_version, game_id:f.games[0],duel_id:null}
+  const results = await Promise.all([confirmation,{...confirmation,operation_id:randomUUID()}].map(p_request=>
+    call<Ack>(host,'confirm_result',{p_request})))
+  expect(results.filter(r=>r.ok)).toHaveLength(1)
+  const accepted = results.find(r=>r.ok)!
+  expect(value(await call<Ack>(host,'confirm_result',{p_request:{...confirmation,operation_id:value(accepted).operation_id}})).duplicate).toBe(true)
+  expect((await f.screen()).current).toMatchObject({scene:'result',winning_team:winner,awards:expect.arrayContaining([{player:expect.anything(),delta:40}])})
+  expect(f.total()).toBe(930)
+  expect(f.ledger()).toBe('0')
+  expect((await f.state(guest)).control).toBeNull()
+  expect(await f.step('introduce',{game_id:f.games[1]})).toMatchObject({ok:false})
+  await vi.waitFor(async()=>expect((await f.screen()).current.scene).toBe('standings'),{timeout:6200,interval:250})
+  const rows = (await f.screen()).current
+  expect(rows.scene === 'standings' && rows.rows.map(r=>r.rank)).toEqual([
+    ...Array(7).fill(1), ...Array(6).fill(2),
+  ])
+  expect(rows.scene === 'standings' && rows.rows.every(r=>r.rank_gain === null && r.delta === r.balance - 50)).toBe(true)
+  expect((await f.state()).game_id).toBe(f.games[0])
+  const hints: unknown[] = []
+  const channel = tv.channel(f.channelName,{config:{private:true}}).on('broadcast',{event:'refresh'},event=>hints.push(event.payload))
+  try {
+    await new Promise<void>((resolve,reject)=>channel.subscribe(status=>{
+      if (status==='SUBSCRIBED') resolve()
+      if (status==='CHANNEL_ERROR' || status==='TIMED_OUT') reject(new Error(status))
+    }))
+    value(await f.action('manage_player',{player_id:setup.teams.A[0],action:'withdraw'}))
+    await vi.waitFor(()=>expect(hints).toHaveLength(1),{timeout:3000})
+    const table = (await f.screen()).current
+    expect(table.scene === 'standings' && table.rows.map(row=>row.id)).not.toContain(setup.teams.A[0])
+    value(await f.action('manage_player',{player_id:setup.teams.A[0],action:'restore'}))
+    await vi.waitFor(()=>expect(hints).toHaveLength(2),{timeout:3000})
+    const late = createClient(endpoint,anonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
+    await late.auth.signInAnonymously()
+    value(await call<Ack>(late,'join_tournament',{p_request:{
+      tournament_id:f.room,operation_id:randomUUID(),nickname:'Поздний гость таблицы',avatar_key:'tiger',
+    }}))
+    const applicant = (await f.state()).control!.roster.find(p=>p.status==='pending')!
+    value(await f.action('manage_player',{player_id:applicant.id,action:'approve'}))
+    await vi.waitFor(()=>expect(hints).toHaveLength(3),{timeout:3000})
+    expect(hints).toEqual(Array.from({length:3},()=>({id:expect.stringMatching(/^[0-9a-f-]{36}$/)})))
+  } finally {
+    await tv.removeChannel(channel)
+  }
+  value(await f.step('introduce',{game_id:f.games[1]}))
+  expect((await f.screen()).current).toEqual({scene:'intro',game:'internal_timer'})
+},15000)
+
+it('retains admissions and departures, reverses only the target settlement, and preserves a skipped cursor', async () => {
+  const f = fixture()
+  value(await f.step('start'))
+  f.elapseOpening()
+  const late = createClient(endpoint,anonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
+  await late.auth.signInAnonymously()
+  value(await call<Ack>(late,'join_tournament',{p_request:{tournament_id:f.room,operation_id:randomUUID(),nickname:'Поздний гость',avatar_key:'tiger'}}))
+  const request = (await f.state()).control!.roster.find(p=>p.status==='pending')!
+  value(await f.action('manage_player',{player_id:request.id,action:'approve'}))
+  value(await f.step('start_team',{game_id:f.games[0]}))
+  const setup = (await f.state()).control!.scoring!
+  expect([...setup.teams.A,...setup.teams.B]).not.toContain(request.id)
+  const awarded = setup.teams.A[0]
+  const excluded = setup.teams.B[0]
+  value(await f.action('manage_player',{player_id:awarded,action:'withdraw'}))
+  value(await f.score({action:'rum_result',winner:'draw'}))
+  value(await f.score({action:'set_exclusions',excluded:[excluded]}))
+  value(await f.score({action:'undo_step'}))
+  expect((await f.state()).control!.draft).toEqual({type:'team',winner:'draw',excluded:[]})
+  value(await f.score({action:'undo_step'}))
+  expect(await f.state()).toMatchObject({
+    status:'playing',control:{draft:null,review_ready:false,can_undo_step:false,scoring:setup},
+  })
+  expect(await f.confirm()).toEqual({ok:false,error:'wrong_phase'})
+  expect(f.total()).toBe(700)
+  value(await f.score({action:'rum_result',winner:'draw'}))
+  value(await f.score({action:'set_exclusions',excluded:[excluded]}))
+  value(await f.confirm())
+  expect(f.total()).toBe(940)
+  expect((await f.state()).control!.roster.find(p=>p.id===awarded)).toMatchObject({status:'withdrawn',visible_balance:70})
+  const first = (await f.state()).control!.undoable!.result_id
+  await vi.waitFor(async()=>expect((await f.screen()).current.scene).toBe('standings'),{timeout:6200,interval:250})
+  value(await f.step('introduce',{game_id:f.games[1]}))
+  expect((await f.screen()).current).toEqual({scene:'intro',game:'internal_timer'})
+  const nextRoster = () => sql(`SELECT roster FROM jingle.games WHERE tournament_id='${f.room}' AND id='${f.games[1]}'`)
+  const introducedRoster = nextRoster()
+  value(await f.step('show_rules'))
+  value(await f.step('undo_result',{result_id:first}))
+  expect((await f.screen()).rules_until).toBeNull()
+  expect(f.total()).toBe(700)
+  expect((await f.state()).control!.scoring).toEqual(setup)
+  expect((await f.state()).control!.draft).toEqual({type:'team',winner:'draw',excluded:[excluded]})
+  expect((await f.state()).control!.roster.find(p=>p.id===request.id)).toMatchObject({status:'active',visible_balance:50})
+  value(await f.score({action:'rum_result',winner:'A'}))
+  value(await f.confirm())
+  expect(f.total()).toBe(700+setup.teams.A.length*40)
+  expect((await f.state()).status).toBe('intro')
+  expect((await f.state()).game_id).toBe(f.games[1])
+  expect(nextRoster()).toBe(introducedRoster)
+  const corrected = (await f.state()).control!.undoable!.result_id
+  expect(corrected).not.toBe(first)
+  expect(await f.step('undo_result',{result_id:first})).toMatchObject({ok:false})
+  expect((await f.screen()).current.scene).toBe('result')
+  await vi.waitFor(async()=>expect((await f.screen()).current).toEqual({scene:'intro',game:'internal_timer'}),
+    {timeout:11200,interval:250})
+  value(await f.step('skip',{game_id:f.games[1]}))
+  value(await f.step('undo_result',{result_id:corrected}))
+  value(await f.confirm())
+  expect((await f.state()).status).toBe('skipped')
+  expect(nextRoster()).toBe(introducedRoster)
+  expect(f.ledger()).toBe('0')
+},23000)
+
+it('skips the first introduction without a draw or any award', async () => {
+  const f = fixture()
+  value(await f.step('start'))
+  f.elapseOpening()
+  value(await f.step('show_rules'))
+  expect((await f.screen()).current).toEqual({scene:'rules',game:'rum_pong'})
+  value(await f.step('skip',{game_id:f.games[0]}))
+  expect((await f.screen()).rules_until).toBeNull()
+  expect((await f.state()).status).toBe('skipped')
+  expect((await f.state()).control!.undoable).toBeNull()
+  expect(f.total()).toBe(650)
+  expect(await f.confirm()).toMatchObject({ok:false})
+  value(await f.step('introduce',{game_id:f.games[1]}))
+  expect((await f.screen()).current).toEqual({scene:'intro',game:'internal_timer'})
+})

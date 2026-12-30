@@ -109,11 +109,11 @@ describe('isolated registration, ownership and history', () => {
     `)
   })
 
-  it('has seven contract tables and 94 columns, with only six public RPCs', () => {
+  it('keeps seven private tables and exposes only the RPCs for the implemented stages', () => {
     expect(sql("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'jingle'")).toBe('7')
     expect(sql("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'jingle'")).toBe('94')
     expect(sql("SELECT string_agg(proname, ',' ORDER BY proname) FROM pg_proc WHERE pronamespace = 'public'::regnamespace"))
-      .toBe('edit_profile,get_history,get_state,get_tv,join_tournament,manage_player')
+      .toBe('confirm_result,edit_profile,get_history,get_state,get_tv,join_tournament,manage_player,score_team,tournament_step')
   })
 
   it('registers one organizer, gives one opening credit and reuses the original identity', async () => {
