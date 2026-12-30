@@ -80,6 +80,11 @@ function publicBet(value: unknown) {
   return record(value) && face(value.bettor) && typeof value.pick_id === 'string' && integer(value.stake)
 }
 
+function hockeyMatch(value: unknown) {
+  return record(value) && textList(value.seats) && value.seats.length===2 && value.seats[0]!==value.seats[1]
+    && typeof value.winner==='string' && value.seats.includes(value.winner)
+}
+
 function tvScene(scene: unknown): scene is TVScene {
   if (!record(scene)) return false
   switch (scene.scene) {
@@ -98,7 +103,9 @@ function tvScene(scene: unknown): scene is TVScene {
     case 'timer_results': return Array.isArray(scene.readings) && scene.readings.every(row=>record(row)&&face(row.player)
       && integer(row.elapsed_cs) && integer(row.error_cs))
     case 'duel': return Array.isArray(scene.contestants) && scene.contestants.every(face)
-      && typeof scene.starts==='string' && Array.isArray(scene.matches) && scene.matches.length===0
+      && Array.isArray(scene.matches) && (scene.starts===null
+        ? scene.matches.length<=3 && scene.matches.every(hockeyMatch)
+        : typeof scene.starts==='string' && scene.matches.length===0)
       && Array.isArray(scene.bets) && scene.bets.every(publicBet)
     case 'casino': return (scene.game==='card_roulette'||scene.game==='blackjack') && scene.first_actor===null
     case 'result': return ['team','played','forfeit','absent','casino'].includes(String(scene.outcome))

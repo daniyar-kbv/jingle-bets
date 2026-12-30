@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { Face, Id, StandingPlace, TVScene } from '../contracts'
+import { DuelContestants } from './duel-broadcast'
 import styles from './views.module.css'
 
 export function MemoryRules() {
@@ -63,11 +64,6 @@ export function MemoryBroadcast({scene,portrait}:{
   return <section className={styles.broadcast}>
     <h2>Мемори</h2>
     {starter&&<p>Начинает · {starter.nickname}</p>}
-    <div className={styles.duelGroups}>{scene.contestants.map(person=><section key={person.id}>
-      <h3>{portrait(person)} {person.nickname}</h3>
-      <ul>{scene.bets.filter(bet=>bet.pick_id===person.id).map(bet=><li key={bet.bettor.id}>
-        {portrait(bet.bettor)}{bet.bettor.nickname} · {bet.stake}
-      </li>)}</ul>
-    </section>)}</div>
+    <DuelContestants contestants={scene.contestants} bets={scene.bets} portrait={portrait}/>
   </section>
 }

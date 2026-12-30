@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { Ack, Face, MyTask, MyView, Reply, Stake, TVScene, Writes } from '../contracts'
 import styles from './views.module.css'
 import { MemoryPlaces } from './memory'
+import { AirHockeyControls } from './air-hockey'
+import { DuelContestants } from './duel-broadcast'
 
 type Payload<T> = T extends object ? Omit<T, 'tournament_id' | 'operation_id' | 'control_version'> : never
 export type DuelAction = Payload<Writes['duel_step']>
@@ -137,8 +139,9 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
   const [absence,setAbsence] = useState<string[]|null>(null)
   const [restart,setRestart] = useState<string|null>(null)
   const control=view.control
-  if(!control||!view.game_id||(view.game!=='internal_timer'&&view.game!=='memory')) return null
+  if(!control||!view.game_id||(view.game!=='internal_timer'&&view.game!=='memory'&&view.game!=='air_hockey')) return null
   const memory=view.game==='memory'
+  const timer=view.game==='internal_timer'
   const game_id=view.game_id
   const active=view.duel_id
   const status=control.duel_status
@@ -154,6 +157,7 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
     ?control.active_play:null
   const rulesCorrection=control.draft?.type==='forfeit'||control.draft?.type==='absent'
   const starts=control.active_play&&'starts' in control.active_play?control.active_play.starts:null
+  const hockey=view.game==='air_hockey'&&control.active_play&&'matches' in control.active_play?control.active_play:null
   const places=control.draft?.type==='played'?control.draft.places:[]
   return <section aria-label="Управление дуэлью">
     {active&&status==='betting_open'&&control.response&&<div className={styles.bettingControls}>
@@ -163,7 +167,7 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
     {control.timer_results && <ul>{control.timer_results.map(row=><li key={row.player_id}>
       {lookup(row.player_id)} · {(row.elapsed_cs/100).toFixed(2)} с
     </li>)}</ul>}
-    {!memory&&control.draft?.type==='played'&&<ol>{[...control.draft.places].sort((a,b)=>a.place-b.place)
+    {timer&&control.draft?.type==='played'&&<ol>{[...control.draft.places].sort((a,b)=>a.place-b.place)
       .map(place=><li key={place.player_id}>{lookup(place.player_id)}</li>)}</ol>}
     {canChange&& <div className={styles.actions}>
       <button type="button" disabled={disabled} onClick={()=>setAbsence(control.available)}>Игрок отсутствует</button>
@@ -194,6 +198,11 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
         save={places=>act({game_id,duel_id:active,action:'memory_result',places})}
         undo={()=>act({game_id,duel_id:active,action:'undo_step'})} confirm={()=>confirm(active)}/>
     </>}
+    {hockey&&active&&!rulesCorrection&&<AirHockeyControls matches={hockey.matches} places={places} playing={status==='playing'}
+      lineup={control.assigned.filter(id=>control.available.includes(id))} name={lookup} disabled={disabled}
+      canUndo={control.can_undo_step} win={winner=>act({game_id,duel_id:active,action:'hockey_win',winner})}
+      undo={()=>act({game_id,duel_id:active,action:'undo_step'})}
+      replay={()=>act({game_id,duel_id:active,action:'start'})} confirm={()=>confirm(active)}/>}
     <div className={styles.actions}>
       {view.status==='intro'&&control.can_skip&&!control.schedule.length&&<button className={styles.primary} type="button" disabled={disabled}
         onClick={()=>showSchedule(game_id)}>Показать расписание</button>}
@@ -201,7 +210,7 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
         onClick={()=>act({game_id,duel_id:next,action:'advance'})}>Следующая дуэль</button>}
       {active&&status==='locked'&&<button className={styles.primary} type="button" disabled={disabled}
         onClick={()=>act({game_id,duel_id:active,action:'start'})}>Начать дуэль</button>}
-      {!memory&&active&&status==='review'&&!rulesCorrection&&(control.review_ready
+      {timer&&active&&status==='review'&&!rulesCorrection&&(control.review_ready
         ?<button className={styles.primary} type="button" disabled={disabled} onClick={()=>confirm(active)}>Подтвердить результат</button>
         :<button className={styles.primary} type="button" disabled={disabled}
           onClick={()=>act({game_id,duel_id:active,action:'start'})}>Начать переигровку</button>)}
@@ -221,9 +230,8 @@ export function TimerBroadcast({scene,portrait}:{scene:TVScene;portrait:(face:Fa
       <ul className={styles.duelFaces}>{scene.choices.map(person=><li key={person.id}>{name(person)}<strong>{person.balance}</strong></li>)}</ul>
     </section>
     case 'locked': return <section className={styles.broadcast}><h2>Ставки закрыты</h2>
-      <div className={styles.duelGroups}>{scene.choices.map(person=><section key={person.id}><h3>{person.nickname}</h3>
-        <ul>{scene.bets.filter(b=>b.pick_id===person.id).map(b=><li key={b.bettor.id}>{name(b.bettor)} · {b.stake}</li>)}</ul>
-      </section>)}</div></section>
+      <DuelContestants contestants={scene.choices} bets={scene.bets} portrait={portrait} contestantPortraits={false}/>
+    </section>
     case 'timer': return <section className={styles.broadcast}><h2>Внутренний таймер</h2>
       <p className={styles.target}>Цель · {scene.target_s} с</p>
       <ul className={styles.duelFaces}>{scene.contestants.map(person=><li key={person.id}>{name(person)}</li>)}</ul>

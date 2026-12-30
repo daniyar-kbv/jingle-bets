@@ -7,6 +7,7 @@ import { useSnapshot } from './useSnapshot'
 import { gameNames, playbackDeadline, RumBroadcast, RumControls, type ScoreAction, type TournamentAction } from './rum-pong'
 import { DuelOrganizer, SpectatorBet, Stopwatch, TimerBroadcast, type BetAction, type DuelAction } from './internal-timer'
 import { MemoryBroadcast } from './memory'
+import { AirHockeyBroadcast } from './air-hockey'
 import { CasinoNextAction, CasinoSheet, CountInput, type CasinoAction, type CountAction } from './casino'
 import { awardRevealMs, AwardsBroadcast, AwardsOrganizer, useAwardPublication, type AwardAction } from './awards'
 import styles from './views.module.css'
@@ -408,7 +409,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
 
   const running = value?.phase === 'running'
   const casinoGame = value?.game === 'card_roulette' || value?.game === 'blackjack'
-  const duelGame = value?.game === 'internal_timer' || value?.game === 'memory'
+  const duelGame = value?.game === 'internal_timer' || value?.game === 'memory' || value?.game === 'air_hockey'
   const closingBetWindow = running && !embargo && duelGame && control?.duel_status==='betting_open' && value?.duel_id && value.game_id
     ? {game_id:value.game_id,duel_id:value.duel_id} : null
   const managedDuel = control?.duel_status === 'settled' ? control.next_duel_id : value?.duel_id ?? control?.next_duel_id
@@ -530,6 +531,7 @@ export function Television({ api }: { api: TvApi }) {
     </>}
     {scene?.scene==='awards' && value && <AwardsBroadcast scene={scene} at={value.at} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
     {scene?.scene==='duel' && value?.game==='memory' && <MemoryBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
+    {scene?.scene==='duel' && value?.game==='air_hockey' && <AirHockeyBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
     {scene && scene.scene!=='awards' && scene.scene!=='duel' && !lobby && (['schedule','betting','locked','timer','timer_results'].includes(scene.scene)
       ?<TimerBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>
       :<RumBroadcast scene={scene} game={value?.game??null} portrait={member => <Avatar avatarKey={member.avatar_key} />} />)}

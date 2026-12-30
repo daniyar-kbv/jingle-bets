@@ -49,7 +49,7 @@ export type GameStates = {
     cups_left: Sides<number>
     mini_mine_hit: Sides<boolean>
   }
-  air_hockey: { schedule_shown: boolean }
+  air_hockey: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   blackjack: CasinoState
   bounce_pong: TeamPlay & { remaining: Sides<Cups>; round: 'regular' | 'extra'; reply_due: boolean }
   memory: { schedule_shown: boolean; revealed_bet_ids: Id[] }

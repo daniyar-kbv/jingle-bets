@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Control, Face, MyView, TVView } from '../src/contracts'
 import type { Connection, PlayerApi } from '../src/registration/api'
 import { Phone, Television } from '../src/registration/views'
+import { tvApi } from '../src/registration/transport'
 
 const player: Face = { id: 'player', nickname: 'Северный медведь', avatar_key: 'bear' }
 const tournament = '10000000-0000-4000-8000-000000000001'
@@ -170,6 +171,142 @@ describe('registration and lobby', () => {
     expect(await screen.findByText(/начинает.*Второй игрок/i)).toBeTruthy()
     expect(screen.getByText(/Северный медведь.*40/)).toBeTruthy()
     expect(screen.queryAllByRole('button')).toEqual([])
+  })
+
+  it('lets the Hockey organizer select only the current match winner, undo and explicitly restart a tied round',async()=>{
+    const b={...player,id:'b',nickname:'Второй игрок'}
+    const c={...player,id:'c',nickname:'Третий игрок'}
+    const members=[player,b,c]
+    const tied=[
+      {seats:[player.id,b.id] as [string,string],winner:player.id},
+      {seats:[b.id,c.id] as [string,string],winner:b.id},
+      {seats:[c.id,player.id] as [string,string],winner:c.id},
+    ]
+    const playing:MyView={...lobby,phase:'running',game:'air_hockey',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,duel_status:'playing',
+        assigned:members.map(p=>p.id),available:[c.id,b.id,player.id],active_play:{matches:tied.slice(0,1)},can_undo_step:true,
+        roster:members.map(p=>({...p,status:'active',visible_balance:50}))}}
+    const tiedView:MyView={...playing,control:{...playing.control!,duel_status:'review',active_play:{matches:tied}}}
+    const restarted:MyView={...playing,control:{...playing.control!,active_play:{matches:[]},can_undo_step:false}}
+    const {api,refresh}=phone(playing)
+    render(<Phone api={api}/>)
+    const choices=await screen.findByRole('group',{name:'Победитель матча 2'})
+    expect(within(choices).queryByRole('button',{name:player.nickname})).toBeNull()
+    fireEvent.click(within(choices).getByRole('button',{name:b.nickname}))
+    expect(api.duel).toHaveBeenCalledWith(expect.objectContaining({action:'hockey_win',winner:b.id,game_id:'game',duel_id:'duel'}))
+    await waitFor(()=>expect(screen.getByRole('button',{name:'Отменить последний матч'})).toHaveProperty('disabled',false))
+    api.state.mockResolvedValue(tiedView)
+    await act(async()=>refresh())
+    expect(screen.queryByRole('button',{name:'Подтвердить результат'})).toBeNull()
+    expect(screen.getByRole('button',{name:'Отменить последний матч'})).toBeTruthy()
+    expect(screen.getByText(/Третий игрок.*Северный медведь.*победитель.*Третий игрок/i)).toBeTruthy()
+    api.state.mockResolvedValue(restarted)
+    fireEvent.click(screen.getByRole('button',{name:'Переиграть круг'}))
+    expect(api.duel).toHaveBeenLastCalledWith(expect.objectContaining({action:'start'}))
+    const reset=await screen.findByRole('group',{name:'Победитель матча 1'})
+    expect(within(reset).getByRole('button',{name:player.nickname})).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Отменить последний матч'})).toBeNull()
+  })
+
+  it('renders Hockey match review with all places and a single confirmation',async()=>{
+    const b={...player,id:'b',nickname:'Второй игрок'}
+    const c={...player,id:'c',nickname:'Третий игрок'}
+    const members=[player,b,c]
+    const review:MyView={...lobby,phase:'running',game:'air_hockey',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,duel_status:'review',
+        assigned:members.map(p=>p.id),available:members.map(p=>p.id),review_ready:true,can_undo_step:true,
+        active_play:{matches:[{seats:[player.id,b.id],winner:b.id},{seats:[b.id,c.id],winner:b.id},
+          {seats:[c.id,player.id],winner:player.id}]},
+        draft:{type:'played',places:[{player_id:b.id,place:1},{player_id:player.id,place:2},{player_id:c.id,place:3}]},
+        roster:members.map(p=>({...p,status:'active',visible_balance:50}))}}
+    const {api}=phone(review)
+    render(<Phone api={api}/>)
+    const places=await screen.findByRole('list',{name:'Места в дуэли'})
+    expect(within(places).getAllByRole('listitem').map(item=>item.textContent)).toEqual([
+      '1-е место · Второй игрок','2-е место · Северный медведь','3-е место · Третий игрок'])
+    expect(screen.queryByRole('button',{name:'Переиграть круг'})).toBeNull()
+    fireEvent.click(screen.getByRole('button',{name:'Подтвердить результат'}))
+    expect(api.confirm).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({game_id:'game',duel_id:'duel'}))
+  })
+
+  it('renders Air Hockey matches, the next pairing and revealed bets on the read-only TV',async()=>{
+    const b={...player,id:'b',nickname:'Второй игрок'}
+    const c={...player,id:'c',nickname:'Третий игрок'}
+    const scene:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'duel',
+      contestants:[player,b,c],starts:null,matches:[{seats:[player.id,b.id],winner:player.id}],
+      bets:[{bettor:{...player,id:'fan',nickname:'Зритель'},pick_id:b.id,stake:20}]}}
+    render(<Television api={{state:async()=>scene,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/Следующий матч.*Второй игрок.*Третий игрок/i)).toBeTruthy()
+    expect(screen.getByText(/Северный медведь.*Второй игрок.*победитель.*Северный медведь/i)).toBeTruthy()
+    expect(screen.getByText(/Зритель.*20/)).toBeTruthy()
+    expect(screen.queryAllByRole('button')).toEqual([])
+  })
+
+  it.each([[12,3],[14,4]])('uses %i revealed Hockey tickets across %i columns without losing names, stakes or match results',async(count,columns)=>{
+    const b={...player,id:'b',nickname:'Второй игрок с длинным именем'}
+    const c={...player,id:'c',nickname:'Третий игрок с длинным именем'}
+    const bettors=Array.from({length:count},(_,i)=>({...player,id:`fan-${i}`,nickname:`ОченьДлинноеИмяБолельщика${i+1}`}))
+    const scene:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'duel',
+      contestants:[player,b,c],starts:null,matches:[
+        {seats:[player.id,b.id],winner:player.id},{seats:[b.id,c.id],winner:b.id},{seats:[c.id,player.id],winner:c.id}],
+      bets:bettors.map(bettor=>({bettor,pick_id:b.id,stake:20}))}}
+    render(<Television api={{state:async()=>scene,watch:()=>()=>undefined}}/>)
+    const pick=(await screen.findByRole('heading',{name:b.nickname})).closest('section')!
+    expect(pick.style.getPropertyValue('--ticket-columns')).toBe(String(columns))
+    const bets=within(pick).getAllByRole('listitem')
+    expect(bets.map(bet=>bet.textContent?.trim())).toEqual(bettors.map(fan=>`${fan.nickname} · 20`))
+    expect(within(screen.getByRole('list',{name:'Результаты матчей'})).getAllByRole('listitem')).toHaveLength(3)
+    expect(screen.getByText(/предстоит переигровка/i)).toBeTruthy()
+  })
+
+  it.each(['locked','memory'] as const)('adapts %s TV betting groups for 12 long nicknames on the same contestant',async(stage)=>{
+    const b={...player,id:'b',nickname:'Второй игрок с длинным именем'}
+    const c={...player,id:'c',nickname:'Третий игрок с длинным именем'}
+    const contestants=[player,b,c]
+    const bettors=Array.from({length:12},(_,i)=>({...player,id:`fan-${i}`,nickname:`ОченьДлинноеИмяБолельщика${i+1}`}))
+    const bets=bettors.map(bettor=>({bettor,pick_id:player.id,stake:20 as const}))
+    const current:TVView['current']=stage==='locked'?{scene:'locked',choices:contestants,bets}
+      :{scene:'duel',contestants,starts:b.id,matches:[],bets}
+    const tv:TVView={game:stage==='locked'?'air_hockey':'memory',at:new Date().toISOString(),rules_until:null,next:null,current}
+    render(<Television api={{state:async()=>tv,watch:()=>()=>undefined}}/>)
+    const pick=(await screen.findByRole('heading',{name:player.nickname})).closest('section')!
+    expect(pick.style.getPropertyValue('--ticket-columns')).toBe('3')
+    expect(within(pick).getAllByRole('listitem').map(bet=>bet.textContent?.trim())).toEqual(
+      bettors.map(fan=>`${fan.nickname} · 20`))
+    expect(screen.getByRole('heading',{name:b.nickname})).toBeTruthy()
+    expect(screen.getByRole('heading',{name:c.nickname})).toBeTruthy()
+    if(stage==='memory') expect(screen.getByText(/начинает.*Второй игрок/i)).toBeTruthy()
+    else expect(screen.getByRole('heading',{name:'Ставки закрыты'})).toBeTruthy()
+  })
+
+  it('shows play, fouls, replay and awards in the Air Hockey introduction',async()=>{
+    const intro:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'intro',game:'air_hockey'}}
+    render(<Television api={{state:async()=>intro,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/за короткий край/i)).toBeTruthy()
+    expect(screen.getByText(/второе нарушение/i)).toBeTruthy()
+    expect(screen.getByText(/весь круг/i)).toBeTruthy()
+    expect(screen.getByText(/40.*20.*0/)).toBeTruthy()
+  })
+
+  it('states the Hockey starting position and restores the prior cup position on a first foul',async()=>{
+    const intro:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'intro',game:'air_hockey'}}
+    render(<Television api={{state:async()=>intro,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/со сдутыми шариками у противоположных коротких краёв/i)).toBeTruthy()
+    expect(screen.getByText(/первое нарушение.*в прежнее положение/i)).toBeTruthy()
+  })
+
+  it('accepts a Hockey duel over the real TV transport and rejects an invalid match winner',async()=>{
+    const b={...player,id:'b',nickname:'Второй игрок'}
+    const scene:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'duel',
+      contestants:[player,b],starts:null,matches:[{seats:[player.id,b.id],winner:player.id}],bets:[]}}
+    const data=()=>new Response(JSON.stringify({ok:true,data:scene}),{headers:{'Content-Type':'application/json'}})
+    const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>data())
+    try {
+      const api=tvApi('http://localhost:54821','test-key',tournament,'synthetic-invite')
+      await expect(api.state()).resolves.toEqual(scene)
+      if(scene.current.scene==='duel') scene.current.matches[0].winner='outsider'
+      await expect(api.state()).rejects.toThrow('Invalid RPC response')
+    } finally { fetch.mockRestore() }
   })
 
   it.each(['memory','internal_timer'] as const)('hides postponement when the last %s group is reached, including after reshuffling the queue',async game=>{

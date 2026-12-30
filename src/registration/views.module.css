@@ -201,8 +201,11 @@
 .duelSchedule li > span, .duelFaces li, .duelGroups li { display: flex; align-items: center; gap: 8px; }
 .duelSchedule .avatar, .duelFaces .avatar, .duelGroups .avatar { width: 32px; }
 .duelGroups { display: flex; flex-wrap: wrap; gap: 24px; }
-.duelGroups > section { flex: 1 1 240px; }
-.duelGroups ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.duelGroups > section { flex: var(--ticket-columns) 1 0; min-width: 0; }
+.duelGroups h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.duelGroups h3 > span, .duelGroups li > span { min-width: 0; overflow-wrap: anywhere; }
+.duelGroups ul { grid-template-columns: repeat(var(--ticket-columns), minmax(0, 1fr)); }
+.hockeyBroadcast > ol { margin: 0; padding-inline-start: 1.5em; overflow-wrap: anywhere; }
 .teamColumns, .awards { animation: game-reveal 300ms ease-out both; }
 
 @keyframes game-reveal {
@@ -220,4 +223,6 @@
   .tvRoster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tvRoster li { font: 600 19px/26px var(--serif); }
   .standingColumns { grid-template-columns: 1fr; }
+  .duelGroups > section { flex-basis: 100%; }
+  .duelGroups ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
