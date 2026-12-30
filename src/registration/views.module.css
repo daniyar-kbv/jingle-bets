@@ -154,6 +154,11 @@
 .gameActions button + button { margin-inline-start: 8px; }
 .outcomes { border: 0; margin: 0; padding: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .outcomes button[aria-pressed="true"] { border-color: var(--gold); background: var(--selected-surface); }
+.betCandidates { width: 100%; min-inline-size: 0; }
+.betCandidates[data-layout="trio"] { display: grid; grid-template-columns: minmax(0, 1fr); }
+.betNickname { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.bettingControls { display: grid; gap: 8px; justify-items: start; }
+.outstandingBets { max-block-size: min(10rem, 30vh); overflow-y: auto; overflow-wrap: anywhere; margin-block: 0; }
 .exclusion { display: flex; align-items: center; min-height: 48px; gap: 8px; }
 
 .broadcast { grid-column: 1 / -1; width: 100%; display: grid; gap: 12px; }

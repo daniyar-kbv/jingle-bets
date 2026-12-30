@@ -161,6 +161,8 @@ it('keeps the public scene and unrelated subscriptions quiet during a private ti
   ok(await f.step('advance',duel))
   ok(await f.step('close_bets',duel))
   ok(await f.step('start',duel))
+  expect(await f.step('memory_result',duel,{places:[{player_id:f.members[1],place:1},{player_id:f.members[2],place:2}]}))
+    .toEqual({ok:false,error:'wrong_phase'})
   const before=await f.broadcast()
   const host=(await f.state()).control!
   const spectatorEvents: unknown[]=[]

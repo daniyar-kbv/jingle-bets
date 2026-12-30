@@ -5,7 +5,8 @@ import { RejectedRead, type PlayerApi, type TvApi } from './api'
 import { avatars } from './avatars'
 import { useSnapshot } from './useSnapshot'
 import { gameNames, playbackDeadline, RumBroadcast, RumControls, type ScoreAction, type TournamentAction } from './rum-pong'
-import { SpectatorBet, Stopwatch, TimerBroadcast, TimerOrganizer, type BetAction, type DuelAction } from './internal-timer'
+import { DuelOrganizer, SpectatorBet, Stopwatch, TimerBroadcast, type BetAction, type DuelAction } from './internal-timer'
+import { MemoryBroadcast } from './memory'
 import { CasinoNextAction, CasinoSheet, CountInput, type CasinoAction, type CountAction } from './casino'
 import { awardRevealMs, AwardsBroadcast, AwardsOrganizer, useAwardPublication, type AwardAction } from './awards'
 import styles from './views.module.css'
@@ -407,6 +408,9 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
 
   const running = value?.phase === 'running'
   const casinoGame = value?.game === 'card_roulette' || value?.game === 'blackjack'
+  const duelGame = value?.game === 'internal_timer' || value?.game === 'memory'
+  const closingBetWindow = running && !embargo && duelGame && control?.duel_status==='betting_open' && value?.duel_id && value.game_id
+    ? {game_id:value.game_id,duel_id:value.duel_id} : null
   const managedDuel = control?.duel_status === 'settled' ? control.next_duel_id : value?.duel_id ?? control?.next_duel_id
   const roster = control && value && <Roster key={embargo?'awards':'playing'} control={control} me={me?.id}
     phase={embargo?'awards':value.phase} disabled={disabled}
@@ -462,7 +466,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       reopen={()=>tournamentCommand('step',{action:'reopen'})}/>}
     {!running && roster}
     {!historyInMenu && historyView}
-    {running && !embargo && control && value?.game === 'internal_timer' && <TimerOrganizer key={`timer-controls:${managedDuel ?? value.game_id}`}
+    {running && !embargo && control && duelGame && <DuelOrganizer key={`duel-controls:${managedDuel ?? value.game_id}`}
       view={value} disabled={disabled} act={duel}
       showSchedule={game_id=>tournamentCommand('step',{action:'show_schedule',game_id})}
       confirm={duel_id=>{if(value.game_id) confirm(value.game_id,duel_id)}} />}
@@ -470,8 +474,11 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       view={value} disabled={disabled} act={casino}/>}
     {control && value && <RumControls key={`tournament-controls:${value.game_id ?? 'lobby'}`} view={value} disabled={disabled}
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
-      primaryAction={casinoGame&&<CasinoNextAction view={value} disabled={disabled}
-        issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
+      primaryAction={closingBetWindow
+        ? <button className={styles.primary} type="button" disabled={disabled}
+            onClick={()=>duel({...closingBetWindow,action:'close_bets'})}>Закрыть ставки</button>
+        : casinoGame&&<CasinoNextAction view={value} disabled={disabled}
+            issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
       step={fields => tournamentCommand('step', fields)} score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
   </main>
 }
@@ -522,7 +529,8 @@ export function Television({ api }: { api: TvApi }) {
       </ul>
     </>}
     {scene?.scene==='awards' && value && <AwardsBroadcast scene={scene} at={value.at} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
-    {scene && scene.scene!=='awards' && !lobby && (['schedule','betting','locked','timer','timer_results'].includes(scene.scene)
+    {scene?.scene==='duel' && value?.game==='memory' && <MemoryBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
+    {scene && scene.scene!=='awards' && scene.scene!=='duel' && !lobby && (['schedule','betting','locked','timer','timer_results'].includes(scene.scene)
       ?<TimerBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>
       :<RumBroadcast scene={scene} game={value?.game??null} portrait={member => <Avatar avatarKey={member.avatar_key} />} />)}
   </main>

@@ -74,6 +74,158 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it.each(['memory','internal_timer'] as const)('reveals outstanding %s spectators on demand and keeps betting closure outside the scroll area',async game=>{
+    const spectators=Array.from({length:14},(_,i)=>({...player,id:`guest-${i}`,nickname:`Зритель ${i+1}`}))
+    const waiting:MyView={...lobby,phase:'running',game,game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'bet',duel_id:'duel',window_no:1,version:0,
+        editable:true,ticket:null,choices:[player,{...player,id:'opponent',nickname:'Соперник'}],stakes:[10,20]}},
+      control:{...control,duel_status:'betting_open',
+        roster:spectators.map(face=>({...face,status:'active',visible_balance:50})),
+        response:{confirmed:3,eligible:4,outstanding:[spectators[0].id]}}}
+    const {api,refresh}=phone(waiting)
+    render(<Phone api={api}/>)
+    expect(await screen.findByText('Ставки · 3 из 4')).toBeTruthy()
+    const toggle=screen.getByRole('button',{name:'Кто ещё не поставил'})
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('list',{name:'Ещё не поставили'})).toBeNull()
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(within(screen.getByRole('list',{name:'Ещё не поставили'})).getByText('Зритель 1')).toBeTruthy()
+    fireEvent.click(toggle)
+    expect(screen.queryByRole('list',{name:'Ещё не поставили'})).toBeNull()
+    api.state.mockResolvedValue({...waiting,control:{...waiting.control!,response:{confirmed:4,eligible:4,outstanding:[]}}})
+    await act(async()=>refresh())
+    expect(screen.getByText('Ставки · 4 из 4')).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Кто ещё не поставил'})).toBeNull()
+    api.state.mockResolvedValue({...waiting,control:{...waiting.control!,response:{confirmed:0,eligible:14,
+      outstanding:spectators.map(face=>face.id)}}})
+    await act(async()=>refresh())
+    fireEvent.click(screen.getByRole('button',{name:'Кто ещё не поставил'}))
+    const list=screen.getByRole('list',{name:'Ещё не поставили'})
+    expect(within(list).getAllByRole('listitem')).toHaveLength(14)
+    const close=screen.getByRole('button',{name:'Закрыть ставки'})
+    expect(list.contains(close)).toBe(false)
+    expect(close.closest('footer')).toBeTruthy()
+    fireEvent.click(close)
+    expect(api.duel).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'close_bets'}))
+  })
+
+  it('keeps the full names of three betting choices in the stacked trio layout',async()=>{
+    const choices=[1,2,3].map(i=>({...player,id:`contestant-${i}`,nickname:`ОченьДлинныйНикУчастникаНомер${i}`}))
+    const {api}=phone({...lobby,phase:'running',game:'memory',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'bet',duel_id:'duel',window_no:1,version:0,
+        editable:true,ticket:null,choices,stakes:[10,20,30,40]}}})
+    render(<Phone api={api}/>)
+    const group=await screen.findByRole('group',{name:'Выберите победителя'})
+    expect(group.getAttribute('data-layout')).toBe('trio')
+    for(const choice of choices) expect(within(group).getByRole('button',{name:choice.nickname})).toBeTruthy()
+  })
+  it('enters final Memory places with a shared second and sends no scores or mini game actions',async()=>{
+    const members=[player,{...player,id:'second',nickname:'Второй игрок'},{...player,id:'third',nickname:'Третий игрок'}]
+    const memory:MyView={...lobby,phase:'running',game:'memory',game_id:'memory-game',duel_id:'memory-duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,duel_status:'playing',
+        assigned:members.map(p=>p.id),available:members.map(p=>p.id),active_play:{starts:members[1].id},
+        roster:members.map(p=>({...p,status:'active',visible_balance:50}))}}
+    const {api}=phone(memory)
+    render(<Phone api={api}/>)
+    expect(await screen.findByText(/начинает.*Второй игрок/i)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Первое место'),{target:{value:player.id}})
+    fireEvent.click(screen.getByRole('checkbox',{name:'Два вторых места'}))
+    fireEvent.click(screen.getByRole('button',{name:'Проверить места'}))
+    expect(api.duel).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      action:'memory_result',game_id:'memory-game',duel_id:'memory-duel',places:[{player_id:player.id,place:1},
+        {player_id:members[1].id,place:2},{player_id:members[2].id,place:2}],
+    }))
+    expect(api.confirm).not.toHaveBeenCalled()
+  })
+
+  it('walks back two Memory drafts on the same organizer screen without restarting the duel',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const pair=[player,opponent]
+    const first={type:'played',places:[{player_id:player.id,place:1},{player_id:opponent.id,place:2}]} as const
+    const second={type:'played',places:[{player_id:opponent.id,place:1},{player_id:player.id,place:2}]} as const
+    const memory:MyView={...lobby,phase:'running',game:'memory',game_id:'memory-game',duel_id:'memory-duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,duel_status:'review',
+        assigned:pair.map(p=>p.id),available:pair.map(p=>p.id),active_play:{starts:opponent.id},
+        draft:{...second,places:[...second.places]},can_undo_step:true,review_ready:true,
+        roster:pair.map(p=>({...p,status:'active',visible_balance:50}))}}
+    const {api}=phone(memory)
+    api.state.mockResolvedValueOnce(memory).mockResolvedValueOnce({...memory,control:{...memory.control!,
+      draft:{...first,places:[...first.places]}}}).mockResolvedValue({...memory,control:{...memory.control!,
+      duel_status:'playing',draft:null,can_undo_step:false,review_ready:false}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Отменить последние места'}))
+    await waitFor(()=>expect((screen.getByLabelText('Первое место') as HTMLSelectElement).value).toBe(player.id))
+    fireEvent.click(screen.getByRole('button',{name:'Отменить последние места'}))
+    await waitFor(()=>expect((screen.getByLabelText('Первое место') as HTMLSelectElement).value).toBe(''))
+    expect(api.duel.mock.calls.map(([request])=>request.action)).toEqual(['undo_step','undo_step'])
+    expect(screen.getByText(/начинает.*Второй игрок/i)).toBeTruthy()
+  })
+
+  it('shows the Memory starter and revealed stakes in the active TV scene without online card controls',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const scene:TVView={game:'memory',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'duel',
+      contestants:[player,opponent],starts:opponent.id,matches:[],bets:[{bettor:player,pick_id:opponent.id,stake:40}]}}
+    render(<Television api={{state:async()=>scene,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/начинает.*Второй игрок/i)).toBeTruthy()
+    expect(screen.getByText(/Северный медведь.*40/)).toBeTruthy()
+    expect(screen.queryAllByRole('button')).toEqual([])
+  })
+
+  it.each(['memory','internal_timer'] as const)('hides postponement when the last %s group is reached, including after reshuffling the queue',async game=>{
+    const first=[player.id,'opponent']
+    const last=['other','another']
+    const intro:MyView={...lobby,phase:'running',game,game_id:'game',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,
+        schedule:[first,last],assigned:first,available:first,next_duel_id:'first'}}
+    const {api,refresh}=phone(intro)
+    render(<Phone api={api}/>)
+    expect(await screen.findByRole('button',{name:'Перенести дуэль'})).toBeTruthy()
+    api.state.mockResolvedValue({...intro,control:{...intro.control!,schedule:[last,first],assigned:last,available:last,next_duel_id:'second'}})
+    await act(async()=>refresh())
+    expect(screen.getByRole('button',{name:'Перенести дуэль'})).toBeTruthy()
+    api.state.mockResolvedValue({...intro,status:'playing',duel_id:'second',control:{...intro.control!,
+      duel_status:'settled',schedule:[last,first],assigned:first,available:first,next_duel_id:'first'}})
+    await act(async()=>refresh())
+    expect(screen.getByRole('button',{name:'Игрок отсутствует'})).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Перенести дуэль'})).toBeNull()
+    api.state.mockResolvedValue({...intro,status:'playing',duel_id:'first',control:{...intro.control!,
+      duel_status:'betting_open',schedule:[last,first],assigned:first,available:first,next_duel_id:null}})
+    await act(async()=>refresh())
+    expect(screen.queryByRole('button',{name:'Перенести дуэль'})).toBeNull()
+    api.state.mockResolvedValue({...intro,status:'playing',duel_id:'first',control:{...intro.control!,
+      duel_status:'review',draft:{type:'absent'},assigned:first,available:[],next_duel_id:null}})
+    await act(async()=>refresh())
+    expect(screen.getByRole('button',{name:'Игрок отсутствует'})).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Перенести дуэль'})).toBeNull()
+  })
+
+  it.each([true,false])('lists every saved Memory place for review and hides it when the pick changes (shared: %s)',async shared=>{
+    const members=[player,{...player,id:'second',nickname:'Второй игрок'},{...player,id:'third',nickname:'Третий игрок'}]
+    const review:MyView={...lobby,phase:'running',game:'memory',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,duel_status:'review',review_ready:true,
+        available:members.map(p=>p.id),active_play:{starts:player.id},roster:members.map(p=>({...p,status:'active',visible_balance:50})),
+        draft:{type:'played',places:[{player_id:player.id,place:1},{player_id:members[1].id,place:2},
+          {player_id:members[2].id,place:shared?2:3}]}}}
+    const {api}=phone(review)
+    render(<Phone api={api}/>)
+    const list=await screen.findByRole('list',{name:'Сохранённые места'})
+    expect(getComputedStyle(list).listStyleType).toBe('none')
+    expect(within(list).getAllByRole('listitem').map(row=>row.textContent)).toEqual([
+      `1-е место · ${player.nickname}`,`2-е место · ${members[1].nickname}`,`${shared?2:3}-е место · ${members[2].nickname}`,
+    ])
+    expect(screen.getByRole('button',{name:'Подтвердить результат'})).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Первое место'),{target:{value:members[2].id}})
+    expect(screen.queryByRole('list',{name:'Сохранённые места'})).toBeNull()
+    expect(screen.queryByRole('button',{name:'Подтвердить результат'})).toBeNull()
+  })
+
+  it('shows the Memory board and awards in the TV introduction',async()=>{
+    const intro:TVView={game:'memory',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'intro',game:'memory'}}
+    render(<Television api={{state:async()=>intro,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/4 × 5.*20 карт/i)).toBeTruthy()
+    expect(screen.getByText(/80.*40.*по 20/i)).toBeTruthy()
+  })
   it('offers Blackjack issuance and play through the shared casino controls', async () => {
     const intro:MyView={...lobby,phase:'running',game:'blackjack',game_id:'blackjack',status:'intro',
       personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_skip:true}}
@@ -369,8 +521,8 @@ describe('registration and lobby', () => {
     await screen.findByRole('button',{name:'Следующая дуэль'})
     api.state.mockResolvedValue(opened)
     await act(async()=>refresh())
-    const window=screen.getByRole('region',{name:'Управление дуэлью'})
-    expect(within(window).getByRole('button',{name:'Закрыть ставки'})).toBeTruthy()
+    expect(screen.getAllByRole('region',{name:'Управление дуэлью'})).toHaveLength(1)
+    expect(screen.getByRole('button',{name:'Закрыть ставки'}).closest('footer')).toBeTruthy()
     expect(screen.queryByRole('button',{name:'Следующая дуэль'})).toBeNull()
 
     api.state.mockResolvedValue(settled)

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { Face, Game, MyView, Seat, TeamOutcome, TVScene, TVView, Writes } from '../contracts'
 import styles from './views.module.css'
+import { MemoryRules } from './memory'
 
 export const gameNames: Record<Game, string> = {
   rum_pong: 'Ром понг', internal_timer: 'Внутренний таймер', card_roulette: 'Карточная рулетка',
@@ -153,6 +154,7 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
         Побеждает игрок, чьё время ближе всего к общей цели.</p>}
       {scene.game === 'card_roulette' && rouletteRules}
       {scene.game === 'blackjack' && blackjackRules}
+      {scene.game === 'memory' && <MemoryRules/>}
     </section>
     case 'casino': return <section className={styles.broadcast}><h2>{gameNames[scene.game]}</h2>
       {scene.game==='card_roulette'&&rouletteRules}

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { Ack, Face, MyTask, MyView, Reply, Stake, TVScene, Writes } from '../contracts'
 import styles from './views.module.css'
+import { MemoryPlaces } from './memory'
 
 type Payload<T> = T extends object ? Omit<T, 'tournament_id' | 'operation_id' | 'control_version'> : never
 export type DuelAction = Payload<Writes['duel_step']>
@@ -94,10 +95,10 @@ export function SpectatorBet({task,balance,disabled,write,portrait}:{
     {task.ticket && <p>Ваша ставка · {ticketPick?.nickname??'Выбранный игрок'} · {task.ticket.stake} фишек
       {task.ticket.status==='locked'?' · Принята':''}</p>}
     {task.editable && <>
-      <fieldset className={styles.outcomes} disabled={!editable}>
+      <fieldset className={`${styles.outcomes} ${styles.betCandidates}`} data-layout={task.choices.length===3?'trio':'pair'} disabled={!editable}>
         <legend>Выберите победителя</legend>
         {task.choices.map(face=><button className={styles.betChoice} type="button" key={face.id} aria-pressed={pick===face.id}
-          onClick={()=>setPick(face.id)}>{portrait(face)}{face.nickname}</button>)}
+          onClick={()=>setPick(face.id)}>{portrait(face)}<span className={styles.betNickname}>{face.nickname}</span></button>)}
       </fieldset>
       <fieldset className={styles.outcomes} disabled={!editable}>
         <legend>Размер ставки</legend>
@@ -116,13 +117,28 @@ export function SpectatorBet({task,balance,disabled,write,portrait}:{
   </section>
 }
 
-export function TimerOrganizer({view,disabled,act,showSchedule,confirm}:{
+function OutstandingBets({ids,name}:{ids:string[]; name:(id:string)=>string}) {
+  const [expanded,setExpanded]=useState(false)
+  const listId=useId()
+  return <>
+    <button type="button" aria-expanded={expanded} aria-controls={listId}
+      onClick={()=>setExpanded(!expanded)}>Кто ещё не поставил</button>
+    <div id={listId} hidden={!expanded}>
+      {expanded&&<ul className={styles.outstandingBets} aria-label="Ещё не поставили" tabIndex={0}>
+        {ids.map(id=><li key={id}>{name(id)}</li>)}
+      </ul>}
+    </div>
+  </>
+}
+
+export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
   view:MyView; disabled:boolean; act:(action:DuelAction)=>void; showSchedule:(game:string)=>void; confirm:(duel:string)=>void
 }) {
   const [absence,setAbsence] = useState<string[]|null>(null)
   const [restart,setRestart] = useState<string|null>(null)
   const control=view.control
-  if(!control||!view.game_id||view.game!=='internal_timer') return null
+  if(!control||!view.game_id||(view.game!=='internal_timer'&&view.game!=='memory')) return null
+  const memory=view.game==='memory'
   const game_id=view.game_id
   const active=view.duel_id
   const status=control.duel_status
@@ -131,20 +147,28 @@ export function TimerOrganizer({view,disabled,act,showSchedule,confirm}:{
   const target=active&&status!=='settled'?active:next
   const canChange=!!target&&(status===null||status==='queued'||status==='betting_open'||status==='locked'||status==='settled'
     ||(status==='review' && !!control.draft && ['forfeit','absent'].includes(control.draft.type)))
+  const lastGroup=control.schedule.at(-1)
+  const isLastGroup=lastGroup?.length===control.assigned.length&&control.assigned.every(id=>lastGroup.includes(id))
+  const canPostpone=canChange&&status!=='review'&&!!lastGroup&&!isLastGroup
   const running=!!active&&(status==='playing'||status==='review')&&control.active_play&&'contenders' in control.active_play
     ?control.active_play:null
   const rulesCorrection=control.draft?.type==='forfeit'||control.draft?.type==='absent'
+  const starts=control.active_play&&'starts' in control.active_play?control.active_play.starts:null
+  const places=control.draft?.type==='played'?control.draft.places:[]
   return <section aria-label="Управление дуэлью">
-    {control.response && <><p>Ставки · {control.response.confirmed} из {control.response.eligible}</p>
-      {control.response.outstanding.length>0&&<p>Ещё не поставили: {control.response.outstanding.map(lookup).join(', ')}.</p>}</>}
+    {active&&status==='betting_open'&&control.response&&<div className={styles.bettingControls}>
+      <p>Ставки · {control.response.confirmed} из {control.response.eligible}</p>
+      {control.response.outstanding.length>0&&<OutstandingBets ids={control.response.outstanding} name={lookup}/>}
+    </div>}
     {control.timer_results && <ul>{control.timer_results.map(row=><li key={row.player_id}>
       {lookup(row.player_id)} · {(row.elapsed_cs/100).toFixed(2)} с
     </li>)}</ul>}
-    {control.draft?.type==='played'&&<ol>{[...control.draft.places].sort((a,b)=>a.place-b.place)
+    {!memory&&control.draft?.type==='played'&&<ol>{[...control.draft.places].sort((a,b)=>a.place-b.place)
       .map(place=><li key={place.player_id}>{lookup(place.player_id)}</li>)}</ol>}
     {canChange&& <div className={styles.actions}>
       <button type="button" disabled={disabled} onClick={()=>setAbsence(control.available)}>Игрок отсутствует</button>
-      <button type="button" disabled={disabled} onClick={()=>act({game_id,duel_id:target,action:'postpone'})}>Перенести дуэль</button>
+      {canPostpone&&<button type="button" disabled={disabled}
+        onClick={()=>act({game_id,duel_id:target,action:'postpone'})}>Перенести дуэль</button>}
     </div>}
     {canChange&&absence&&<fieldset disabled={disabled}>
       <legend>Кто может сыграть?</legend>
@@ -163,16 +187,21 @@ export function TimerOrganizer({view,disabled,act,showSchedule,confirm}:{
           act({game_id,duel_id:active,action:'restart_timer',player_id:restart});setRestart(null)
         }}>Подтвердить перезапуск</button><button type="button" onClick={()=>setRestart(null)}>Отмена</button></>}
     </details>}
+    {memory&&active&&starts&&!rulesCorrection&&<>
+      <p>Начинает · {lookup(starts)}</p>
+      <MemoryPlaces key={JSON.stringify(places)} available={control.available} initial={places}
+        disabled={disabled} canUndo={control.can_undo_step} name={lookup}
+        save={places=>act({game_id,duel_id:active,action:'memory_result',places})}
+        undo={()=>act({game_id,duel_id:active,action:'undo_step'})} confirm={()=>confirm(active)}/>
+    </>}
     <div className={styles.actions}>
       {view.status==='intro'&&control.can_skip&&!control.schedule.length&&<button className={styles.primary} type="button" disabled={disabled}
         onClick={()=>showSchedule(game_id)}>Показать расписание</button>}
       {next&&(!status||status==='settled')&&<button className={styles.primary} type="button" disabled={disabled}
         onClick={()=>act({game_id,duel_id:next,action:'advance'})}>Следующая дуэль</button>}
-      {active&&status==='betting_open'&&<button className={styles.primary} type="button" disabled={disabled}
-        onClick={()=>act({game_id,duel_id:active,action:'close_bets'})}>Закрыть ставки</button>}
       {active&&status==='locked'&&<button className={styles.primary} type="button" disabled={disabled}
         onClick={()=>act({game_id,duel_id:active,action:'start'})}>Начать дуэль</button>}
-      {active&&status==='review'&&!rulesCorrection&&(control.review_ready
+      {!memory&&active&&status==='review'&&!rulesCorrection&&(control.review_ready
         ?<button className={styles.primary} type="button" disabled={disabled} onClick={()=>confirm(active)}>Подтвердить результат</button>
         :<button className={styles.primary} type="button" disabled={disabled}
           onClick={()=>act({game_id,duel_id:active,action:'start'})}>Начать переигровку</button>)}
