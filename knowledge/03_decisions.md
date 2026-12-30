@@ -407,3 +407,7 @@ Starting play fixes the Memory lineup and multiplier through any Mini Memory. A 
 Provide [private quick reference](02_goals_and_requirements.md#organizer-game-guides) on the organizer phone before and during play. Use a book icon, an expandable bottom sheet and a selector for all nine games. Default to the current game. Keep guide selection local and separate from tournament progression.
 
 Use static Russian TypeScript content keyed by the existing game codes. Reading a guide requires no table, RPC or network request. Only the explicit TV action uses the existing `tournament_step` / `show_rules` command. The shared display continues to show public rules for the active game.
+
+## 2026-12-31 - Shared Bounce Pong field
+
+The owner selected 20 shared cups and a winning threshold of 28. This supersedes the separate 12-cup fields, 25-point target and replacement targets. Five cups at each of 1, 2, 3 and 5 points give a total of 55. A team that reaches 28 has secured a majority. Preserve the [final reply](02_goals_and_requirements.md#game-rules) when a legal target remains. Both teams, the organizer and the TV see the same remaining counts.

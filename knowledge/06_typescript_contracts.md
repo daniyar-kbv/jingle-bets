@@ -1,6 +1,6 @@
 # TypeScript contracts
 
-Approved shape definitions, 2026-12-30. Read the TypeScript blocks in order as a single module. This is a documentation reference for the [database and RPC contract](05_database_and_rpc.md). Validate external JSON before use. Do not expose storage rows through the application API.
+Approved shape definitions, updated 2026-12-31. Read the TypeScript blocks in order as a single module. This is a documentation reference for the [database and RPC contract](05_database_and_rpc.md). Validate external JSON before use. Do not expose storage rows through the application API.
 
 ## Contract boundaries
 
@@ -71,7 +71,8 @@ export type GameStates = {
   }
   air_hockey: { schedule_shown: boolean }
   blackjack: CasinoState
-  bounce_pong: TeamPlay & { remaining: Sides<Cups>; round: 'regular' | 'extra'; reply_due: boolean }
+  // One shared field. Each value starts at five and can fall to zero.
+  bounce_pong: TeamPlay & { remaining: Cups; round: 'regular'; reply_due: boolean }
   memory: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   holdem: CasinoState & { first_actor: Id }
 }

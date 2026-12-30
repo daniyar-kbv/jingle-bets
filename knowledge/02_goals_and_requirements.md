@@ -82,7 +82,7 @@ Keep the automatic assignments, starting draws and settlement rules below. Durin
 | Minesweeper | Record the outcome of each turn. Use a separate scouting control. | Track scores, turns and remaining scouting requests. Alternate teams and manage extra turns and Mini Minesweeper. |
 | Air Hockey | Enter the winner of a pair or each individual match in a trio. | For trios, calculate standings and require another full round if everyone wins once. Settle only the confirmed overall result. |
 | Blackjack | Play the five hands with physical chips. Enter closing counts. | Show opening balances and reconcile closing counts. No hand log is required. |
-| Bounce Pong | Record every throw as a miss or a hit worth 1, 2, 3 or 5. | Show the active team, scores and available cups by value. Track equal turns, including the reply at 25 or more. Leave individual rotation to the teams. |
+| Bounce Pong | Record every throw as a miss or a hit worth 1, 2, 3 or 5. | Show the active team, scores and one shared count per value. At 28 or more, allow one reply only if the opponent has taken one fewer throw and a cup remains. Leave individual rotation to the teams. |
 | Memory | Enter final places after any required Mini Memory. Allow shared second place. | Apply the placement awards without collecting pair counts or recording turns. |
 | Texas Hold'em | Rotate first action at the table after the first hand. Use the payout tool when needed and enter closing counts. | Draw the first player for the opening hand. Offer optional help distributing a disputed or complex pot. Reconcile physical chips without requiring a hand log. |
 
@@ -262,7 +262,7 @@ The read-only TV automatically follows the organizer's actions. The only manual 
 | Minesweeper | Scores, active team, turns and scouting requests remaining |
 | Air Hockey | Opponents, revealed bets and individual match results in a trio |
 | Blackjack | Short rules, allowed stakes and payouts |
-| Bounce Pong | Scores, active team and remaining cups by value |
+| Bounce Pong | Scores, active team and shared remaining cups by value |
 | Memory | Opponents, starting player and revealed bets |
 | Texas Hold'em | Hand rankings and betting rules |
 
@@ -311,7 +311,9 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 ### Block 3
 
-7. **Bounce Pong.** Set 12 cups per side in four rows of three, worth 1, 2, 3 and 5 from nearest to farthest. Alternate teams and rotate throwers. Require exactly one table bounce. Score and remove a hit cup. Begin with three cups per value on each side. Disable the corresponding hit control when no such target remains for the active team. A miss advances the turn without removing a cup. Include any replacement targets used in a tiebreak in the available counts. At 25 or more out of 33, complete the pair of throws. Higher score wins. If tied, continue in equal turns until one side leads. Use identical replacement targets if needed. No draw.
+7. **Bounce Pong.** Set up one shared field of 20 cups in four rows of five. Each cup is worth 1, 2, 3 or 5 points, from the nearest row to the farthest. Both teams throw from the same side and may aim at any remaining cup. Alternate single throws and rotate players within each team. A hit requires exactly one table bounce before the ball lands in a cup. Award the row value to the throwing team and remove the cup for both teams. Disable that value for everyone when its fifth cup is gone. A miss consumes the turn and leaves the field unchanged.
+
+   The first team to reach or exceed 28 wins. If the opponent has taken one fewer throw and at least one cup remains, record one final reply before reviewing the result. Otherwise go straight to review. The field holds 55 points, so the opponent can score at most 27 once a team reaches 28. No draw, refill or tiebreak is possible.
 8. **Memory.** A pair or trio shares one face-down grid of 20 cards in four rows of five, with ten ranks appearing twice each. Shuffle before each game. Resolve absences before the organizer starts play. At that point the app fixes the contestants and betting multiplier and draws the first player from that group. If someone leaves during play, the organizer assigns places for the same group, including the departing player. This also applies during Mini Memory. Players take turns revealing two cards. Keep a matching pair and play again. On a miss, turn both cards back in place and pass to the next player. When all ten pairs have been collected, rank players by pairs won. If two players share second place, split their awards without replaying.
 
    **Mini Memory.** For a 5-5 pair or two players tied for first in a trio (5-5-0 or 4-4-2), only those two players play a fresh board of three pairs (six cards) under the same matching rules. The first to collect two pairs wins. Keep third place fixed in a trio. Settle all bets before poker.
@@ -375,7 +377,10 @@ These examples define expected behavior. See the [implementation plan](07_implem
 - A Rum Pong draw entered without a throw log awards 20 to each eligible player on confirmation.
 - Draw once for a pair and again for the following trio. Each draw applies to all players in its own group. Independent draws may coincide.
 - Accept both 10 and 60 seconds as timer targets. For a target of 17, keep 16.80 hidden while the opponent is running. After the opponent stops at 17.30, reveal both results together. Errors of 0.20 and 0.30 put the first player ahead.
-- After the third 5-point hit against one side in Bounce Pong, disable that value against that side only. Undoing the hit restores one 5-point target, the previous score and the active team.
+- In Bounce Pong, three 5-point hits by one team and two by the other exhaust that row for both teams. Reject another 5 without changing the turn. Undo the fifth hit to restore one shared target, the previous score and the active team.
+- A score of 25 does not end play. At 25 to 20, a 3-point hit on the first throw of a pair makes it 28 to 20. Allow exactly one reply. Undoing the reply restores the pending reply. Undoing the 3 restores the original field and cancels the reply.
+- At 27 to 27, only one 1-point cup remains. Hitting it ends play at 28 to 27 even on the first throw of a pair. Do not record a fictitious miss.
+- In a separate game, a 5-point hit from 26 on the second throw of a pair ends play at 31. Count the full value and skip the reply.
 - At 24 to 24 with equal throws, a 1-point hit gives the first team 25. Allow the reply. If the second team hits for 2, propose a 26 to 25 win for the second team.
 - With a 15-second target, 14.90 and 15.10 both miss by 0.10. If the third player records 15.00, that player keeps first place while the other two replay for second and third.
 - After two Air Hockey trio matches, undo both winner entries in reverse order. Restore the initial match standings, preserve the locked bets and make no payouts.
@@ -436,6 +441,5 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
-- Reconcile the shared-field intent for Bounce Pong with the existing per-side scoring rule before implementing that game. Confirm the shared cup count, target score and end-of-field procedure together.
 - Validate the full lobby layout and organizer screen density.
 - Resolve the [contract gaps](07_implementation_plan.md#dependencies-by-stage) before their respective stages.

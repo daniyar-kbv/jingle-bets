@@ -4,6 +4,8 @@
 
 ## Engineering
 
+The [Bounce Pong rules](02_goals_and_requirements.md#game-rules) and documented contracts now use one 20-cup field and a 28-point target. The published `src/contracts.ts` still models separate inventories and an extra round. Align it when implementing Bounce Pong in stage 6.
+
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 
 The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. The revised recovery contract specifies seven tables, 95 fields, nine game codes, three reads and thirteen writes. Published stages 1 and 2 use the original 94 fields. Local tests now cover the [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) through Card Roulette and a separate continuation to Blackjack with Minesweeper and Air Hockey skipped.
