@@ -281,8 +281,8 @@ Use Vitest and React Testing Library for application tests. Run isolated databas
 
 Keep the global posting sequence internal. Number only visible entries within each player's history so gaps cannot disclose unrelated or hidden transactions. During awards, use the start of the current step to resume playback and automatic publication. See the [RPC contract](05_database_and_rpc.md#access-and-recovery).
 
-## 2026-12-30 - Correcting absence and individual timer failures
+## 2026-12-30 - Correcting absence and restarting a timer attempt
 
-Reversing an erroneous full absence restores the bets refunded by that result. Keep earlier independent refunds intact. A technical failure affects only the player whose timer failed, even in a tiebreak. This supersedes any group-wide technical restart. A tie still requires a fresh target for the tied contestants.
+Reversing an erroneous full absence restores the bets refunded by that result. Keep earlier independent refunds intact. The organizer restarts the entire current attempt after a technical failure. This supersedes the individual restart decision. During a tiebreak only the contenders still competing for a place repeat. Fixed places and locked bets stay unchanged. A tie still requires a fresh target for the tied contestants.
 
 The organizer will finish with participants still active. No special zero-player ceremony or last-player withdrawal restriction is requested. Existing [finish conditions](02_goals_and_requirements.md#final-standings) remain in force.
