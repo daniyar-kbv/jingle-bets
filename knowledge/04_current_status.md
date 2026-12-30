@@ -1,12 +1,12 @@
 # Current status
 
-**Active** - [Stage 3](07_implementation_plan.md#3-internal-timer) is on main. [Stage 4](07_implementation_plan.md#4-card-roulette) is in local development. Visual design continues.
+**Active** - [Stage 3](07_implementation_plan.md#3-internal-timer) is on main. [Stage 4](07_implementation_plan.md#4-card-roulette) passed local functional checks and awaits approval to publish the code. Visual design continues.
 
 ## Engineering
 
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 
-The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. The revised recovery contract specifies seven tables, 95 fields, nine game codes, three reads and thirteen writes. Published stages 1 and 2 use the original 94 fields. Local tests now cover the [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) through the introduction of Card Roulette. Its casino closing count remains a worked example.
+The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. The revised recovery contract specifies seven tables, 95 fields, nine game codes, three reads and thirteen writes. Published stages 1 and 2 use the original 94 fields. Local tests now cover the [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) through settlement of Card Roulette.
 
 The [stage 1 source](https://github.com/daniyar-kbv/jingle-bets/commit/1743e5bf170a89166ebc02935fc4a727c000396e) on main includes anonymous registration, profiles, organizer actions, history, Realtime updates and the read-only TV lobby. At this revision the local schema has seven private tables and six public RPCs. Eight application tests and ten integration tests passed, and the production build compiled. The integration checks used isolated synthetic tournaments on local Supabase, including competing registrations, one-time credits, role checks, private history and notification scope.
 
@@ -27,6 +27,12 @@ In-memory tests on local Supabase preserved each role and a single entry credit 
 Local stage 3 tests covered repeated organizer recovery, player approval and rejection, withdrawal status and simulated awards and finished phases. After approval, the former session lost its open history and balance without a reload. Component tests simulated lost stop requests and replies. The phone reconciles before retrying once with the same operation ID. A further failure offers a manual retry. Changing player, duel or attempt discards the pending measurement.
 
 The [event rules](02_goals_and_requirements.md#temporary-absence) assume contestants stay until their timer duel ends. A withdrawal during an active attempt leaves the duel waiting for a reading. In a local database check, restoring the player and restarting their attempt preserved the target and the other attempt. The duel reached review. A separate access transfer during play rejected a delayed stop from the old session and accepted the replacement once.
+
+Local stage 4 adds `submit_count` and `casino_step`. The production build passed with a Vite size warning for the 505 kB JavaScript bundle. All 32 application and 41 local database tests passed. Replaying migrations 001–019 reproduced seven tables, 95 fields, 15 public RPCs and the same function definitions. Tests covered private updates, competing edits, correction playback and a clock shift outside playback.
+
+In the 13-player rehearsal, 1,210 chips remained on the ledger while the sheet showed 1,200. Confirmation and a retry posted a single change of -10. All balances matched their histories. An unchanged sheet produced no entries on confirmation, reversal or reconfirmation. Allocation checks covered 105 sets of 16 balances against the specified inventory. The physical set still needs a count.
+
+In the built-in browser, a four-player run included one 10-chip entry credit and one early collection of 40. The form rejected 63. A player submitted 60 and the organizer corrected it to 65. The balance stayed at 80 until confirmation. A missing amount blocked review. Entering zero allowed review with all boxes clear. The TV showed only the rules during collection. After advancing to the Minesweeper introduction, reversing the result restored the player's 80. Correcting the count to 70 and confirming again brought the total to 160 including the withdrawn player's 40. The TV showed the revised standings and returned to the introduction automatically.
 
 The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 
