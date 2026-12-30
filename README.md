@@ -22,7 +22,7 @@ For `npm run dev`, supply `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY
 
 The player link identifies the tournament. Supabase creates an anonymous browser session. Players choose an available name and portrait. The organizer registers through a separate secret link in the lobby. A separate read-only link opens the TV view. Only the player link belongs in the QR code.
 
-Reopen the player link in the same regular browser profile and on the same site to resume. Avoid private browsing and clearing site data. The [recovery requirements](knowledge/02_goals_and_requirements.md#registration-and-roles) cover organizer-approved player recovery and a reusable organizer link. Anyone with that secret link can claim control once recovery is enabled. See [current status](knowledge/04_current_status.md#engineering) for availability.
+Reopen the player link in the same regular browser profile and on the same site to resume. Avoid private browsing and clearing site data. If access is lost, select “Я уже участвую” and request the existing profile. The request stays pending until the organizer approves or declines it. Approval transfers access to the requesting session. The organizer can use the reusable private link and “Восстановить управление”. Anyone holding that link can take control. Keep it separate from the QR code. See [access and recovery](knowledge/05_database_and_rpc.md#access-and-recovery) for older tournaments.
 
 ## Public content
 

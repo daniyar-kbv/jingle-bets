@@ -2,7 +2,7 @@
 
 ## Engineering
 
-[Rum Pong](07_implementation_plan.md#2-rum-pong) is on main. [Internal Timer](07_implementation_plan.md#3-internal-timer) is in local development. The local build includes [lost-session recovery](05_database_and_rpc.md#access-and-recovery). Resolve absence after a timer starts before accepting this stage. Keep the functional screens provisional pending design approval. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices. See [status](04_current_status.md) and [later dependencies](07_implementation_plan.md#dependencies-by-stage).
+[Internal Timer](07_implementation_plan.md#3-internal-timer) and [lost-session recovery](05_database_and_rpc.md#access-and-recovery) are on main. [Card Roulette](07_implementation_plan.md#4-card-roulette) is next. Verify shared chip allocation, private counts, corrections and one settlement per confirmed result. Keep the functional screens provisional pending design approval. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices. See [status](04_current_status.md) and [later dependencies](07_implementation_plan.md#dependencies-by-stage).
 
 ## Design
 

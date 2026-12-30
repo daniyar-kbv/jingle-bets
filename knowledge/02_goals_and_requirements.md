@@ -110,6 +110,8 @@ The app assigns every active player automatically. The organizer cannot manually
 
 **Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award and absent players receive zero. If the winner is known before betting opens, skip betting. If a forfeit determines the winner while betting is open, immediately close betting and settle all confirmed bets on that result. If the forfeit is established after betting closes, settle locked bets normally. If nobody is available in a pair or trio, close the event without a winner, award no chips and refund all stakes. Confirming either decisive absence outcome starts and settles the event in one operation, including any bet settlement.
 
+For Internal Timer, resolve any absences before starting the duel. The event assumes contestants stay through all required attempts and tiebreaks. A connection failure during play calls for reconnection or a [technical restart](#connection-and-recovery). It does not decide the winner.
+
 | Available players in an assigned trio | Outcome |
 | --- | --- |
 | Three | Play the scheduled trio. |
