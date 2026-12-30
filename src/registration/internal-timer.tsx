@@ -265,7 +265,10 @@ export function TimerBroadcast({scene,title,portrait}:{scene:TVScene;title:strin
         </li>)}
       </ul>
     </DuelTvFrame>
-    case 'locked': return <DuelTvFrame title={title} phase="Ставки закрыты" facts={[`Ставок · ${scene.bets.length}`]}>
+    case 'locked': return <DuelTvFrame title={title} phase={scene.multiplier===null?'Проверка результата':'Ставки закрыты'}
+      facts={scene.multiplier===null
+        ? [`Ставок · ${scene.bets.length}`]
+        : ['Ожидаем старта',`Ставок · ${scene.bets.length}`,`Выплата ×${scene.multiplier}`]}>
       <DuelContestants contestants={scene.choices} bets={scene.bets} portrait={portrait}/>
     </DuelTvFrame>
     case 'timer': return <DuelTvFrame title={title}>

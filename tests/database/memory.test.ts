@@ -37,12 +37,15 @@ it.each([
   expect(JSON.stringify(await f.screen())).not.toContain('"stake"')
   expect((await f.screen()).current).toMatchObject({scene:'betting',award:80,multiplier:group.length})
   ok(await f.step(duel,'close_bets'))
-  expect((await f.screen()).current).toMatchObject({scene:'locked',bets:expect.arrayContaining([{bettor:expect.anything(),stake:20,pick_id:f.ids[1]}])})
+  expect((await f.screen()).current).toMatchObject({scene:'locked',multiplier:group.length,
+    choices:group.map(index=>({id:f.ids[index]})),bets:expect.arrayContaining([{bettor:expect.anything(),stake:20,pick_id:f.ids[1]}])})
   expect((await f.history(0,4))[0]).toMatchObject({reason:'stake',delta:-10})
   ok(await f.step(duel,'start'))
   const first=(await f.state()).control!.active_play as {starts:string}
   expect(group.map(i=>f.ids[i])).toContain(first.starts)
-  expect((await f.screen()).current).toMatchObject({scene:'duel',starts:first.starts,bets:expect.arrayContaining([expect.objectContaining({stake:20})])})
+  const playing=(await f.screen()).current
+  expect(playing).toMatchObject({scene:'duel',starts:first.starts,bets:expect.arrayContaining([expect.objectContaining({stake:20})])})
+  expect(playing).not.toHaveProperty('multiplier')
   expect(await f.send('submit_timer',{duel_id:duel,attempt_no:0,elapsed_cs:1500},1)).toEqual({ok:false,error:'attempt_expired'})
   expect(await f.step(duel,'restart_timer',{player_id:f.ids[1]})).toMatchObject({ok:false})
   expect(await f.step(duel,'start')).toEqual({ok:false,error:'wrong_phase'})
@@ -133,6 +136,28 @@ it('keeps the starter, trio and tickets frozen if a contestant withdraws after M
   expect((await f.state(1)).personal.screen).toBe('withdrawn')
 })
 
+it('uses the remaining pair for the locked TV multiplier and removes the refunded ticket',async()=>{
+  const f=fixture()
+  const [duel]=f.fixed([1,2,3])
+  ok(await f.step(duel,'advance'))
+  ok(await f.ticket(duel,4,1,20))
+  ok(await f.ticket(duel,5,3,30))
+  const open=(await f.screen()).current
+  expect(open).toMatchObject({scene:'betting',multiplier:3,confirmed:2})
+  expect(open).not.toHaveProperty('bets')
+  expect(JSON.stringify(open)).not.toContain(f.ids[5])
+  ok(await f.step(duel,'close_bets'))
+  ok(await f.step(duel,'availability',{available_ids:[f.ids[1],f.ids[2]],confirm_no_play:false}))
+  const locked=(await f.screen()).current
+  expect(locked).toMatchObject({scene:'locked',multiplier:2,
+    choices:expect.arrayContaining([{id:f.ids[1],nickname:'Игрок 2',avatar_key:'fox'},
+      {id:f.ids[2],nickname:'Игрок 3',avatar_key:'lion'}]),
+    bets:[{bettor:{id:f.ids[4]},pick_id:f.ids[1],stake:20}]})
+  expect(JSON.stringify(locked)).not.toContain(f.ids[3])
+  expect(JSON.stringify(locked)).not.toContain(f.ids[5])
+  expect(f.balancesNow()[5]).toBe(50)
+})
+
 it.each([false,true])('pays the Memory forfeit and preserves the effective multiplier (previous reduction=%s)',async reduced=>{
   const f=fixture()
   const [duel]=f.fixed([1,2,3])
@@ -144,6 +169,12 @@ it.each([false,true])('pays the Memory forfeit and preserves the effective multi
   expect(f.balancesNow()).toEqual([reduced?70:90,130,50,50,reduced?50:20,50])
   const result=(await f.state()).control!.undoable!.result_id
   ok(await f.progress('undo_result',{result_id:result}))
+  expect((await f.state()).control).toMatchObject({duel_status:'review',active_play:null,draft:{type:'forfeit'}})
+  const review=(await f.screen()).current
+  expect(review).toMatchObject({scene:'locked',multiplier:null,
+    choices:expect.arrayContaining([expect.objectContaining({id:f.ids[1]}),expect.objectContaining({id:f.ids[2]}),
+      expect.objectContaining({id:f.ids[3]})]),bets:expect.arrayContaining([{bettor:expect.objectContaining({id:f.ids[0]}),
+      pick_id:f.ids[1],stake:20}])})
   ok(await f.step(duel,'availability',{available_ids:[f.ids[1]],confirm_no_play:true}))
   expect(f.balancesNow()).toEqual([reduced?70:90,130,50,50,reduced?50:20,50])
 })
@@ -159,7 +190,7 @@ it('refunds a fully absent Memory group without exposing undelivered stakes duri
   const result=(await f.state()).control!.undoable!.result_id
   ok(await f.progress('undo_result',{result_id:result}))
   expect(f.balancesNow()[4]).toBe(20)
-  expect((await f.screen()).current).toMatchObject({scene:'locked',bets:[]})
+  expect((await f.screen()).current).toMatchObject({scene:'locked',multiplier:null,bets:[]})
   expect(await f.history(0,4)).toMatchObject([{seq:1,reason:'entry'}])
   ok(await f.step(duel,'availability',{available_ids:[],confirm_no_play:true}))
   expect(f.balancesNow()).toEqual(Array(6).fill(50))

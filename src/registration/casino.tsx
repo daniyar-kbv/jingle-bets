@@ -60,6 +60,7 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
 
   return <section className={`${styles.holdemSheet} ${layout.sheet}`} aria-label="Ведомость фишек">
     <h2>{stage==='issued'?'Выдача фишек':'Ведомость фишек'}</h2>
+    {stage==='issued'&&<p>Всего к выдаче · {issued}</p>}
     {stage==='issued'&&control.shortage&&<p role="alert">Не хватает фишек для точной выдачи. Обменяйте фишки вручную.</p>}
     {holdem&&first&&(stage==='issued'||stage==='playing')&&<p>Первый ход в первой раздаче · {first.nickname}</p>}
     {holdem&&stage==='playing'&&<HoldemPotAction players={dealt} disabled={disabled}/>}
@@ -68,28 +69,21 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
     {checking&&holdem&&incomplete===0&&sum!==issued&&<p role="alert">
       Собранная сумма не совпадает с выданной. Проверьте стопки и досрочный сбор.
     </p>}
-    <table className={checking?styles.holdemCounts:undefined}>
-      <thead><tr><th scope="col">Игрок</th><th scope="col">Выдано</th>
-        {stage==='issued'&&control.allocation&&<th scope="col">Номиналы</th>}
+    <table className={checking?styles.holdemCounts:stage==='issued'?layout.issue:undefined}>
+      <thead><tr><th scope="col">Игрок</th><th scope="col">{stage==='issued'?'К выдаче':'Выдано'}</th>
         {checking&&<><th scope="col">Итог</th><th scope="col">Изменение</th></>}
       </tr></thead>
       <tbody>{sheet.map(row=>{
         const face=faces.get(row.player_id)
         const name=face?.nickname??'Игрок'
         const early=stage!=='review'&&face?.status==='withdrawn'&&!row.early
-        const allocation=control.allocation?.[row.player_id]
         const controls=collecting||early||row.early
         return <Fragment key={row.player_id}>
           <tr><th scope="row">{name}</th><td>{row.opening}</td>
-            {stage==='issued'&&control.allocation&&<td className={layout.denominations}>
-              {Object.entries(allocation??{}).map(([denom,count],index)=><Fragment key={denom}>
-                {index>0&&', '}<span>{denom} × {count}</span>
-              </Fragment>)}
-            </td>}
             {checking&&<><td className={row.value===null?styles.holdemPending:undefined}>{row.value??'Ожидается'}</td>
               <td data-change={row.value===null?undefined:Math.sign(row.value-row.opening)}>{row.value===null?'':amount(row.value-row.opening)}</td></>}
           </tr>
-          {controls&&<tr><td colSpan={checking?4:stage==='issued'&&control.allocation?3:2}>
+          {controls&&<tr><td colSpan={checking?4:2}>
             <div className={styles.actions}>
               {row.early&&<span>Собрано досрочно · {row.value}</span>}
               {collecting&&<>

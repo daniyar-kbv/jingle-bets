@@ -147,25 +147,23 @@ describe('registration and lobby', () => {
     expect(within(sheet).getByRole('button',{name:'Сохранить подсчёт'})).toHaveProperty('disabled',false)
   })
 
-  it('keeps all 16 issuing rows and their Hold’em denominations in the same compact sheet',async()=>{
+  it.each(['holdem','blackjack','card_roulette'] as const)('shows only the total and each opening amount when issuing %s chips',async game=>{
     const members=Array.from({length:16},(_,index)=>({...player,id:`holdem-${index}`,
       nickname:`ИспытательЩЩЩЩ${String(index+1).padStart(2,'0')}`}))
-    const {api}=phone({...lobby,phase:'running',game:'holdem',game_id:'poker',status:'playing',
+    const {api}=phone({...lobby,phase:'running',game,game_id:'casino',status:'playing',
       personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,casino_stage:'issued',
         roster:members.map(person=>({...person,status:'active',visible_balance:50})),
-        count_sheet:members.map(person=>({player_id:person.id,opening:50,value:null,version:0,checked:false,early:false,corrected:false})),
-        allocation:Object.fromEntries(members.map(person=>[person.id,{5:2,10:2,20:1}]))}})
+        count_sheet:members.map((person,i)=>({player_id:person.id,opening:i===0?10:50,value:null,version:0,checked:false,early:false,corrected:false})),
+        allocation:Object.fromEntries(members.map((person,i)=>[person.id,i===0?{5:2}:{5:2,10:2,20:1}]))}})
     render(<Phone api={api}/>)
     const sheet=await screen.findByRole('region',{name:'Ведомость фишек'})
     expect(sheet.classList.contains(styles.holdemSheet)).toBe(true)
-    expect(within(sheet).getAllByRole('columnheader').map(head=>head.textContent)).toEqual(['Игрок','Выдано','Номиналы'])
+    expect(within(sheet).getAllByRole('columnheader').map(head=>head.textContent)).toEqual(['Игрок','К выдаче'])
+    expect(within(sheet).getByText('Всего к выдаче · 760')).toBeTruthy()
+    expect(sheet.textContent).not.toMatch(/Номиналы|×/)
     const rows=within(sheet).getAllByRole('rowheader')
     expect(rows.map(row=>row.textContent)).toEqual(members.map(person=>person.nickname))
-    for(const row of rows) {
-      const [opening,allocation]=within(row.closest('tr')!).getAllByRole('cell')
-      expect([opening.textContent,allocation.textContent]).toEqual(['50','5 × 2, 10 × 2, 20 × 1'])
-      expect(Array.from(allocation.children,group=>group.textContent)).toEqual(['5 × 2','10 × 2','20 × 1'])
-    }
+    expect(rows.map(row=>within(row.closest('tr')!).getByRole('cell').textContent)).toEqual(['10',...Array(15).fill('50')])
   })
 
   it('shows Hold’em rules and the ranked hands on the read-only TV',async()=>{
@@ -691,7 +689,7 @@ describe('registration and lobby', () => {
     const contestants=[player,b,c]
     const bettors=Array.from({length:12},(_,i)=>({...player,id:`fan-${i}`,nickname:`ОченьДлинноеИмяБолельщика${i+1}`}))
     const bets=bettors.map(bettor=>({bettor,pick_id:player.id,stake:20 as const}))
-    const current:TVView['current']=stage==='locked'?{scene:'locked',choices:contestants,bets}
+    const current:TVView['current']=stage==='locked'?{scene:'locked',choices:contestants,bets,multiplier:3}
       :{scene:'duel',contestants,starts:b.id,matches:[],bets}
     const tv:TVView={game:stage==='locked'?'air_hockey':'memory',at:new Date().toISOString(),rules_until:null,next:null,current}
     render(<Television api={{state:async()=>tv,watch:()=>()=>undefined}}/>)
@@ -803,8 +801,8 @@ describe('registration and lobby', () => {
     render(<Phone api={api}/>)
     fireEvent.click(await screen.findByRole('button',{name:'Выдать фишки'}))
     expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'issue_chips',game_id:'blackjack'}))
-    expect(await screen.findByText('10 × 3')).toBeTruthy()
-    expect(screen.getByText('20 × 1')).toBeTruthy()
+    expect(await screen.findByText('Всего к выдаче · 50')).toBeTruthy()
+    expect(screen.getByRole('cell').textContent).toBe('50')
     fireEvent.click(screen.getByRole('button',{name:'Начать Блэкджек'}))
     expect(api.casino).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'play',game_id:'blackjack'}))
   })
@@ -1436,7 +1434,7 @@ describe('registration and lobby', () => {
     const spectator={...player,id:'spectator',nickname:'Не раскрывать зрителя'}
     const view:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,
       current:{scene:'betting',choices,confirmed:1,award:40,multiplier:2},
-      next:{scene:'locked',choices,bets:[{bettor:spectator,pick_id:player.id,stake:20}]}}
+      next:{scene:'locked',choices,multiplier:2,bets:[{bettor:spectator,pick_id:player.id,stake:20}]}}
     render(<Television api={{state:async()=>view,watch:()=>()=>undefined}}/>)
     expect(await screen.findByRole('heading',{name:'Воздушный хоккей'})).toBeTruthy()
     expect(screen.getByText('Ставки открыты')).toBeTruthy()
@@ -1464,9 +1462,12 @@ describe('registration and lobby', () => {
       pick_id:contestants[i].id,stake:(j%2?10:20) as 10|20,
     })))
     const view:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,
-      current:{scene:'locked',choices:contestants,bets:groups.flat()}}
+      current:{scene:'locked',choices:contestants,multiplier:contestants.length===3?3:2,bets:groups.flat()}}
     render(<Television api={{state:async()=>view,watch:()=>()=>undefined}}/>)
     await screen.findByRole('heading',{name:'Воздушный хоккей'})
+    expect(screen.getByText('Ожидаем старта')).toBeTruthy()
+    expect(screen.getByText(`Выплата ×${contestants.length}`)).toBeTruthy()
+    expect(screen.queryByText('Проверка результата')).toBeNull()
     for (const [i,contestant] of contestants.entries()) {
       const list=screen.getByRole('list',{name:`Ставки на ${contestant.nickname}`})
       expect(list.closest('section')?.style.getPropertyValue('--ticket-columns')).toBe(String(columns[i]))
@@ -1477,6 +1478,35 @@ describe('registration and lobby', () => {
         expect(within(row).getByText(String(groups[i][j].stake))).toBeTruthy()
       }
     }
+  })
+
+  it('shows technical review without guessing a multiplier from the original trio',async()=>{
+    const choices=[player,{...player,id:'b',nickname:'Второй'},{...player,id:'c',nickname:'Третий'}]
+    const bettor={...player,id:'fan',nickname:'Зритель'}
+    const view:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,
+      current:{scene:'locked',choices,multiplier:null,bets:[{bettor,pick_id:player.id,stake:10}]}}
+    render(<Television api={{state:async()=>view,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByRole('heading',{name:'Проверка результата'})).toBeTruthy()
+    expect(screen.queryByText(/Ожидаем старта|Выплата ×/)).toBeNull()
+    expect(screen.getByText('Ставок · 1')).toBeTruthy()
+    expect(screen.getByText(bettor.nickname)).toBeTruthy()
+    expect(screen.getByText('Третий')).toBeTruthy()
+  })
+
+  it('requires an explicit locked TV multiplier or null for review in either scene',async()=>{
+    const locked={scene:'locked',choices:[player,{...player,id:'b'}],bets:[]}
+    const view={game:'memory',at:new Date().toISOString(),rules_until:null,
+      current:{...locked,multiplier:2},next:{...locked,multiplier:null as unknown}}
+    const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>new Response(
+      JSON.stringify({ok:true,data:view}),{headers:{'Content-Type':'application/json'}}))
+    try {
+      const api=tvApi('http://localhost:54821','test-key',tournament,'synthetic-invite')
+      await expect(api.state()).resolves.toEqual(view)
+      for(const invalid of [undefined,0,1,4,'2',false]){
+        view.next.multiplier=invalid
+        await expect(api.state()).rejects.toThrow('Invalid RPC response')
+      }
+    } finally { fetch.mockRestore() }
   })
 
   it('shows a locked personal ticket with the original pick and possible payout without allowing changes',async()=>{

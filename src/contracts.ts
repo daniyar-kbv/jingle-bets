@@ -313,7 +313,7 @@ export type TVScene =
       award: Chips
       multiplier: 2 | 3
     }
-  | { scene: 'locked'; bets: PublicBet[]; choices: Face[] }
+  | { scene: 'locked'; bets: PublicBet[]; choices: Face[]; multiplier: 2 | 3 | null }
   | { scene: 'timer'; contestants: Face[]; target_s: number }
   | { scene: 'timer_results'; readings: { player: Face; elapsed_cs: number; error_cs: number }[] }
   | {

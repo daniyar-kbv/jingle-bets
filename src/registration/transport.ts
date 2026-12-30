@@ -136,6 +136,7 @@ function tvScene(scene: unknown): scene is TVScene {
     case 'betting': return Array.isArray(scene.choices) && scene.choices.every(choice=>face(choice) && integer(choice.balance))
       && integer(scene.confirmed) && integer(scene.award) && (scene.multiplier===2 || scene.multiplier===3)
     case 'locked': return Array.isArray(scene.choices) && scene.choices.every(face) && Array.isArray(scene.bets) && scene.bets.every(publicBet)
+      && (scene.multiplier===2 || scene.multiplier===3 || scene.multiplier===null)
     case 'timer': return Array.isArray(scene.contestants) && scene.contestants.every(face) && integer(scene.target_s)
     case 'timer_results': return Array.isArray(scene.readings) && scene.readings.every(row=>record(row)&&face(row.player)
       && integer(row.elapsed_cs) && integer(row.error_cs))
