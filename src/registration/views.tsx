@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, CircleAlert, Clock, Info, WifiOff } from 'lucide-react'
+import { Check, CircleAlert, Clock, Info, LockKeyhole, WifiOff } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import type { Ack, Control, Face, Failure, HistoryItem, MyView, Reply, TVScene, Writes } from '../contracts'
 import { RejectedRead, type PlayerApi, type TvApi } from './api'
@@ -47,6 +47,7 @@ type Movement = Writes['manage_player']['action']
 type RosterPlayer = Control['roster'][number]
 type Operation = () => Promise<Reply<Ack>>
 type PendingOperation = { run:Operation; firstReveal:boolean }
+type Progress = 'profile' | 'retry' | BetAction['action']
 type RecoveryChoice =
   | {action:'request';player_id:string}
   | {action:'host';host_invite:string}
@@ -60,8 +61,9 @@ function Avatar({ avatarKey }: { avatarKey: string }) {
 }
 
 function ProfileForm({
-  editing, me, taken, onSubmit, disabled, late, onCancel,
+  editing, me, taken, onSubmit, disabled, late, onCancel, saving,
 }: {
+  saving: boolean
   editing?: boolean
   me?: Face
   taken: string[]
@@ -96,22 +98,24 @@ function ProfileForm({
               disabled={unavailable(key)} onChange={() => setChosen(key)} />
             <span>
               <Avatar avatarKey={key} />
-              {chosen === key && <Check aria-hidden="true" size={16} className={styles.selectionMark}/>}
+              {unavailable(key) ? <LockKeyhole aria-hidden="true" size={20} className={styles.occupiedMark}/>
+                : chosen === key && <Check aria-hidden="true" size={20} className={styles.selectionMark}/>}
             </span>
           </label>
         ))}
       </div>
     </fieldset>
     <div className={styles.actions}>
-      <button className={styles.primary} disabled={disabled || !nickname.trim() || !chosen || unavailable(chosen)}>
-        {editing ? 'Сохранить' : late ? 'Отправить заявку' : 'Вступить'}
+      <button className={styles.primary} aria-live="polite" disabled={disabled || !nickname.trim() || !chosen || unavailable(chosen)}>
+        {saving ? (editing ? 'Сохраняем…' : 'Отправляем…') : editing ? 'Сохранить' : late ? 'Отправить заявку' : 'Вступить'}
       </button>
       {onCancel && <button type="button" onClick={onCancel}>Отмена</button>}
     </div>
   </form>
 }
 
-function ConnectionNotice({ status, error, retry }: {
+function ConnectionNotice({ status, error, retry, hasData }: {
+  hasData: boolean
   status: 'loading' | 'ready' | 'stale'
   error: unknown
   retry: () => void
@@ -122,7 +126,8 @@ function ConnectionNotice({ status, error, retry }: {
     <CircleAlert aria-hidden="true" size={20}/>{messages[error.code]}
   </p>
   return <div className={`${styles.notice} ${styles.connectionCard}`}>
-    <p role="status"><WifiOff aria-hidden="true" size={20}/>Нет связи. Показаны последние доступные данные.</p>
+    <p role="status"><WifiOff aria-hidden="true" size={20}/>
+      {hasData ? 'Нет связи. Данные могут устареть.' : 'Не удалось загрузить турнир.'}</p>
     <button type="button" onClick={retry}>Обновить</button>
   </div>
 }
@@ -265,6 +270,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   const [history, setHistory] = useState<{ player: Face; source: 'personal' | 'roster' } | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<Progress>()
   const [uncertain, setUncertain] = useState<PendingOperation | null>(null)
   const issuing = useRef(false)
   const personal = value?.personal
@@ -303,10 +309,13 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     }
   }, [control, refresh, status, value])
 
-  async function execute(operation: Operation, after?: () => void, firstReveal=false) {
+  async function execute(operation: Operation, {after, firstReveal=false, feedback}: {
+    after?: () => void; firstReveal?: boolean; feedback?: Progress
+  } = {}) {
     if (issuing.current || status !== 'ready' || !navigator.onLine) return
     issuing.current = true
     setBusy(true)
+    const delay = feedback && window.setTimeout(() => setProgress(feedback), 300)
     setFailure(null)
     try {
       const result = await operation()
@@ -318,6 +327,8 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       setUncertain({run:operation,firstReveal})
       await reconnect()
     } finally {
+      window.clearTimeout(delay)
+      setProgress(undefined)
       issuing.current = false
       setBusy(false)
     }
@@ -328,10 +339,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     const base = { tournament_id: value.tournament_id, operation_id: crypto.randomUUID(), ...fields }
     if (personal?.screen === 'lobby') {
       const request = { ...base, profile_version: personal.profile_version }
-      void execute(() => api.edit(request), () => setEditing(false))
+      void execute(() => api.edit(request), {after: () => setEditing(false), feedback:'profile'})
     } else {
       const request = { ...base, ...(hostInvite ? { host_invite: hostInvite } : {}) }
-      void execute(() => api.join(request))
+      void execute(() => api.join(request), {feedback:'profile'})
     }
   }
 
@@ -375,7 +386,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   function bet(fields: BetAction) {
     if (!value || disabled) return
     const request={...fields,tournament_id:value.tournament_id,operation_id:crypto.randomUUID()}
-    void execute(()=>api.bet(request))
+    void execute(()=>api.bet(request), {feedback:fields.action})
   }
 
   function count(fields: CountAction) {
@@ -395,7 +406,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     if (!value || !control || disabled) return
     const request={...fields,tournament_id:value.tournament_id,operation_id:crypto.randomUUID(),
       control_version:control.control_version}
-    void execute(()=>api.award(request),undefined,fields.action==='reveal'&&fields.place===1)
+    void execute(()=>api.award(request), {firstReveal:fields.action==='reveal'&&fields.place===1})
   }
 
   function recover(fields: RecoveryChoice) {
@@ -428,16 +439,20 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
 
   return <main className={styles.phone} data-running={running||undefined} data-close-bets={closingBetWindow ? 'true' : undefined}>
     {!openBetForm && <h1 className={styles.phoneLogo}><Logo variant="compact"/></h1>}
-    <ConnectionNotice status={status} error={error} retry={() => { void reconnect() }} />
-    {failure && <p role="alert">{messages[failure]}</p>}
-    {retry && <div className={styles.notice}>
-      <p>Ответ не получен. Запрос можно повторить.</p>
-      <button type="button" disabled={status !== 'ready' || busy}
-        onClick={() => { void execute(retry.run, () => setEditing(false), retry.firstReveal) }}>Повторить запрос</button>
-    </div>}
+    {(status !== 'ready' || failure || retry) && <aside className={styles.feedback} aria-label="Состояние турнира">
+      {status !== 'ready'
+        ? <ConnectionNotice status={status} error={error} hasData={!!value} retry={() => { void reconnect() }}/>
+        : retry ? <div className={styles.connectionCard}>
+          <p role="status"><CircleAlert aria-hidden="true" size={20}/>Ответ не получен.</p>
+          <button type="button" disabled={busy} aria-live="polite"
+            onClick={() => { void execute(retry.run, {after:() => setEditing(false), firstReveal:retry.firstReveal, feedback:'retry'}) }}>
+            {progress==='retry' ? 'Повторяем…' : 'Повторить запрос'}</button>
+        </div> : failure && <p role="alert" className={styles.connectionMessage}>
+          <CircleAlert aria-hidden="true" size={20}/>{messages[failure]}</p>}
+    </aside>}
     {personal?.screen === 'join' && value && (value.phase === 'lobby' || value.phase === 'running')
       && !(hostInvite && value.recovery?.organizer_registered) && !value.recovery?.pending_player_id &&
-      <ProfileForm taken={personal.taken_avatars} disabled={disabled} late={value.phase === 'running'} onSubmit={profile} />}
+      <ProfileForm taken={personal.taken_avatars} saving={progress==='profile'} disabled={disabled} late={value.phase === 'running'} onSubmit={profile} />}
     {personal?.screen === 'join' && value?.phase === 'finished' && <p>Регистрация закрыта.</p>}
     {value?.recovery && <AccessRecovery options={value.recovery} hostInvite={hostInvite} disabled={disabled} submit={recover}/>}
     {me && <div className={`${styles.identity} ${styles.personalIdentity}`}>
@@ -449,7 +464,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       </button>}
     </div>}
     {personal?.screen === 'lobby' && <>
-      {editing ? <ProfileForm editing me={personal.me} taken={personal.taken_avatars}
+      {editing ? <ProfileForm editing me={personal.me} taken={personal.taken_avatars} saving={progress==='profile'}
         onSubmit={profile} disabled={disabled} onCancel={() => setEditing(false)} />
         : <button type="button" disabled={disabled} onClick={() => setEditing(true)}>Изменить профиль</button>}
       <p>Ожидаем начала турнира.</p>
@@ -462,6 +477,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     {task?.kind === 'bet' && balance !== undefined &&
       <SpectatorBet key={`${task.duel_id}:${task.window_no}:${task.version}`} task={task} balance={balance}
         title={value?.game ? gameNames[value.game] : 'Ставка на дуэль'}
+        pending={progress==='set'||progress==='cancel'?progress:undefined}
         disabled={disabled} write={bet} portrait={person=><Avatar avatarKey={person.avatar_key}/>}/>}
     {task?.kind === 'timer' && value && me && <Stopwatch key={`${value.tournament_id}:${me.id}:${task.duel_id}:${task.attempt_no}`}
       task={task} enabled={!disabled} online={status==='ready'} tournament={value.tournament_id} playerId={me.id}
@@ -488,7 +504,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
       primaryAction={closingBetWindow
         ? <button className={`${styles.primary} ${styles.closeBets}`} type="button" disabled={disabled}
-            onClick={()=>duel({...closingBetWindow,action:'close_bets'})}>Закрыть ставки</button>
+            onClick={()=>duel({...closingBetWindow,action:'close_bets'})}>
+            <LockKeyhole aria-hidden="true" size={20}/>
+            <span>Закрыть ставки{control.response && <> · {control.response.confirmed}/{control.response.eligible}</>}</span>
+          </button>
         : running && !embargo && duelGame ? <div ref={setDuelActionSlot} data-duel-action-slot/>
         : casinoGame&&<CasinoNextAction view={value} disabled={disabled}
             issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
@@ -555,7 +574,7 @@ export function Television({ api }: { api: TvApi }) {
   const link = lobby ? registrationLink(lobby.registration_url) : null
   return <main className={styles.tv}>
     {!scene && <h1 className={styles.phoneLogo}><Logo/></h1>}
-    <ConnectionNotice status={status} error={error} retry={() => { void reconnect() }} />
+    <ConnectionNotice status={status} error={error} hasData={!!value} retry={() => { void reconnect() }} />
     {lobby && <LobbyBroadcast scene={lobby} link={link}/>}
     {scene?.scene==='awards' && value && <AwardsBroadcast scene={scene} at={value.at} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
     {scene?.scene==='duel' && value?.game==='memory' && <MemoryBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}

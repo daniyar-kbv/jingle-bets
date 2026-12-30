@@ -57,6 +57,17 @@ function assertPinned(button: HTMLElement, container: HTMLElement) {
 }
 
 describe('primary organizer actions',()=>{
+  it.each([0,8,14])('keeps closing distinct and enabled with %i of 14 responses', async confirmed=>{
+    const {api,container}=mount(snapshot('internal_timer',{duel_status:'betting_open',
+      response:{confirmed,eligible:14,outstanding:[]}}))
+    const close=await screen.findByRole('button',{name:`Закрыть ставки · ${confirmed}/14`})
+    assertPinned(close,container)
+    expect(close.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    fireEvent.click(close)
+    expect(api.duel).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'close_bets'}))
+    expect(api.bet).not.toHaveBeenCalled()
+  })
+
   it('reuses the betting footer for start and a tied Hockey round, leaving undo in the flow',async()=>{
     const open=snapshot('air_hockey',{duel_status:'betting_open'})
     const {api,container,refresh}=mount({...open,personal:{screen:'playing',me:faces[0],balance:50,task:{

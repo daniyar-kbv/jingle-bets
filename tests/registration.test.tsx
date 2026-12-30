@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import type { Control, Face, GameStates, MyView, TVView } from '../src/contracts'
 import type { Connection, PlayerApi } from '../src/registration/api'
 import { Phone, Television } from '../src/registration/views'
@@ -81,6 +82,90 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it.each(['phone','TV'])('distinguishes an initial outage from a stale snapshot on %s and recovers',async surface=>{
+    const first = new Error('offline')
+    const ready:TVView = {at:new Date().toISOString(),game:null,rules_until:null,next:null,
+      current:{scene:'lobby',players:[player],registration_url:'/?tournament='+tournament}}
+    let interrupt!:()=>void
+    const watch:PlayerApi['watch']=(_,connection)=>{
+      interrupt=()=>connection('interrupted')
+      return ()=>{}
+    }
+    if(surface==='phone'){
+      const {api}=phone(lobby)
+      api.state.mockRejectedValueOnce(first)
+      render(<Phone api={{...api,watch}}/>)
+    }else{
+      render(<Television api={{state:vi.fn().mockRejectedValueOnce(first).mockResolvedValue(ready),watch}}/>)
+    }
+    expect(await screen.findByText('Не удалось загрузить турнир.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:'Обновить'}))
+    await screen.findByText(player.nickname)
+    act(interrupt)
+    expect(screen.getByText(player.nickname)).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toContain('Нет связи')
+    fireEvent.click(screen.getByRole('button',{name:'Обновить'}))
+    await waitFor(()=>expect(screen.queryByRole('status')).toBeNull())
+  })
+
+  it('shows a branded loading status before the application script runs', () => {
+    const page = new DOMParser().parseFromString(readFileSync('index.html','utf8'), 'text/html')
+    const splash = page.querySelector('#root [role="status"]')
+    expect(splash?.textContent).toContain('Загрузка…')
+    expect(splash?.querySelector('img')?.alt).toBe('Jingle Bets')
+  })
+
+  it('delays progress for slow profile saves, suppresses repeat submits and restores the draft on rejection', async () => {
+    const {api} = phone(lobby)
+    let finish!: (result:Awaited<ReturnType<PlayerApi['edit']>>) => void
+    api.edit.mockReturnValueOnce(new Promise(resolve=>{ finish=resolve }))
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Изменить профиль'}))
+    const button = screen.getByRole('button',{name:'Сохранить'})
+    fireEvent.change(screen.getByRole('textbox'), {target:{value:'Пихта'}})
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(button)
+      fireEvent.submit(button.closest('form')!)
+      expect(api.edit).toHaveBeenCalledTimes(1)
+      act(()=>vi.advanceTimersByTime(299))
+      expect(button.textContent).toBe('Сохранить')
+      act(()=>vi.advanceTimersByTime(1))
+      expect(button.textContent).toBe('Сохраняем…')
+      expect(button).toHaveProperty('disabled',true)
+      await act(async()=>finish({ok:false,error:'name_taken'}))
+      expect(button.textContent).toBe('Сохранить')
+      expect(button).toHaveProperty('disabled',false)
+      expect(screen.getByRole('textbox')).toHaveProperty('value','Пихта')
+      expect(screen.getByRole('alert').textContent).toContain('занято')
+      expect(screen.getByRole('alert').closest('aside')).toBeTruthy()
+    } finally { vi.useRealTimers() }
+  })
+
+  it('marks only the pending bet and clears progress even after a lost reply',async()=>{
+    const choices=[player,{...player,id:'other',nickname:'Второй'}]
+    const {api}=phone({...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'bet',duel_id:'duel',window_no:1,version:0,
+        editable:true,ticket:null,choices,stakes:[10,20]}}})
+    let loseReply!: () => void
+    api.bet.mockReturnValueOnce(new Promise((_,reject)=>{ loseReply=()=>reject(new Error('connection lost')) }))
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Второй'}))
+    fireEvent.click(screen.getByRole('button',{name:'20'}))
+    const submit = screen.getByRole('button',{name:/Подтвердить ставку/})
+    fireEvent.click(submit)
+    fireEvent.click(submit)
+    expect(api.bet).toHaveBeenCalledTimes(1)
+    expect(await screen.findByRole('button',{name:'Отправляем…'})).toBe(submit)
+    await act(async()=>loseReply())
+    expect(submit.textContent).toContain('Подтвердить ставку')
+    const retry=screen.getByRole('button',{name:'Повторить запрос'})
+    expect(retry.closest('aside')).toBeTruthy()
+    fireEvent.click(retry)
+    await waitFor(()=>expect(submit).toHaveProperty('disabled',false))
+    expect(api.bet.mock.calls[1]).toEqual(api.bet.mock.calls[0])
+  })
+
   it('offers Hold’em chip issue from its introduction and the physical pot tool during play',async()=>{
     const intro:MyView={...lobby,phase:'running',game:'holdem',game_id:'poker',status:'intro',
       personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_skip:true}}
@@ -497,7 +582,7 @@ describe('registration and lobby', () => {
     fireEvent.click(screen.getByRole('button',{name:'Кто ещё не поставил'}))
     const list=screen.getByRole('list',{name:'Ещё не поставили'})
     expect(within(list).getAllByRole('listitem')).toHaveLength(14)
-    const close=screen.getByRole('button',{name:'Закрыть ставки'})
+    const close=screen.getByRole('button',{name:'Закрыть ставки · 0/14'})
     expect(list.contains(close)).toBe(false)
     expect(close.closest('footer')).toBeTruthy()
     expect(close.classList.contains(styles.closeBets)).toBe(true)
@@ -1065,7 +1150,7 @@ describe('registration and lobby', () => {
     const {api} = phone(base)
     api.state.mockResolvedValueOnce(base).mockResolvedValue({...base,control:{...base.control!,duel_status:'locked'}})
     render(<Phone api={api}/>)
-    const close = await screen.findByRole('button',{name:'Закрыть ставки'})
+    const close = await screen.findByRole('button',{name:'Закрыть ставки · 0/13'})
     expect(screen.queryByRole('button',{name:'Начать дуэль'})).toBeNull()
     fireEvent.click(close)
     expect(await screen.findByRole('button',{name:'Начать дуэль'})).toBeTruthy()
@@ -1261,6 +1346,7 @@ describe('registration and lobby', () => {
     }
     render(<Television api={{ state: async () => view, watch: () => () => undefined }} />)
     expect(await screen.findByRole('heading', { name: 'Турнирная таблица' })).toBeTruthy()
+    expect(screen.getByText('Фишки · Изменение · Место')).toBeTruthy()
     expect(screen.getByText(player.nickname)).toBeTruthy()
     expect(screen.queryAllByRole('button')).toEqual([])
   })
@@ -1304,6 +1390,11 @@ describe('registration and lobby', () => {
       expect(portrait.closest('[aria-hidden="true"]')).toBeTruthy()
     }
     const bear=within(avatars).getByRole('radio',{name:'Медведь'}) as HTMLInputElement
+    if (!editing) {
+      const taken=within(avatars).getByRole('radio',{name:'Лиса'})
+      expect(taken.closest('label')?.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+      expect(bear.closest('label')?.querySelector('svg')).toBeNull()
+    }
     expect(bear.checked).toBe(editing)
     fireEvent.click(bear.closest('label')!.querySelector('img')!)
     expect(bear.checked).toBe(true)

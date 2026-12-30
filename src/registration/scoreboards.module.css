@@ -87,7 +87,15 @@ main section.controls {
   font: 700 48px/58px var(--serif);
 }
 .ranking { grid-template-rows: 136px auto; align-content: start; gap: 0; }
-.ranking h2 { padding: 32px 0 0 9px; }
+.rankingHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 32px 8px 0 9px;
+}
+.rankingHeader p { color: var(--secondary-text); font: 600 24px/30px system-ui,sans-serif; }
 .columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
 .columns ol, .lineup ul, .payouts, .podium {
   display: grid;

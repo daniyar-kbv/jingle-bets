@@ -236,7 +236,10 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
     case 'standings': {
       const split = Math.ceil(scene.rows.length / 2)
       return <section className={layout.ranking}>
-        <h2>Турнирная таблица</h2>
+        <header className={layout.rankingHeader}>
+          <h2>Турнирная таблица</h2>
+          <p>Фишки · Изменение · Место</p>
+        </header>
         <div className={layout.columns}>
           {[scene.rows.slice(0, split), scene.rows.slice(split)].map((rows, index) => <ol key={index} start={index * split + 1}>
             {rows.map(row => <li key={row.id}>

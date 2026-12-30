@@ -87,7 +87,8 @@ export function Stopwatch({task, enabled, online, tournament, playerId, stop, re
   </section>
 }
 
-export function SpectatorBet({task,balance,title,disabled,write,portrait}:{
+export function SpectatorBet({task,balance,title,disabled,write,portrait,pending}:{
+  pending?: BetAction['action']
   task:Extract<MyTask,{kind:'bet'}>; balance:number; title:string; disabled:boolean
   write:(action:BetAction)=>void; portrait:(face:Face)=>ReactNode
 }) {
@@ -139,11 +140,12 @@ export function SpectatorBet({task,balance,title,disabled,write,portrait}:{
         <div><dt>Выплата со ставкой</dt><dd>{stake*multiplier}</dd></div>
       </dl>}
       <div className={styles.betActions}>
-        <button type="button" className={styles.primary} disabled={!editable||!stake||!task.choices.some(face=>face.id===pick)}
+        <button type="button" aria-live="polite" className={styles.primary} disabled={!editable||!stake||!task.choices.some(face=>face.id===pick)}
           onClick={()=>{if(stake) write({...request,action:'set',pick_id:pick,stake})}}>
-          {task.ticket?'Подтвердить изменение':'Подтвердить ставку'}{stake? ` · ${stake}`:''}
+          {pending==='set'?'Отправляем…':<>{task.ticket?'Подтвердить изменение':'Подтвердить ставку'}{stake? ` · ${stake}`:''}</>}
         </button>
-        {task.ticket && <button type="button" disabled={!editable} onClick={()=>write({...request,action:'cancel'})}>Отменить ставку</button>}
+        {task.ticket && <button type="button" aria-live="polite" disabled={!editable} onClick={()=>write({...request,action:'cancel'})}>
+          {pending==='cancel'?'Отменяем…':'Отменить ставку'}</button>}
       </div>
     </>}
   </section>
