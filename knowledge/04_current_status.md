@@ -24,6 +24,8 @@ The development server uses local portraits. The build excludes the original art
 
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
-The owner approved the [grid and component dimensions](03_decisions.md#2026-12-30---grid-and-component-dimensions), [palette](03_decisions.md#2026-12-30---approved-palette) and [typography baseline](03_decisions.md#2026-12-30---typography-baseline). Final component and action hierarchy review is pending in the single-canvas Figma UI kit. Device testing is pending.
+The owner approved the [grid and component dimensions](03_decisions.md#2026-12-30---grid-and-component-dimensions), [palette](03_decisions.md#2026-12-30---approved-palette), [typography baseline](03_decisions.md#2026-12-30---typography-baseline) and full standings with 48 px padding on every edge. All 147 instances retained their component links. All 926 solid fills and strokes checked were bound to variables. No clipping was visible at the displayed sizes.
+
+The betting summaries, organizer controls and list rows use 464 px examples with fixed inner widths. The edit and cancel buttons alone require 334 px including their gap, exceeding the 328 px available on a 360 px phone. The organizer example groups closing bets and starting play under one heading even though only one applies at a time. TV rank and change text uses 19 / 26 without a shared text style. Narrow layouts and device readability remain unverified.
 
 The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.
