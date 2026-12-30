@@ -1,10 +1,10 @@
 # Current status
 
-**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack and Memory are on main. Air Hockey passed local functional checks and awaits approval to publish the code. Visual design continues.
+**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory and Air Hockey are on main. Bounce Pong passed local functional checks and awaits approval for code publication. Visual design continues.
 
 ## Engineering
 
-The [Bounce Pong rules](02_goals_and_requirements.md#game-rules) and documented contracts now use one 20-cup field and a 28-point target. The published `src/contracts.ts` still models separate inventories, an extra round and a pending reply. Align it when implementing Bounce Pong in stage 6.
+The local Bounce Pong implementation matches the [shared field rules](02_goals_and_requirements.md#game-rules) and [documented types](06_typescript_contracts.md). The published application at [Air Hockey](https://github.com/daniyar-kbv/jingle-bets/commit/667ca5e93487aafc0d7aa73dcb9046df79daf894) still has the earlier type and cannot start Bounce Pong.
 
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 
@@ -60,15 +60,25 @@ In the built-in browser, a three-player group closed with no bets. Reloading the
 
 In a 16-player run at mobile viewport sizes of 360 × 780 and 390 × 844, the organizer could scroll the outstanding list while keeping the close button visible. The list disappeared at 14 of 14 without a reload. The TV hid individual bets until betting closed, then displayed all 14 at 1280 × 720 without scrolling.
 
-Local Air Hockey checks covered all eight combinations of three match winners. Six produced distinct places and two required a full replay. Undo restored the last pairing before a replay and stopped at the start of the new round. Two consecutive ties left the ledger unchanged. Correcting a settled trio to a tie and replaying with a different winner reversed the original payout.
+Air Hockey checks covered all eight combinations of three match winners. Six produced distinct places and two required a full replay. Undo restored the last pairing before a replay and stopped at the start of the new round. Two consecutive ties left the ledger unchanged. Correcting a settled trio to a tie and replaying with a different winner reversed the original payout.
 
-All 65 application tests and 82 local database tests passed. The production build passed with a Vite warning about a 523 kB chunk. Replaying migrations 001–027 in isolated local schemas reproduced seven tables, 95 fields and 16 public RPCs. Function bodies matched the local installation. The documented TypeScript definitions passed strict checking and matched the application except for the pending Bounce Pong change.
+At the Air Hockey revision, all 65 application tests and 82 local database tests passed. The production build passed with a Vite warning about a 523 kB chunk. Replaying migrations 001–027 in isolated local schemas reproduced seven tables, 95 fields and 16 public RPCs. Function bodies matched the local installation. The documented TypeScript definitions passed strict checking and matched the application except for the pending Bounce Pong change.
 
 In a 13-player run after Roulette, five pairs and one trio added 260 in awards and 90 in net betting winnings. The total rose from 1,200 to 1,550. Correcting Roulette with the first Hockey window locked refunded the stake once and reopened an empty window. After Blackjack, a Bounce Pong skip and Memory, all individual ledgers matched the 2,310 total. Undisclosed edits and postponed picks stayed private.
 
 In the built-in browser, the organizer, player and TV reloaded during a three-way tie. The organizer undid the last match, restored the tie and started a replay. Two wins by one player still required the third pairing. The winning spectator's history showed one debit of 20 and one return of 60. The player in second place gained 20. The TV showed standings and waited for the organizer.
 
 At 1280 × 720 the TV showed all 12 bets on one trio member alongside a tied round, and all 14 bets on one player in a pair. The shared layout also fit 12 long Cyrillic names and stakes at closing and during Memory without overlap or scrolling.
+
+All 73 application tests and 95 local database tests passed for Bounce Pong and the earlier stages. The database suite used two workers with unchanged time limits after 15 timeouts at default concurrency. The production build passed with a 526 kB chunk warning. Replaying migrations 001–028 reproduced seven tables, 95 fields, 16 public RPCs and the same function bodies as the local database.
+
+In local Supabase, Bounce Pong continued at 25 to 26 and stopped at 28 to 26, 28 to 27, 28 to 20 and 31 to 20. Each throw kept the scores and remaining cups worth 55 in total. Undo restored award eligibility first and then the winning cup and turn. Retrying confirmation paid each eligible winner 80 once.
+
+For 13 players, the team balance difference matched the minimum over all 1,716 possible splits. Skipping Blackjack preserved the last Air Hockey duel as the standings baseline. In a separate run, reversing Bounce Pong during a locked Memory window refunded the stake and reopened an empty window with the same groups. All balances matched their ledgers after all six groups.
+
+In the built-in browser, the TV showed both eight-player teams and the shared counts at 1280 × 720. At 360 × 780 and 390 × 844, the organizer could see the score, all five throw buttons and undo above the rosters. Reloading restored the 25 to 0 score and the exhausted row. The TV rules overlay preserved the game. After confirmation at 28 to 0, eight awards took the total from 840 to 1,480. The TV showed the standings until manual advance to Memory.
+
+Implementation of the [organizer guides](02_goals_and_requirements.md#organizer-game-guides) is pending. The current organizer menu can show the active rules on TV. It has no private nine-game reader yet. Phone betting supports the collapsible outstanding list and pinned close action. Check the [stake controls](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) and overflow cues against the final designs.
 
 The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 

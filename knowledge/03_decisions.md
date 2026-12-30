@@ -415,3 +415,7 @@ Use static Russian TypeScript content keyed by the existing game codes. Reading 
 ## 2026-12-31 - Shared Bounce Pong field
 
 The owner selected 20 shared cups and a winning threshold of 28. This supersedes the separate 12-cup fields, 25-point target and replacement targets. Five cups at each of 1, 2, 3 and 5 points give a total of 55. A team that reaches 28 has secured a majority. The [immediate win rule](02_goals_and_requirements.md#game-rules) supersedes the earlier final reply even when cups remain. An extra throw cannot change the winner. Both teams, the organizer and the TV see the same remaining counts.
+
+## 2026-12-31 - Bounce Pong corrections
+
+Treat each throw and each change to award exclusions as a [separate undo step](02_goals_and_requirements.md#corrections-and-transaction-history). Preserve the previous draft alongside the score so that correcting participation does not erase the winning throw. Use the existing game history.

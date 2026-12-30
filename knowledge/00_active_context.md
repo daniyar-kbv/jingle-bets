@@ -2,7 +2,7 @@
 
 ## Engineering
 
-[Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. [Blackjack and Memory are on main](04_current_status.md#engineering). Air Hockey passed local functional checks and awaits approval for code publication. Bounce Pong is next, using the [shared 20-cup field and 28-point target](03_decisions.md#2026-12-31---shared-bounce-pong-field). Check the [game contracts](05_database_and_rpc.md#game-contracts) against the [TypeScript definitions](06_typescript_contracts.md) and keep the [disclosure and correction cases](07_implementation_plan.md#shared-regression-cases) intact. Functional screens remain provisional. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices.
+[Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. [Blackjack, Memory and Air Hockey are on main](04_current_status.md#engineering). Bounce Pong passed local functional checks for the [shared field and immediate win](03_decisions.md#2026-12-31---shared-bounce-pong-field) and awaits approval for code publication. Minesweeper is next. Check the [game contracts](05_database_and_rpc.md#game-contracts) against the [TypeScript definitions](06_typescript_contracts.md) and keep the [disclosure and correction cases](07_implementation_plan.md#shared-regression-cases) intact. Functional screens remain provisional. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices.
 
 ## Design
 

@@ -385,7 +385,8 @@ These examples define expected behavior. See the [implementation plan](07_implem
 - A score of 25 does not end play. At 25 to 20, a 3-point hit on the first throw of a pair makes it 28 to 20. Go straight to review with cups left. Reject any further throw, including a miss, without changing state. Undo the winning hit before confirmation to restore 25 to 20, the 3-point cup, turn counts and the active team.
 - At 27 to 27, only one 1-point cup remains. Hitting it ends play at 28 to 27 even on the first throw of a pair. Do not record a fictitious miss.
 - In a separate game, a 5-point hit from 26 on the second throw of a pair ends play at 31. Count the full value and skip the reply.
-- At 24 to 24 with equal throws, a 1-point hit gives the first team 25. Allow the reply. If the second team hits for 2, propose a 26 to 25 win for the second team.
+- In Bounce Pong at 24 to 24, a 1-point hit followed by a 2-point hit makes the score 25 to 26. Keep playing. Neither team has reached 28.
+- After the winning Bounce Pong hit, mark a teammate as a nonparticipant. Undo once to restore their eligibility while keeping the result in review. Undo again to restore the shared field and the winning team's turn before the hit. Neither undo changes a balance.
 - With a 15-second target, 14.90 and 15.10 both miss by 0.10. If the third player records 15.00, that player keeps first place while the other two replay for second and third.
 - After two Air Hockey trio matches, undo both winner entries in reverse order. Restore the initial match standings, preserve the locked bets and make no payouts.
 - At one win each, undo the third match and re-enter it. Start another round. Undo cannot cross the restart. Repeat the tie, then play a decisive round. Keep the same bets throughout and make one settlement.
