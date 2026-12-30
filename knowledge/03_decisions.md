@@ -420,6 +420,12 @@ The owner selected 20 shared cups and a winning threshold of 28. This supersedes
 
 Treat each throw and each change to award exclusions as a [separate undo step](02_goals_and_requirements.md#corrections-and-transaction-history). Preserve the previous draft alongside the score so that correcting participation does not erase the winning throw. Use the existing game history.
 
+## 2026-12-31 - Final UI kit
+
+The owner approved the single Jingle Bets Figma canvas as the final design system for phone and TV. The private source index identifies the approved frame and sections. The [shared principles](#2026-12-30---shared-phone-and-tv-design-system), subsequent component decisions and [reviewed examples](04_current_status.md#design) define the visual baseline. The original 16-player lobby remains an identity reference. Use the current standalone branding and portraits.
+
+Compose remaining screens in the application with these components. No further game-by-game Figma pass is planned. Add a component only for a demonstrated gap. Bring changes to approved visual direction, action hierarchy or product behavior to the owner. The [requirements](02_goals_and_requirements.md) and authorized views govern real data, game rules and visibility. Example names, balances, layouts and bet distributions are illustrative. [Integration and runtime acceptance](07_implementation_plan.md#ui-kit-integration) remain separate from this approval.
+
 ## 2026-12-31 - Minesweeper counts and corrections
 
 Replace the mini-only mine flag with the number of hidden mines on each board. Together with the cup count, this lets the organizer controls and server reject impossible outcomes without storing physical positions. A fresh mini layout resets the scores to zero. A tied pair with both mines hidden preserves the scores and the remaining cups. Undo restores one scout, reveal or eligibility change, including the state before an automatic reset. See the [game rules](02_goals_and_requirements.md#game-rules) and [game contracts](05_database_and_rpc.md#game-contracts).

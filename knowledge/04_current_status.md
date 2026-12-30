@@ -1,10 +1,10 @@
 # Current status
 
-**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory, Air Hockey and Bounce Pong are on main. Minesweeper passed local functional checks and awaits approval for code publication. Visual design continues.
+**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory, Air Hockey, Bounce Pong and Minesweeper are on main. The UI kit is final. Application integration is pending.
 
 ## Engineering
 
-The [Bounce Pong source](https://github.com/daniyar-kbv/jingle-bets/commit/c6f72d4087a05ea380565a3a5b5027054a91bd04) on main implements the [shared field and immediate win](02_goals_and_requirements.md#game-rules). The published code stores the previous score and draft for each Bounce Pong undo step. The [Minesweeper types](06_typescript_contracts.md) for mine counts and undo frames match the local implementation. They are pending in the published application.
+The [Bounce Pong source](https://github.com/daniyar-kbv/jingle-bets/commit/c6f72d4087a05ea380565a3a5b5027054a91bd04) on main implements the [shared field and immediate win](02_goals_and_requirements.md#game-rules). The published code stores the previous score and draft for each Bounce Pong undo step. The [Minesweeper types](06_typescript_contracts.md) for mine counts and undo frames are implemented in the [Minesweeper source](https://github.com/daniyar-kbv/jingle-bets/commit/f81da75a4eeed8bacdd2289f8c250f98f752fade) on main.
 
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 
@@ -90,6 +90,8 @@ The development server uses local portraits. The build excludes the original art
 
 ## Design
 
+The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. Application integration and independent runtime review are pending.
+
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
 The owner approved the [grid and component dimensions](03_decisions.md#2026-12-30---grid-and-component-dimensions), [palette](03_decisions.md#2026-12-30---approved-palette), [typography baseline](03_decisions.md#2026-12-30---typography-baseline) and full standings with 48 px padding on every edge.
@@ -108,6 +110,6 @@ Figma previews at 328 and 358 px of usable width showed long player names, betti
 
 The organizer component has expand and collapse transitions. With 14 outstanding names, the scroll area shows five at a time and keeps the close button outside it. With all bets in, the count has no toggle. Starting play is a separate state. Prototype playback remains unverified.
 
-The [standings check](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) covered long Cyrillic nicknames, a four-digit balance and rank changes of 15 in both directions. All 16 rows fit with 48 px outer margins. The final changes await independent visual review and device testing.
+The [standings check](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) covered long Cyrillic nicknames, a four-digit balance and rank changes of 15 in both directions. All 16 rows fit with 48 px outer margins in Figma. Repeat this check in the application.
 
 The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.
