@@ -252,3 +252,9 @@ Exact typefaces, remaining color values, dimensions and screen layouts still req
 ## 2026-12-30 - Festive ruby accent
 
 The owner approved ruby `#A92330` for seasonal decoration on phones and TV. Use it sparingly on phones and pair it with gold on hanging TV ornaments. Keep the error color distinct and retain flat gold for key actions and selection.
+
+## 2026-12-30 - Avatar collection
+
+Offer 20 unique portraits so the last of 16 players still has five choices. Keep the emerald and gold medallions. Draw expressive, funny guests at an upscale New Year's casino party. Expressions, poses and accessories can depart from the lobby artwork.
+
+The roster is penguin, fox, lion, cat, deer, owl, raccoon, hare, bear, panda, wolf, squirrel, walrus, flamingo, bulldog, mouse, tiger, giraffe, crocodile and monkey.
