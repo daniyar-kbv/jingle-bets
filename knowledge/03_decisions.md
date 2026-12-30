@@ -377,3 +377,7 @@ Requests await approval or rejection without an expiry or a numeric code. Preser
 ## 2026-12-30 - Casino count corrections
 
 Each physical count must be a nonnegative multiple of five, the smallest denomination. Before confirmation, replace a count directly or toggle its collection mark. Reopen collection from review to edit a row. This supersedes the general step-by-step undo rule for casino entries and preserves other players’ submissions. The [latest-result rule](02_goals_and_requirements.md#corrections-and-transaction-history) applies after confirmation.
+
+## 2026-12-31 - Finish window and ceremony timing
+
+Keep early finish available after a completed game until the next game actually starts. This includes introductions, schedules and skips. Use [millimeter precision and confirmation](02_goals_and_requirements.md#final-standings) for podium measurements. Keep consecutive shared ranks below the podium. Each occupied place gets 10 seconds. After first place, [show the podium](02_goals_and_requirements.md#awards-ceremony) for 15 seconds and publish automatically. A reconnect resumes the original timeline.
