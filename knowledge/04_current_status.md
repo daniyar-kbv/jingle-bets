@@ -1,6 +1,16 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the local Mac browser runs. Hosted setup, physical rehearsal and final acceptance remain open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the local Mac browser runs and hosted Supabase setup. Pages deployment, physical rehearsal and final acceptance remain open.
+
+## Stage 7 hosted Supabase
+
+On 2026-12-31 a new Free project received migrations 001–031 from [a2bc019](https://github.com/daniyar-kbv/jingle-bets/commit/a2bc019494498130da94dcac101693bfcfbeac74) in one SQL Editor transaction. Each migration was checked against its source digest after removing outer transaction wrappers and recorded as one SQL batch in migration history. The dashboard showed migration 031. The database check found seven private tables, 95 fields, 16 authenticated RPCs and only `get_tv` executable by the unauthenticated role. Anonymous sign-in is enabled. Realtime allows private channels only.
+
+Both tournaments started in the lobby with nine pending games each. The live tournament remained empty with no ledger entries. The test lobby contains a synthetic organizer and player with one entry of 50 chips each. Use the private organizer link to recover control on the Pages origin. Keep the role links out of Git.
+
+The locally served production build connected to the hosted test tournament from three separate Mac browser origins. Only the organizer saw tournament controls. TV showed the roster, the registration link carried only the tournament parameter and an invalid TV invitation was rejected. After reloading all clients, both identities and balances persisted. A player rename reached the organizer and TV without manual refresh.
+
+A rolled-back 16-player database fixture checked the timer transition from pair five to six. The domain function rejected an advance at 4,999 ms, opened one window at 5,000 ms and rejected a duplicate. Both lobbies and ledger counts were unchanged after rollback. The intermittent browser symptom below still needs a real-time UI recheck. Reloading did not test a network outage or four-hour session continuity.
 
 ## Stage 7 local browser checks
 
