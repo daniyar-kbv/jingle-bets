@@ -38,7 +38,8 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   const undoable = control.undoable
   const intro = view.status === 'intro' && control.can_skip
   const showRules = !!view.game && (intro || view.status === 'playing' || view.status === 'review')
-  const pending = participants ? control.roster.filter(member => member.status === 'pending').length : 0
+  const pending = participants ? control.roster.filter(member => member.status === 'pending').length
+    + (control.recovery_requests?.length ?? 0) : 0
 
   return <>
     {showScoring && <section aria-labelledby="rum-control-title">
@@ -147,10 +148,15 @@ export function RumBroadcast({ scene, portrait }: { scene: TVScene; portrait: (f
       </div>
     </section>
     case 'result': return <section className={styles.broadcast}>
-      <h2>{outcomeName(scene.winning_team ?? 'draw')}</h2>
+      <h2>{scene.outcome==='team'?outcomeName(scene.winning_team??'draw')
+        :scene.winner?`Победитель · ${scene.winner.nickname}`:'Дуэль завершена без игры'}</h2>
       <ul className={styles.awards}>
         {scene.awards.map(({ player, delta }) => <li key={player.id}>{portrait(player)}<span>{player.nickname}</span><strong>+{delta}</strong></li>)}
       </ul>
+      {scene.bets.length>0&&<ul className={styles.awards}>
+        {scene.bets.map(bet=><li key={bet.bettor.id}>{portrait(bet.bettor)}<span>{bet.bettor.nickname}</span>
+          <strong>{bet.net>0?'+':''}{bet.net}</strong></li>)}
+      </ul>}
     </section>
     case 'standings': {
       const split = Math.ceil(scene.rows.length / 2)

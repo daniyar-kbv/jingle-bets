@@ -12,6 +12,10 @@ export interface PlayerApi {
   step(request: Writes['tournament_step']): Promise<Reply<Ack>>
   score(request: Writes['score_team']): Promise<Reply<Ack>>
   confirm(request: Writes['confirm_result']): Promise<Reply<Ack>>
+  duel(request: Writes['duel_step']): Promise<Reply<Ack>>
+  bet(request: Writes['write_bet']): Promise<Reply<Ack>>
+  stop(request: Writes['submit_timer']): Promise<Reply<Ack>>
+  recover(request: Writes['recover_access']): Promise<Reply<Ack>>
   watch: Watch
   watchAvatars(refresh: () => void): () => void
 }

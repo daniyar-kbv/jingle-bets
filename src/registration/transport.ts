@@ -38,6 +38,9 @@ function phoneView(value: unknown): value is MyView {
   if (!record(value) || typeof value.tournament_id !== 'string' || !phases.has(value.phase)
       || !record(value.personal)) return false
   const { personal, control } = value
+  if (value.recovery !== undefined && (!record(value.recovery) || !Array.isArray(value.recovery.players)
+      || !value.recovery.players.every(face) || typeof value.recovery.organizer_registered !== 'boolean'
+      || (value.recovery.pending_player_id !== null && typeof value.recovery.pending_player_id !== 'string'))) return false
   if (control !== null && (!record(control) || !integer(control.control_version) || !Array.isArray(control.roster)
       || !control.roster.every(member => face(member) && statuses.has(member.status)
         && (member.visible_balance === null || integer(member.visible_balance))))) return false
@@ -49,9 +52,30 @@ function phoneView(value: unknown): value is MyView {
     case 'pending':
     case 'withdrawn': return face(personal.me)
     case 'playing': return face(personal.me) && integer(personal.balance)
-      && record(personal.task) && personal.task.kind === 'wait'
+      && playerTask(personal.task)
+    case 'finished': return face(personal.me) && integer(personal.balance) && integer(personal.rank)
     default: return false
   }
+}
+
+function playerTask(task: unknown): boolean {
+  if (!record(task)) return false
+  if (task.kind === 'wait') return true
+  if (task.kind === 'duel') return Array.isArray(task.opponents) && task.opponents.every(face)
+  if (task.kind === 'timer') return typeof task.duel_id === 'string' && integer(task.attempt_no) && integer(task.target_s)
+    && typeof task.can_start === 'boolean' && typeof task.mine_submitted === 'boolean'
+  if (task.kind === 'bet') return typeof task.duel_id === 'string' && integer(task.window_no) && integer(task.version)
+    && typeof task.editable === 'boolean' && Array.isArray(task.choices) && task.choices.every(face)
+    && Array.isArray(task.stakes) && task.stakes.every(integer) && (task.ticket === null || (
+      record(task.ticket) && typeof task.ticket.pick_id === 'string' && integer(task.ticket.version)
+      && integer(task.ticket.stake) && [2,3].includes(Number(task.ticket.multiplier))
+      && ['open','locked'].includes(String(task.ticket.status))
+    ))
+  return false
+}
+
+function publicBet(value: unknown) {
+  return record(value) && face(value.bettor) && typeof value.pick_id === 'string' && integer(value.stake)
 }
 
 function tvScene(scene: unknown): scene is TVScene {
@@ -64,9 +88,18 @@ function tvScene(scene: unknown): scene is TVScene {
     case 'teams': return record(scene.teams) && Array.isArray(scene.teams.A) && scene.teams.A.every(face)
       && Array.isArray(scene.teams.B) && scene.teams.B.every(face) && ['A','B'].includes(String(scene.starts))
       && integer(scene.award) && scene.scores === null
-    case 'result': return scene.outcome === 'team' && (scene.winning_team === null || ['A','B'].includes(String(scene.winning_team)))
+    case 'schedule': return Array.isArray(scene.groups) && scene.groups.every(group=>Array.isArray(group) && group.every(face))
+    case 'betting': return Array.isArray(scene.choices) && scene.choices.every(choice=>face(choice) && integer(choice.balance))
+      && integer(scene.confirmed) && integer(scene.award) && (scene.multiplier===2 || scene.multiplier===3)
+    case 'locked': return Array.isArray(scene.choices) && scene.choices.every(face) && Array.isArray(scene.bets) && scene.bets.every(publicBet)
+    case 'timer': return Array.isArray(scene.contestants) && scene.contestants.every(face) && integer(scene.target_s)
+    case 'timer_results': return Array.isArray(scene.readings) && scene.readings.every(row=>record(row)&&face(row.player)
+      && integer(row.elapsed_cs) && integer(row.error_cs))
+    case 'result': return ['team','played','forfeit','absent'].includes(String(scene.outcome))
+      && (scene.winning_team === null || ['A','B'].includes(String(scene.winning_team)))
       && Array.isArray(scene.awards) && scene.awards.every(a => record(a) && face(a.player) && integer(a.delta))
-      && Array.isArray(scene.bets) && scene.bets.length === 0 && scene.winner === null
+      && Array.isArray(scene.bets) && scene.bets.every(b=>publicBet(b) && integer(b.net))
+      && (scene.winner === null || face(scene.winner))
     case 'standings': return Array.isArray(scene.rows) && scene.rows.every(row => face(row)
       && typeof row.player_id === 'string' && integer(row.rank) && integer(row.balance)
       && integer(row.delta) && (row.rank_gain === null || integer(row.rank_gain)))
@@ -172,7 +205,7 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
   }
 
   async function write<K extends 'join_tournament' | 'edit_profile' | 'manage_player' |
-    'tournament_step' | 'score_team' | 'confirm_result'>(name: K, p_request: Writes[K]) {
+    'tournament_step' | 'score_team' | 'confirm_result' | 'duel_step' | 'write_bet' | 'submit_timer' | 'recover_access'>(name: K, p_request: Writes[K]) {
     await session()
     const { data, error } = await client.rpc(name, { p_request })
     if (error) throw new Error('Write outcome unavailable')
@@ -197,6 +230,10 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
     step: request => write('tournament_step', request),
     score: request => write('score_team', request),
     confirm: request => write('confirm_result', request),
+    duel: request => write('duel_step', request),
+    bet: request => write('write_bet', request),
+    stop: request => write('submit_timer', request),
+    recover: request => write('recover_access', request),
     watch: channel.watch,
     watchAvatars: refresh => listen(client, `jingle:avatars:${tournament}`, refresh),
   }

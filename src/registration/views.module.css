@@ -179,6 +179,25 @@
 }
 .standingColumns li > strong { font: 600 22px/28px system-ui, sans-serif; }
 .standingName { overflow-wrap: anywhere; font: 700 24px/30px var(--serif); }
+.target { font: 600 32px/40px system-ui, sans-serif; }
+.activeStop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+}
+.activeStop button { min-width: min(240px, 80vw); min-height: 96px; }
+.betChoice { flex: 1 1 36%; display: grid; justify-items: center; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+.duelSchedule, .duelFaces, .duelGroups ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.duelSchedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.duelSchedule li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.duelSchedule li > span, .duelFaces li, .duelGroups li { display: flex; align-items: center; gap: 8px; }
+.duelSchedule .avatar, .duelFaces .avatar, .duelGroups .avatar { width: 32px; }
+.duelGroups { display: flex; flex-wrap: wrap; gap: 24px; }
+.duelGroups > section { flex: 1 1 240px; }
+.duelGroups ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .teamColumns, .awards { animation: game-reveal 300ms ease-out both; }
 
 @keyframes game-reveal {

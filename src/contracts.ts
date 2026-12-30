@@ -40,7 +40,7 @@ export type CasinoState = {
 }
 export type GameStates = {
   rum_pong: TeamSetup
-  internal_timer: { schedule_shown: boolean }
+  internal_timer: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   card_roulette: CasinoState
   minesweeper: TeamPlay & {
     mode: 'regular' | 'extra' | 'mini'
@@ -58,7 +58,7 @@ export type GameStates = {
 export type Game = keyof GameStates
 export type DuelKind = 'internal_timer' | 'air_hockey' | 'memory'
 export type DuelStates = {
-  internal_timer: { target_s: number; contenders: Id[]; fixed: StandingPlace[] }
+  internal_timer: { target_s: number; contenders: Id[]; fixed: StandingPlace[]; attempts: Record<Id, number> }
   air_hockey: { matches: { seats: Pair<Id>; winner: Id }[] }
   memory: { starts: Id }
 }
@@ -125,6 +125,7 @@ export type TournamentRow = Base & {
   tv_rules_until: Instant | null
   stage_at: Instant
   host_invite_hash: string | null
+  recovery_requests: Record<Id, { request_id: Id; auth_user_id: Id }>
   tv_invite_hash: string
   receipts: Record<Id, { actor: Id; fingerprint: string }>
 }
@@ -252,6 +253,7 @@ export type CountLine = Pick<
 > & { opening: Chips }
 type Scoring = GameStates['minesweeper' | 'bounce_pong' | 'rum_pong']
 export type Control = {
+  recovery_requests?: { request_id: Id; player_id: Id }[]
   control_version: number
   roster: (Face & { status: MemberStatus; visible_balance: Chips | null })[]
   scoring: Scoring | null
@@ -286,7 +288,11 @@ export type Context = {
   status: GameStatus | null
   duel_id: Id | null
 }
-export type MyView = Context & { personal: Personal; control: Control | null }
+export type MyView = Context & {
+  personal: Personal
+  control: Control | null
+  recovery?: { players: Face[]; pending_player_id: Id | null; organizer_registered: boolean }
+}
 export type PublicBet = { bettor: Face; pick_id: Id; stake: Stake }
 export type TVScene =
   | { scene: 'lobby'; players: Face[]; registration_url: string }
@@ -347,12 +353,17 @@ export type TeamInput =
   | { action: 'throw'; points: 0 | 1 | 2 | 3 | 5 }
   | { action: 'set_exclusions'; excluded: Id[] }
 export type DuelInput =
-  | { action: 'advance' | 'close_bets' | 'start' | 'postpone' | 'undo_step' | 'restart_timer' }
+  | { action: 'advance' | 'close_bets' | 'start' | 'postpone' | 'undo_step' }
+  | { action: 'restart_timer'; player_id: Id }
   | { action: 'availability'; available_ids: Id[]; confirm_no_play: boolean }
   | { action: 'hockey_win'; winner: Id }
   | { action: 'memory_result'; places: StandingPlace[] }
 export type Writes = {
   join_tournament: Request & Profile & { host_invite?: string }
+  recover_access:
+    | (Request & { action: 'request'; player_id: Id })
+    | (Host & { action: 'approve' | 'decline'; request_id: Id })
+    | (Request & { action: 'host'; host_invite: string })
   edit_profile: Request & Profile & { profile_version: number }
   manage_player: Host & {
     player_id: Id

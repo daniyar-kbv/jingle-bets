@@ -72,7 +72,7 @@ function fixture() {
   `)
   const state = async (client=host) => value(await call<MyView>(client,'get_state',{p_tournament_id:room}))
   const screen = async () => value(await call<TVView>(tv,'get_tv',{p_tournament_id:room,p_tv_invite:token}))
-  const action = async <K extends 'tournament_step'|'score_team'|'confirm_result'|'manage_player'>(
+  const action = async <K extends 'tournament_step'|'score_team'|'confirm_result'|'manage_player'|'duel_step'>(
     rpc: K, request: Omit<Writes[K],'tournament_id'|'operation_id'|'control_version'> | object,
   ) => call<Ack>(host,rpc,{p_request:{tournament_id:room,operation_id:randomUUID(),
     control_version:(await state()).control!.control_version,...request}})
@@ -220,6 +220,57 @@ it('retains admissions and departures, reverses only the target settlement, and 
   expect(nextRoster()).toBe(introducedRoster)
   expect(f.ledger()).toBe('0')
 },23000)
+
+it.each(['queued','betting_open','locked'] as const)('corrects Rum Pong and keeps the intended timer cursor after %s', async phase => {
+  const f=fixture()
+  const [,timer]=f.games
+  value(await f.step('start'))
+  f.elapseOpening()
+  value(await f.step('start_team',{game_id:f.games[0]}))
+  value(await f.score({action:'rum_result',winner:'A'}))
+  value(await f.confirm())
+  const result=(await f.state()).control!.undoable!.result_id
+  sql(`WITH time AS (SELECT statement_timestamp()-interval '6 seconds' AS at), aged AS (
+    UPDATE jingle.games SET result=jsonb_set(result,'{confirmed_at}',to_jsonb(time.at)) FROM time
+    WHERE id='${f.games[0]}' RETURNING 1)
+    UPDATE jingle.tournaments SET stage_at=time.at FROM time,aged WHERE id='${f.room}';`)
+  value(await f.step('introduce',{game_id:timer}))
+  value(await f.step('show_schedule',{game_id:timer}))
+  const initial=(await f.state()).control!
+  const duel=initial.next_duel_id!
+  if (phase==='queued') {
+    sql(`UPDATE jingle.duels SET available_ids=assigned_ids[1:1] WHERE id='${duel}';`)
+  }
+  value(await f.action('duel_step',{action:'advance',game_id:timer,duel_id:duel}))
+  if(phase==='locked') value(await f.action('duel_step',{action:'close_bets',game_id:timer,duel_id:duel}))
+  expect((await f.state()).control!.duel_status).toBe(phase)
+  value(await f.step('undo_result',{result_id:result}))
+  value(await f.score({action:'rum_result',winner:'B'}))
+  value(await f.confirm())
+  expect(await f.state()).toMatchObject({game_id:timer,duel_id:duel,
+    control:{duel_status:phase==='queued'?'queued':'betting_open',schedule:initial.schedule}})
+  expect((await f.screen()).current.scene).toBe('result')
+  expect((await f.screen()).next?.scene).toBe('standings')
+  if (phase!=='queued') {
+    const newcomer = createClient(endpoint,anonKey,{auth:{persistSession:false,autoRefreshToken:false}})
+    await newcomer.auth.signInAnonymously()
+    value(await call<Ack>(newcomer,'join_tournament',{p_request:{tournament_id:f.room,operation_id:randomUUID(),
+      nickname:'Зритель коррекции',avatar_key:'tiger'}}))
+    const late=(await f.state()).control!.roster.find(p=>p.status==='pending')!
+    value(await f.action('manage_player',{action:'approve',player_id:late.id}))
+    const {personal}=await f.state(newcomer)
+    if(personal.screen!=='playing'||personal.task.kind!=='bet') throw new Error('Expected reopened betting')
+    expect(personal.task).toMatchObject({duel_id:duel,window_no:2,editable:true,ticket:null})
+    value(await call<Ack>(newcomer,'write_bet',{p_request:{tournament_id:f.room,operation_id:randomUUID(),action:'set',
+      duel_id:duel,window_no:2,bet_version:0,pick_id:personal.task.choices[0].id,stake:20}}))
+    expect((await f.state(newcomer)).personal).toMatchObject({balance:30})
+    expect((await f.state()).control!.roster.find(p=>p.id===late.id)?.visible_balance).toBe(50)
+    expect((await f.screen()).current.scene).toBe('result')
+    expect((await f.screen()).next).toMatchObject({scene:'standings',rows:expect.arrayContaining([
+      expect.objectContaining({player_id:late.id,balance:50}),
+    ])})
+  }
+})
 
 it('skips the first introduction without a draw or any award', async () => {
   const f = fixture()

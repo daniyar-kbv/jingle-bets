@@ -39,6 +39,10 @@ function phone(initial: MyView) {
     step: vi.fn().mockResolvedValue(ack),
     score: vi.fn().mockResolvedValue(ack),
     confirm: vi.fn().mockResolvedValue(ack),
+    duel: vi.fn().mockResolvedValue(ack),
+    bet: vi.fn().mockResolvedValue(ack),
+    stop: vi.fn().mockResolvedValue(ack),
+    recover: vi.fn().mockResolvedValue(ack),
     watch: (refresh, update) => {
       notify = refresh
       connection = update
@@ -49,9 +53,205 @@ function phone(initial: MyView) {
   return { api, refresh: () => notify(), connection: (state: Connection) => connection(state) }
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  sessionStorage.clear()
+})
+
+function timerView(me=player, duel_id='duel', attempt_no=1, mine_submitted=false): MyView {
+  return {...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id,status:'playing',
+    personal:{screen:'playing',me,balance:50,task:{kind:'timer',duel_id,attempt_no,target_s:30,
+      mine_submitted,can_start:!mine_submitted}}}
+}
+
+async function stopFromPhone(api: PlayerApi) {
+  render(<Phone api={api}/>)
+  fireEvent.click(await screen.findByRole('button',{name:'СТАРТ'}))
+  fireEvent.click(screen.getByRole('button',{name:'СТОП'}))
+}
 
 describe('registration and lobby', () => {
+  it('lets an unregistered visitor request recovery without replacing the existing profile', async () => {
+    const {api}=phone({...joining,recovery:{players:[player],pending_player_id:null,organizer_registered:true}} as MyView)
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Я уже участвую'}))
+    fireEvent.click(screen.getByRole('radio',{name:player.nickname}))
+    fireEvent.click(screen.getByRole('button',{name:'Запросить восстановление'}))
+    await waitFor(()=>expect(api.recover).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      action:'request',tournament_id:tournament,player_id:player.id,operation_id:expect.any(String),
+    })))
+    expect(api.join).not.toHaveBeenCalled()
+  })
+
+  it('requires the explicit organizer recovery button even with the secret link', async () => {
+    const {api}=phone({...joining,recovery:{players:[],pending_player_id:null,organizer_registered:true}} as MyView)
+    render(<Phone api={api} hostInvite="synthetic-link"/>)
+    const button=await screen.findByRole('button',{name:'Восстановить управление'})
+    expect(api.recover).not.toHaveBeenCalled()
+    fireEvent.click(button)
+    await waitFor(()=>expect(api.recover).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      action:'host',tournament_id:tournament,host_invite:'synthetic-link',operation_id:expect.any(String),
+    })))
+  })
+
+  it('offers closing and starting a duel in separate organizer states', async () => {
+    const base: MyView = {...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},
+      control:{...control,duel_status:'betting_open',response:{confirmed:0,eligible:13,outstanding:[]}}}
+    const {api} = phone(base)
+    api.state.mockResolvedValueOnce(base).mockResolvedValue({...base,control:{...base.control!,duel_status:'locked'}})
+    render(<Phone api={api}/>)
+    const close = await screen.findByRole('button',{name:'Закрыть ставки'})
+    expect(screen.queryByRole('button',{name:'Начать дуэль'})).toBeNull()
+    fireEvent.click(close)
+    expect(await screen.findByRole('button',{name:'Начать дуэль'})).toBeTruthy()
+    expect(api.duel).toHaveBeenCalledWith(expect.objectContaining({action:'close_bets',duel_id:'duel'}))
+  })
+
+  it('replaces organizer controls when a live schedule opens a duel and returns to the queue', async () => {
+    const schedule: MyView = {...lobby,phase:'running',game:'internal_timer',game_id:'game',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},
+      control:{...control,next_duel_id:'duel',schedule:[[player.id,'opponent']]}}
+    const opened: MyView = {...schedule,duel_id:'duel',status:'playing',
+      control:{...schedule.control!,control_version:6,next_duel_id:null,duel_status:'betting_open'}}
+    const settled: MyView = {...opened,
+      control:{...opened.control!,control_version:7,next_duel_id:'next',duel_status:'settled',
+        roster:[{...player,status:'active',visible_balance:50}],
+        assigned:[player.id],available:[player.id]}}
+    const {api,refresh}=phone(schedule)
+    render(<Phone api={api}/>)
+    await screen.findByRole('button',{name:'Следующая дуэль'})
+    api.state.mockResolvedValue(opened)
+    await act(async()=>refresh())
+    const window=screen.getByRole('region',{name:'Управление дуэлью'})
+    expect(within(window).getByRole('button',{name:'Закрыть ставки'})).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Следующая дуэль'})).toBeNull()
+
+    api.state.mockResolvedValue(settled)
+    await act(async()=>refresh())
+    expect(within(screen.getByRole('region',{name:'Управление дуэлью'})).getByRole('button',{name:'Следующая дуэль'})).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Закрыть ставки'})).toBeNull()
+    fireEvent.click(screen.getByRole('button',{name:'Игрок отсутствует'}))
+    expect((screen.getByRole('checkbox',{name:player.nickname}) as HTMLInputElement).checked).toBe(true)
+
+    api.state.mockResolvedValue({...schedule,control:{...schedule.control!,control_version:8,next_duel_id:'next'}})
+    await act(async()=>refresh())
+    expect(screen.getAllByRole('region',{name:'Управление дуэлью'})).toHaveLength(1)
+  })
+
+  it('holds only an already running stop offline and submits once after the same attempt is reconciled', async () => {
+    const state: MyView = {...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'timer',duel_id:'duel',attempt_no:1,target_s:30,can_start:true,mine_submitted:false}}}
+    const client=phone(state)
+    render(<Phone api={client.api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'СТАРТ'}))
+    act(()=>client.connection('interrupted'))
+    fireEvent.click(screen.getByRole('button',{name:'СТОП'}))
+    expect(client.api.stop).not.toHaveBeenCalled()
+    act(()=>client.connection('ready'))
+    await waitFor(()=>expect(client.api.stop).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      tournament_id:tournament,duel_id:'duel',attempt_no:1,elapsed_cs:expect.any(Number),
+    })))
+  })
+
+  it('discards an offline stop when reconnect returns a replacement attempt', async () => {
+    const timer = {kind:'timer',duel_id:'duel',attempt_no:1,target_s:30,can_start:true,mine_submitted:false} as const
+    const state: MyView = {...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:timer}}
+    const client=phone(state)
+    render(<Phone api={client.api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'СТАРТ'}))
+    act(()=>client.connection('interrupted'))
+    fireEvent.click(screen.getByRole('button',{name:'СТОП'}))
+    client.api.state.mockResolvedValue({...state,personal:{screen:'playing',me:player,balance:50,task:{...timer,attempt_no:2}}})
+    act(()=>client.connection('ready'))
+    fireEvent.click(await screen.findByRole('button',{name:'СТАРТ'}))
+    expect(client.api.stop).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button',{name:'СТОП'}))
+    await waitFor(()=>expect(client.api.stop).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({attempt_no:2})))
+  })
+
+  it('reconciles an uncertain stop on a live connection and resends exactly the same payload once', async () => {
+    const {api}=phone(timerView())
+    api.stop.mockRejectedValueOnce(new Error('Request lost'))
+    await stopFromPhone(api)
+    await waitFor(()=>expect(api.stop).toHaveBeenCalledTimes(2))
+    expect(api.stop.mock.calls[1]).toEqual(api.stop.mock.calls[0])
+    expect(api.state.mock.invocationCallOrder[1]).toBeGreaterThan(api.stop.mock.invocationCallOrder[0])
+    expect(api.state.mock.invocationCallOrder[1]).toBeLessThan(api.stop.mock.invocationCallOrder[1])
+  })
+
+  it('does not resend an uncertain stop already recorded by the server', async () => {
+    const {api}=phone(timerView())
+    api.stop.mockImplementationOnce(async()=>{
+      api.state.mockResolvedValue(timerView(player,'duel',1,true))
+      throw new Error('Reply lost')
+    })
+    await stopFromPhone(api)
+    await waitFor(()=>expect(api.state).toHaveBeenCalledTimes(2))
+    expect(api.stop).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Ожидаем завершения замеров.')).toBeTruthy()
+  })
+
+  it.each([
+    ['player',timerView({...player,id:'another-player'},'duel',1)],
+    ['duel',timerView(player,'new-duel',1)],
+    ['attempt',timerView(player,'duel',2)],
+  ])('drops an uncertain stop after reconciliation changes the %s', async (_field,replacement) => {
+    const {api}=phone(timerView())
+    api.stop.mockImplementationOnce(async()=>{
+      api.state.mockResolvedValue(replacement)
+      throw new Error('Request lost')
+    })
+    await stopFromPhone(api)
+    expect(await screen.findByRole('button',{name:'СТАРТ'})).toBeTruthy()
+    expect(api.stop).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([true,false])('offers manual retry after a second failure (already recorded: %s)', async recorded => {
+    const {api}=phone(timerView())
+    api.stop.mockRejectedValue(new Error('Request lost'))
+    await stopFromPhone(api)
+    const retry=await screen.findByRole('button',{name:'Повторить запрос'})
+    expect(api.stop).toHaveBeenCalledTimes(2)
+    api.state.mockResolvedValue(timerView(player,'duel',1,recorded))
+    api.stop.mockResolvedValue(ack)
+    await act(async()=>fireEvent.click(retry))
+    expect(api.state.mock.invocationCallOrder[3]).toBeGreaterThan(api.stop.mock.invocationCallOrder[1])
+    expect(api.stop).toHaveBeenCalledTimes(recorded?2:3)
+    if (!recorded) {
+      expect(api.stop.mock.invocationCallOrder[2]).toBeGreaterThan(api.state.mock.invocationCallOrder[3])
+      expect(api.stop.mock.calls[2]).toEqual(api.stop.mock.calls[0])
+    }
+  })
+
+  it('waits for a successful state read before resending an uncertain stop', async () => {
+    const client=phone(timerView())
+    const {api}=client
+    api.stop.mockImplementationOnce(async()=>{
+      api.state.mockRejectedValueOnce(new Error('Read failed'))
+      throw new Error('Request lost')
+    })
+    await stopFromPhone(api)
+    expect(await screen.findByText('Замер сохранён до восстановления связи.')).toBeTruthy()
+    expect(api.stop).toHaveBeenCalledTimes(1)
+    await act(async()=>client.connection('ready'))
+    expect(api.stop).toHaveBeenCalledTimes(2)
+    expect(api.stop.mock.calls[1]).toEqual(api.stop.mock.calls[0])
+  })
+
+  it('does not inherit another player’s interrupted timer marker', async () => {
+    const state=timerView()
+    const client=phone(state)
+    const view=render(<Phone api={client.api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'СТАРТ'}))
+    view.unmount()
+    client.api.state.mockResolvedValue(timerView({...player,id:'another-player'}))
+    render(<Phone api={client.api}/>)
+    expect(await screen.findByRole('button',{name:'СТАРТ'})).toBeTruthy()
+    expect(client.api.stop).not.toHaveBeenCalled()
+  })
+
   it('requires organizer confirmation before starting or applying a Rum Pong result', async () => {
     const game = 'rum-game'
     const hostLobby = { ...lobby, control }
