@@ -72,7 +72,7 @@ export type GameStates = {
   air_hockey: { schedule_shown: boolean }
   blackjack: CasinoState
   bounce_pong: TeamPlay & { remaining: Sides<Cups>; round: 'regular' | 'extra'; reply_due: boolean }
-  memory: { schedule_shown: boolean }
+  memory: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   holdem: CasinoState & { first_actor: Id }
 }
 export type Game = keyof GameStates
@@ -136,7 +136,11 @@ type GameFields = {
   }
 }[Game]
 type DuelFields = {
-  [K in DuelKind]: { code: K; state: DuelStates[K] | null; undo_stack: DuelStates[K][] }
+  [K in DuelKind]: {
+    code: K
+    state: DuelStates[K] | null
+    undo_stack: K extends 'memory' ? (DuelOutcome | null)[] : DuelStates[K][]
+  }
 }[DuelKind]
 export type TournamentRow = Base & {
   kind: 'test' | 'live'

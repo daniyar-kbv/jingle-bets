@@ -397,3 +397,7 @@ Each physical count must be a nonnegative multiple of five, the smallest denomin
 ## 2026-12-31 - Finish window and ceremony timing
 
 Keep early finish available after a completed game until the next game actually starts. This includes introductions, schedules and skips. Use [millimeter precision and confirmation](02_goals_and_requirements.md#final-standings) for podium measurements. Keep consecutive shared ranks below the podium. Each occupied place gets 10 seconds. After first place, [show the podium](02_goals_and_requirements.md#awards-ceremony) for 15 seconds and publish automatically. A reconnect resumes the original timeline.
+
+## 2026-12-31 - Memory lineup and corrections
+
+Starting play fixes the Memory lineup and multiplier through any Mini Memory. A departure after the start leaves placement decisions to the organizer. [Step-by-step undo](02_goals_and_requirements.md#corrections-and-transaction-history) restores earlier placement drafts, including the empty draft, without a new draw. The same [bet visibility rules](#2026-12-30---timer-recovery-and-bet-visibility) apply to Internal Timer and Memory.
