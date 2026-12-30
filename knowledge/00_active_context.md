@@ -2,7 +2,7 @@
 
 ## Engineering
 
-[Stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) is on main. [Rum Pong](07_implementation_plan.md#2-rum-pong) is implemented locally through the Internal Timer introduction. Stage 2 source publication awaits owner approval. Before implementing duels, specify how to identify and restart one timer attempt without invalidating another contestant's reading. External testing still needs a reachable origin, approved asset distribution and physical devices. See [status](04_current_status.md) for proof limits and [later dependencies](07_implementation_plan.md#dependencies-by-stage) for open cases.
+[Rum Pong](07_implementation_plan.md#2-rum-pong) is on main. [Internal Timer](07_implementation_plan.md#3-internal-timer) is in local development. Verify private betting, individual timer recovery, tied places, atomic settlement and corrections across two betting windows. Implement [lost-session recovery](05_database_and_rpc.md#access-and-recovery) alongside the stage 3 checks. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices. See [status](04_current_status.md) and [later dependencies](07_implementation_plan.md#dependencies-by-stage).
 
 ## Design
 

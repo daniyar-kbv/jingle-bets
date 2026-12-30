@@ -353,3 +353,17 @@ Render the TV registration code as SVG with `qrcode.react` 4.2.0 in the browser.
 Keep the previous Rum Pong draft on every reversible edit, including the empty draft before selecting an outcome. This replaces the team setup snapshot for Rum Pong only. Keep the published draw unchanged.
 
 Use consecutive shared ranks during play. Seven winners on 90 share first place and the other six players on 50 share second. Show chip changes from the starting 50 on the first table. Rank movement begins with the second confirmed result. Correcting the first result still leaves only one result. Use the existing separate rules for duel pairing and the final podium.
+
+## 2026-12-30 - Timer recovery and bet visibility
+
+Allow a confirmed technical restart for one contestant through result review. Previously disclosed times may already be known. A tie waits for the organizer to start the next round. Use per-contestant attempt numbers in the existing duel JSON and target the [restart command](05_database_and_rpc.md#game-specific-state) by player ID. No additional columns or RPCs are required for timer recovery.
+
+Only disclosed bets become public. A refund or a change of window alone never grants the organizer access to private betting activity. Keep all individual postings available to their owner.
+
+For a forfeit, preserve the last effective group multiplier. A direct change from three contestants to one retains 3×. After a reduction to a pair, 2× applies even if the second opponent later forfeits.
+
+## 2026-12-30 - Session continuity and recovery
+
+Keep access working for at least four hours. This supersedes the earlier prohibition on organizer-assisted recovery and the single-use restriction for organizer access. When the original session is lost, recover a player through roster selection and organizer approval. The organizer uses the private link again. Reuse the existing tournament identity and ledger in both cases.
+
+Requests await approval or rejection without an expiry or a numeric code. Preserve withdrawal status and permit recovery in every phase. Only one browser identity can act for each player in a tournament. The reusable organizer link is a credential. Anyone holding it can take control by pressing the recovery button. Keep it private. Add one tournament field and one write RPC for [recovery](05_database_and_rpc.md#access-and-recovery).

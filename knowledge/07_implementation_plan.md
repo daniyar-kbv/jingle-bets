@@ -6,7 +6,7 @@ For each behavior, start with an executable acceptance example and failure case 
 
 ## 0. Prepare the baseline
 
-Reconcile rules, decisions, state transitions, row and request shapes, acceptance examples and dependencies. Check seven tables and 94 columns, nine game codes, three reads and twelve writes. Trace the [worked example](#thirteen-player-rehearsal). Keep type checks separate from database and device evidence.
+Reconcile rules, decisions, state transitions, row and request shapes, acceptance examples and dependencies. Check seven tables and 95 columns, nine game codes, three reads and thirteen writes. Trace the [worked example](#thirteen-player-rehearsal). Keep type checks separate from database and device evidence.
 
 ## 1. Infrastructure, registration and lobby
 
@@ -26,6 +26,8 @@ Add `duel_step`, `write_bet` and `submit_timer`. Complete a pair and a trio with
 
 - Accept two eligible simultaneous bettors. Race a bet against close. Either lock it with one debit or reject it without a debit. From 50, bet 20, edit to 10 and cancel for balances 30, 40 and 50. Reusing an operation ID with changed input must fail.
 - Test withdrawal, reduced groups, forfeits, complete absence and postponement. Reject writes for retired windows. Replays preserve locked stakes. Restart only the affected contestant and reject their delayed reading. Preserve another contestant's completed or running attempt. Undo a mistaken full absence and verify that only refunds for that result are reversed. Exercise an offline stop with and without a restart.
+- Repeat an individual restart after disclosure but before confirmation. Keep other readings and fixed places. Reject a stale confirmation. Leave a tied round visible until the organizer starts its replay. Test that an unrevealed bet stays private across refunds and later windows.
+- Open the tournament in a fresh browser profile. Verify a player cannot take over a selected account without approval. Verify the organizer can return through the private link. Keep existing stakes, history, balance, role and assignments, including when recovering the organizer during a duel. Keep a request across reloads without expiry. Race approvals and verify revocation on the old device. Include a withdrawn player and the awards and finished phases. Reject a wrong organizer link and verify that opening the right one alone cannot move access.
 - Correct across two windows after the upcoming bets are revealed. Check the [worked branch](#thirteen-player-rehearsal) and the last-chip case in the [acceptance examples](02_goals_and_requirements.md#proposed-checks).
 
 ## 4. Card Roulette
@@ -53,6 +55,8 @@ Recheck block one after shared changes. Exercise both stake sets, balanced reass
 
 Play the complete program in tournament order with 12 and 16 synthetic players and compare with manual scoring. Run the odd-count example too. Test reconnects, TV reload and organizer recovery. Check iPhone Safari, Android Chrome and a laptop driving a TV over HDMI. Verify QR scanning, long names, large text, the organizer's combined controls, timer privacy, sound, reduced motion and full standings at viewing distance. Obtain independent visual review.
 
+Run a four-hour test with both roles on the intended site. On iPhone Safari and Android Chrome, check foreground use, backgrounding, a closed tab, a browser restart and recovery after a network interruption. Reopen the same player link in the original profile. Check identity, organizer permissions, balance, history and live updates after each return. Verify a single entry credit. Check timer recovery separately from session persistence.
+
 Before release verify access and authorization, the intended revision, separate links and sessions, private credentials and an untouched live ledger. Never reset an active tournament. Duplicate payouts, balance loss, leaked bets, incorrect reveal order or failed recovery block readiness. Report missing evidence separately.
 
 ## Thirteen-player rehearsal
@@ -77,6 +81,6 @@ Immediately after the first pair, B, C and D have 90, 50 and 70. D's own later r
 Resolve these before implementing the affected paths. The [approved types](06_typescript_contracts.md) remain unchanged pending any contract decisions.
 
 - **1.** Final visual acceptance depends on approved layouts and cleared artwork. The [history checks](03_decisions.md#2026-12-30---test-environment-history-and-awards-recovery) use synthetic postings. Repeat them with actual bet commands in stage 3, interleaving two players and checking that unrelated entries, hidden edits and cancellations leave no gaps in visible numbering.
-- **3.** The current `restart_timer` action has no contestant ID and the duel has one shared attempt counter. Specify how to target the affected contestant and invalidate only their old stop, including after reconnect. Preserve other contestants' privacy and ongoing attempts. Resolve the restart cutoff relative to public disclosure.
+- **3.** Verify the [individual attempt contract](05_database_and_rpc.md#duels) with delayed submissions, joint disclosure and an explicit tiebreak start.
 - **5.** Reload during podium playback and again after its deadline. Verify the original step start is preserved and publication completes once. Verify that neither TV scene can disclose unrevealed places, including indirectly through final poker deltas.
 - **7.** External provisioning, hosting, device rehearsal, independent visual acceptance and release each need their own evidence.
