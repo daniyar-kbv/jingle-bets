@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. Device rehearsal and independent visual review remain open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. Independent screenshot review accepted the reported corrections. The [stage 7 plan](07_implementation_plan.md#7-readiness-rehearsal) is ready. The clean migration replay through 031, full local runs with 12 and 16 players, hosted setup, four-hour device rehearsal and final acceptance remain open.
 
 ## Engineering
 

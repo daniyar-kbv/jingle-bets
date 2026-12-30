@@ -81,11 +81,39 @@ Use the [final UI kit](03_decisions.md#2026-12-31---final-ui-kit) and the privat
 
 ## 7. Readiness rehearsal
 
-Play the complete program in tournament order with 12 and 16 synthetic players and compare with manual scoring. Run the odd-count example too. Test reconnects, TV reload and organizer recovery. Check iPhone Safari, Android Chrome and a laptop driving a TV over HDMI. Verify QR scanning, long names, large text, the organizer's combined controls, timer privacy, sound, reduced motion and full standings at viewing distance. Obtain independent visual review.
+Use one identified code revision for the build, hosted test and device evidence. Main reviews the results and coordinates fixes. Implementation runs the local checks when assigned. UX/UI independently reviews changed screens. The owner controls hosted setup, deployment and final acceptance. Keep test data synthetic and keep actual links, credentials and device captures private.
 
-Run a four-hour test with both roles on the intended site. On iPhone Safari and Android Chrome, check foreground use, backgrounding, a closed tab, a browser restart and recovery after a network interruption. Reopen the same player link in the original profile. Check identity, organizer permissions, balance, history and live updates after each return. Verify a single entry credit. Check timer recovery separately from session persistence.
+### 7.1 Local verification
 
-Before release verify access and authorization, the intended revision, separate links and sessions, private credentials and an untouched live ledger. Never reset an active tournament. Duplicate payouts, balance loss, leaked bets, incorrect reveal order or failed recovery block readiness. Report missing evidence separately.
+No hosted sign-in is needed. Replay migrations 001–031 in order on a fresh isolated local database. Preserve the existing stack, whose CLI history ends at 026. Check seven tables, 95 columns, 16 public RPCs, role access and the [locked TV response](05_database_and_rpc.md#rpc-interface). Run `npm test`, `npm run test:db` against the verified local stack and `npm run build`. Verify the bundled UI assets and confirm the bundle contains no private configuration.
+
+Run all nine games in [tournament order](02_goals_and_requirements.md#program) with 12 and 16 players, including the organizer. Repeat the [13-player example](#thirteen-player-rehearsal) for trios and corrections. Compare each player's balance and signed transaction history with an independent manual score sheet after each settlement, retry and reversal. Check the group total too. Use separate synthetic runs for alternative endings.
+
+| Check | Required result |
+| --- | --- |
+| Registration and combined roles | One opening credit of 50. A personal action cannot trigger organizer controls. Verify the full lobby and private history. |
+| Games and corrections | Run the [shared regressions](#shared-regression-cases). Test postponement, replay, an individual restart, refusals of stale writes and duplicate confirmation. Check closed bets at 2× and 3× and a reopened technical result without a multiplier. |
+| Casino issue and collection | Total to issue equals all opening rows including zero-balance credits. Reconcile early collections once, distinguish zero from missing and check for inventory shortages. |
+| Finish and awards | Test skips, early finish, reopening, ties and fewer than three active players. First occupied reveal locks reopening. Verify 10 seconds per place, 15 seconds on the podium, automatic publication and personal results only on phones. |
+
+### 7.2 Hosted preparation
+
+1. **Supabase first.** Once local checks pass, report remaining gaps and request owner authorization and sign-in for hosted setup. Confirm the intended Free project and its existing state before writing. Verify migrations through 031, anonymous authentication, private Realtime updates and RPC permissions. Provision the two independent [tournaments](05_database_and_rpc.md#storage) with nine pending games each under explicit authorization. Keep player, organizer and TV links separate for each. Verify role isolation and reconnects on the test run. Keep the live lobby empty and its ledger untouched.
+2. **Cloudflare second.** After the hosted test backend works, request owner sign-in and separate deployment authorization. Prepare Pages Free with the public Supabase URL and publishable key. Verify the intended build on its stable `pages.dev` origin. Check a direct reload, artwork, fonts, the test QR destination and synchronized views. The QR must contain only the test registration link. Do not use the live run for smoke tests.
+
+### 7.3 Four-hour rehearsal
+
+Use the hosted test tournament only. Prepare iPhone Safari, Android Chrome, a laptop connected by HDMI to a 65-inch TV and the counted physical chip set. Scan the QR and run all nine games through awards. Keep the organizer and player sessions active on the same origin for at least four hours. Record elapsed time at entry, after each interruption and at the four-hour check.
+
+- In each mobile browser, test foreground use, backgrounding, tab closure, a full browser restart and switching between Wi-Fi and mobile data. Reopen the ordinary link in the original profile. Verify identity, permissions, balances, history, one opening credit and continued live updates. Check loss of session separately with another profile, organizer approval or rejection, old-session revocation and organizer recovery via the private link.
+- Disconnect during betting and during a running timer. Keep the last allowed view visible and block writes. Only a running timer may stop locally. On reconnect, accept the stop once for the same attempt and discard it after a restart. Reload TV during play and awards. Verify no early disclosure.
+- On phones check 360 and 390 px layouts, long names, larger text, keyboard, combined roles and reduced motion. On TV check 1280 × 720, 48 px margins, QR scanning, all 16 standings rows without scrolling and readability beyond five metres. Exercise 8/6 and 14/0 splits with a full roster. Use the isolated trio fixture for 5/4/4 if the hosted draw has no trio. Verify sound and mute if available. List missing [organizer guides](02_goals_and_requirements.md#organizer-game-guides), illustrations and sound as separate scope gaps for owner disposition.
+
+### 7.4 Readiness decision
+
+Report the tested revision, environment, device and browser, player count, elapsed time, expected and observed results, failures and missing evidence in [current status](04_current_status.md). Duplicate payouts, lost balances, leaked bets, incorrect reveal order, failed recovery or cross-tournament effects block readiness. Reproduce each defect with a failing case, fix it and rerun affected checks. Return visible changes for independent review. An untested device or an incomplete four-hour run remains unverified.
+
+Before release, verify authorization, the deployed revision and separate role links. Confirm the live run is still in the lobby with no registrations or transactions and all nine games pending. Never reset an active tournament. Obtain the owner's final decision before live use.
 
 ## Thirteen-player rehearsal
 
