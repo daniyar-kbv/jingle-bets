@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory, Air Hockey, Bounce Pong and Minesweeper are on main. The UI kit is final. Application integration is pending.
+**Active** - Stages 1–6 are on main. [UI kit integration](07_implementation_plan.md#ui-kit-integration) is in progress. Device rehearsal and independent visual review remain open.
 
 ## Engineering
 
@@ -8,7 +8,7 @@ The [Bounce Pong source](https://github.com/daniyar-kbv/jingle-bets/commit/c6f72
 
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 
-The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. The revised recovery contract specifies seven tables, 95 fields, nine game codes, three reads and thirteen writes. Published stages 1 and 2 use the original 94 fields. Local tests now cover the [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) through Card Roulette and a separate continuation to Blackjack with Minesweeper and Air Hockey skipped.
+The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. The revised recovery contract specifies seven tables, 95 fields, nine game codes, three reads and thirteen writes. Published stages 1 and 2 use the original 94 fields. The [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) now includes a local continuation through the remaining games and final standings.
 
 The [stage 1 source](https://github.com/daniyar-kbv/jingle-bets/commit/1743e5bf170a89166ebc02935fc4a727c000396e) on main includes anonymous registration, profiles, organizer actions, history, Realtime updates and the read-only TV lobby. At this revision the local schema has seven private tables and six public RPCs. Eight application tests and ten integration tests passed, and the production build compiled. The integration checks used isolated synthetic tournaments on local Supabase, including competing registrations, one-time credits, role checks, private history and notification scope.
 
@@ -36,7 +36,7 @@ In the 13-player rehearsal, 1,210 chips remained on the ledger while the sheet s
 
 In the built-in browser, a four-player run included one 10-chip entry credit and one early collection of 40. The form rejected 63. A player submitted 60 and the organizer corrected it to 65. The balance stayed at 80 until confirmation. A missing amount blocked review. Entering zero allowed review with all boxes clear. The TV showed only the rules during collection. After advancing to the Minesweeper introduction, reversing the result restored the player's 80. Correcting the count to 70 and confirming again brought the total to 160 including the withdrawn player's 40. The TV showed the revised standings and returned to the introduction automatically.
 
-The [stage 5 source](https://github.com/daniyar-kbv/jingle-bets/commit/3a8ab640807d3f9a334355348d2c742c0f652919) on main adds `finish`, `reopen` and `award_step`. All 41 application tests and 55 local database tests passed. The production build passed with a 512 kB bundle warning. Replaying migrations 001–022 reproduced seven tables, 95 fields and 16 public RPCs. Tests covered one to three occupied places, lost responses, organizer recovery and the privacy of a simulated final Hold'em settlement. Repeat the last check with the actual poker flow in stage 6.
+The [stage 5 source](https://github.com/daniyar-kbv/jingle-bets/commit/3a8ab640807d3f9a334355348d2c742c0f652919) on main adds `finish`, `reopen` and `award_step`. All 41 application tests and 55 local database tests passed. The production build passed with a 512 kB bundle warning. Replaying migrations 001–022 reproduced seven tables, 95 fields and 16 public RPCs. Tests covered one to three occupied places, lost responses, organizer recovery and the privacy of a simulated final Hold'em settlement. The stage 6 check below uses the actual settlement.
 
 The 13-player rehearsal continued from 1,200 chips. Three players tied on 130. With a 50 cm target, only 49.8 and 50.2 advanced to a retry. The player who measured 50.3 returned to compete for second and won it. Both players on 110 shared fourth. All 13 personal results matched the TV table. Reopening before the ceremony and retrying publication left the ledger unchanged.
 
@@ -84,13 +84,21 @@ Independent local RPC checks covered all 16 ordered outcome pairs at the end of 
 
 In the built-in browser, 16 players completed 12 regular and four extra pairs of turns. Two matching defusals reset the mini boards and scores. Undo restored 5 to 3 and the last hidden mine. Reloading preserved the award exclusion. Undoing the exclusion and then the last reveal restored the turn. Eight awards of 40 brought the total from 800 to 1,120. At 360 and 390 px the phone showed complete counter labels. Both teams and the standings fit the 1280 × 720 TV viewport with long Cyrillic names.
 
+The [Texas Hold'em implementation](https://github.com/daniyar-kbv/jingle-bets/commit/2c0d3f51e18b48da233e4828db1a9fd2242bdd0c) passed 103 application and 114 database tests. The production build passed with a 540 kB chunk warning. Replaying migrations 001–030 reproduced seven tables, 95 fields, 16 public RPCs and the same function bodies. The public parameters and strict TypeScript contracts matched.
+
+An independent calculation in units of five matched 26,885 valid Hold'em distributions. The calculator also rejected 535 cases with no eligible winner. In the built-in browser the 30/70/70 case marked both folded players, withheld payouts and paid 90/40/40 after correction. Raising the last contribution to 100 returned 30 separately. Clearing the calculation left player balances unchanged.
+
+In a 13-player local run, Roulette, Minesweeper, Air Hockey, Blackjack, Bounce Pong and Memory led to Hold'em with 3,070 chips. Twelve closing counts plus 210 collected early matched the issued total. Reopening the tournament, reversing settlement, correcting two counts and confirming again preserved the first player and total. All balances matched the ledger. Until publication the TV showed only announced places and personal histories stayed closed. After publication twelve active players had ranks and all thirteen could read their histories.
+
+In the built-in browser, collecting 490 against 500 triggered a warning. Correcting one count restored 500 including the 50 collected early. Confirmation closed an open history, and reloading kept balances hidden. The TV moved from first place to the podium and the final table automatically. The winner's phone showed first place and 200 chips. At 360 and 390 px the count table and edit controls fit the screen. The 16-player case included long Cyrillic names and a change of −1,310.
+
 Implementation of the [organizer guides](02_goals_and_requirements.md#organizer-game-guides) is pending. The current organizer menu can show the active rules on TV. It has no private nine-game reader yet. Phone betting supports the collapsible outstanding list and pinned close action. Check the [stake controls](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) and overflow cues against the final designs.
 
 The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 
 ## Design
 
-The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. Application integration and independent runtime review are pending.
+The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. Integration is in progress. Independent runtime review is pending.
 
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 

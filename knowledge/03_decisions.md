@@ -429,3 +429,11 @@ Compose remaining screens in the application with these components. No further g
 ## 2026-12-31 - Minesweeper counts and corrections
 
 Replace the mini-only mine flag with the number of hidden mines on each board. Together with the cup count, this lets the organizer controls and server reject impossible outcomes without storing physical positions. A fresh mini layout resets the scores to zero. A tied pair with both mines hidden preserves the scores and the remaining cups. Undo restores one scout, reveal or eligibility change, including the state before an automatic reset. See the [game rules](02_goals_and_requirements.md#game-rules) and [game contracts](05_database_and_rpc.md#game-contracts).
+
+## 2026-12-31 - Hold'em at the table
+
+Draw the first position once at chip issue. Use separate piles of committed chips so the organizer can [split a complex pot](02_goals_and_requirements.md#game-rules) from the final amounts without recalling individual bets. Keep the calculation local and disposable. A pot with no eligible player requires checking the marked folds and amounts before paying anyone. The closing count warning remains advisory.
+
+## 2026-12-31 - Production interface assets
+
+Bundle PT Serif Bold for Cyrillic and Latin with `@fontsource/pt-serif` 6.0.0. Keep controls in the system font and use Lucide React icons. The approved artwork may ship as web derivatives. Keep original artwork, working links, credentials and private records out of version control.
