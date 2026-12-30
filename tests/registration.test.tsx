@@ -81,6 +81,134 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  const minesState:GameStates['minesweeper']={
+    teams:{A:[player.id],B:['opponent']},starts:'A',active:'A',mode:'regular',
+    scores:{A:-2,B:2},turns:{A:1,B:1},cups_left:{A:15,B:15},
+    scouts_left:{A:3,B:3},scouted:false,mines_left:{A:3,B:3},
+  }
+
+  it('starts Minesweeper from its own introduction with the existing team command',async()=>{
+    const {api}=phone({...lobby,phase:'running',game:'minesweeper',game_id:'mines',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_skip:true}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Начать Сапёр'}))
+    expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'start_team',game_id:'mines'}))
+  })
+
+  it('scouts without advancing and records the declared Minesweeper outcome on the organizer phone',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const view:MyView={...lobby,phase:'running',game:'minesweeper',game_id:'mines',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,scoring:minesState,
+        roster:[player,opponent].map(person=>({...person,status:'active',visible_balance:50}))}}
+    const {api}=phone(view)
+    render(<Phone api={api}/>)
+    expect(await screen.findByText('Ходит команда А.')).toBeTruthy()
+    expect(screen.getByText(/А −2 : 2 Б/)).toBeTruthy()
+    api.state.mockResolvedValue({...view,control:{...view.control!,can_undo_step:true,
+      scoring:{...minesState,scouted:true,scouts_left:{A:2,B:3}}}})
+    fireEvent.click(screen.getByRole('button',{name:'Разведка'}))
+    expect(api.score).toHaveBeenLastCalledWith(expect.objectContaining({game_id:'mines',action:'scout'}))
+    await waitFor(()=>expect(screen.getByRole('button',{name:'Разведка'})).toHaveProperty('disabled',true))
+    expect(screen.getByText('Ходит команда А.')).toBeTruthy()
+    expect(screen.getByText(/Разведка · А 2 : 3 Б/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:/Разминировано/}))
+    expect(api.score).toHaveBeenLastCalledWith(expect.objectContaining({game_id:'mines',action:'mine',outcome:'defused'}))
+  })
+
+  it('shows a Mini Minesweeper review with exclusions, undo and explicit confirmation',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const view:MyView={...lobby,phase:'running',game:'minesweeper',game_id:'mines',status:'review',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,review_ready:true,can_undo_step:true,
+        draft:{type:'team',winner:'A',excluded:[]},scoring:{...minesState,mode:'mini',scores:{A:2,B:1},cups_left:{A:3,B:3},
+          mines_left:{A:1,B:0}},roster:[player,opponent].map(person=>({...person,status:'active',visible_balance:50}))}}
+    const {api}=phone(view)
+    render(<Phone api={api}/>)
+    expect(await screen.findByText('Мини-сапёр')).toBeTruthy()
+    expect(screen.getByText(/Победила команда А/)).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Разведка'})).toBeNull()
+    expect(screen.queryByRole('button',{name:/Безопасно/})).toBeNull()
+    fireEvent.click(screen.getByRole('button',{name:'Кто не участвовал?'}))
+    fireEvent.click(screen.getByRole('checkbox',{name:player.nickname}))
+    expect(api.score).toHaveBeenCalledWith(expect.objectContaining({action:'set_exclusions',excluded:[player.id]}))
+    await waitFor(()=>expect(screen.getByRole('button',{name:'Отменить последнее действие'})).toHaveProperty('disabled',false))
+    fireEvent.click(screen.getByRole('button',{name:'Отменить последнее действие'}))
+    expect(api.score).toHaveBeenCalledWith(expect.objectContaining({action:'undo_step'}))
+    await waitFor(()=>expect(screen.getByRole('button',{name:'Подтвердить результат'})).toHaveProperty('disabled',false))
+    fireEvent.click(screen.getByRole('button',{name:'Подтвердить результат'}))
+    expect(api.confirm).toHaveBeenCalledWith(expect.objectContaining({game_id:'mines',duel_id:null}))
+  })
+
+  it('renders the signed Minesweeper scores, turns and scouting on the read-only TV without physical locations',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const data:TVView={game:'minesweeper',at:new Date().toISOString(),rules_until:null,next:null,current:{
+      scene:'teams',teams:{A:[player],B:[opponent]},starts:'A',award:40,scores:minesState}}
+    const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>new Response(JSON.stringify({ok:true,data}),
+      {headers:{'Content-Type':'application/json'}}))
+    try{
+      const transport=tvApi('http://localhost:54821','test-key',tournament,'synthetic-invite')
+      await expect(transport.state()).resolves.toEqual(data)
+      render(<Television api={{state:transport.state,watch:()=>()=>undefined}}/>)
+      expect(await screen.findByRole('heading',{name:'Сапёр'})).toBeTruthy()
+      expect(screen.getByText(/А −2 : 2 Б/)).toBeTruthy()
+      expect(screen.getByText(/Ходы · А 1 : 1 Б/)).toBeTruthy()
+      expect(screen.getByText(/Разведка · А 3 : 3 Б/)).toBeTruthy()
+      expect(screen.getByText(/Стаканы · А 15 : 15 Б/)).toBeTruthy()
+      expect(screen.queryAllByRole('button')).toEqual([])
+    }finally{fetch.mockRestore()}
+  })
+
+  it.each([
+    [{cups_left:{A:16,B:4},mines_left:{A:4,B:4}},['Безопасно','Ложная тревога']],
+    [{cups_left:{A:16,B:9},mines_left:{A:4,B:0}},['Взрыв','Разминировано']],
+  ] as const)('blocks only the impossible outcomes on the opposing Minesweeper board',async(field,unavailable)=>{
+    const {api}=phone({...lobby,phase:'running',game:'minesweeper',game_id:'mines',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,scoring:{...minesState,...field}}})
+    render(<Phone api={api}/>)
+    const moves=await screen.findByRole('group',{name:'Результат хода'})
+    for(const name of ['Безопасно','Взрыв','Разминировано','Ложная тревога'] as const){
+      expect(within(moves).getByRole('button',{name:new RegExp(name)})).toHaveProperty('disabled',
+        unavailable.some(action=>action===name))
+    }
+  })
+
+  it('shows the regular and mini Minesweeper rules on TV with the award',async()=>{
+    const intro:TVView={game:'minesweeper',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'intro',game:'minesweeper'}}
+    render(<Television api={{state:async()=>intro,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/16 стаканов.*4 мины/i)).toBeTruthy()
+    expect(screen.getByText(/12 ходов/i)).toBeTruthy()
+    expect(screen.getByText(/Мини-сапёр.*4 стакана.*одной мине/i)).toBeTruthy()
+    expect(screen.getByText(/40 фишек/i)).toBeTruthy()
+    expect(screen.getByText(/победителя определяйте после двух ходов/i)).toBeTruthy()
+    expect(screen.getByText(/мины ещё скрыты.*оставшихся стаканах/i)).toBeTruthy()
+  })
+
+  it('prompts the organizer and TV to set up each new Mini Minesweeper field and clears the prompt on the first reveal',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const fresh:GameStates['minesweeper']={...minesState,mode:'mini',active:'A',scores:{A:0,B:0},
+      turns:{A:0,B:0},cups_left:{A:4,B:4},mines_left:{A:1,B:1}}
+    const played:GameStates['minesweeper']={...fresh,active:'B',scores:{A:1,B:0},turns:{A:1,B:0},cups_left:{A:4,B:3}}
+    const view=(scoring:GameStates['minesweeper']):MyView=>({...lobby,phase:'running',game:'minesweeper',game_id:'mines',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,scoring}})
+    const broadcast=(scores:GameStates['minesweeper']):TVView=>({game:'minesweeper',at:new Date().toISOString(),rules_until:null,next:null,current:{
+      scene:'teams',teams:{A:[player],B:[opponent]},starts:'A',award:40,scores}})
+    let tv=broadcast(fresh),notifyTv=()=>{}
+    const {api,refresh}=phone(view(fresh))
+    const prompt='Поставьте по 4 стакана и спрячьте по одной мине. Счёт с нуля.'
+    const organizer=render(<Phone api={api}/>).container
+    const television=render(<Television api={{state:async()=>tv,watch:notify=>{notifyTv=notify;return()=>{}}}}/>).container
+    expect(await within(organizer).findByText(prompt)).toBeTruthy()
+    expect(await within(television).findByText(prompt)).toBeTruthy()
+    tv=broadcast(played)
+    api.state.mockResolvedValue(view(played))
+    await act(async()=>{refresh();notifyTv()})
+    expect(screen.queryByText(prompt)).toBeNull()
+    tv=broadcast(fresh)
+    api.state.mockResolvedValue(view(fresh))
+    await act(async()=>{refresh();notifyTv()})
+    expect(within(organizer).getByText(prompt)).toBeTruthy()
+    expect(within(television).getByText(prompt)).toBeTruthy()
+  })
+
   it('starts Bounce Pong with its own team command from the introduction',async()=>{
     const {api}=phone({...lobby,phase:'running',game:'bounce_pong',game_id:'bounce',status:'intro',
       personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_skip:true}})

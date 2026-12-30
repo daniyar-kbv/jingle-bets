@@ -39,13 +39,14 @@ beforeAll(async()=>{
   }))
 })
 
-export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'air_hockey'|'holdem'|'bounce_pong'='memory') {
+export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'air_hockey'|'holdem'|'bounce_pong'|'minesweeper'='memory') {
   const room=randomUUID(), token=randomUUID(), game=randomUUID(), prior=randomUUID(), next=randomUUID()
   const ids=balances.map(()=>randomUUID())
   const identities=balances.map((_,i)=>actors[i]??randomUUID())
-  const introOrdinal={memory:8,air_hockey:5,holdem:9,bounce_pong:7}[gameCode]
+  const introOrdinal={memory:8,air_hockey:5,holdem:9,bounce_pong:7,minesweeper:4}[gameCode]
   const successors={
     air_hockey:{code:'blackjack',ordinal:6},bounce_pong:{code:'memory',ordinal:8},
+    minesweeper:{code:'air_hockey',ordinal:5},
     memory:{code:'holdem',ordinal:9},holdem:null,
   }
   const nextGame=successors[gameCode]

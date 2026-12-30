@@ -154,8 +154,11 @@
 .gameActions button + button { margin-inline-start: 8px; }
 .outcomes { border: 0; margin: 0; padding: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .outcomes button[aria-pressed="true"] { border-color: var(--gold); background: var(--selected-surface); }
-.bounceControls { display: grid; justify-items: start; gap: 8px; }
-.bounceAssignments { margin-block: 0; overflow-wrap: anywhere; }
+.scoredTeamControls { display: grid; justify-items: start; gap: 8px; }
+.scoredTeamAssignments { margin-block: 0; overflow-wrap: anywhere; }
+.minesScoreboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.minesScoreboard > div { display: grid; align-content: start; gap: 4px; }
+.minesSetup { grid-column: 1 / -1; }
 .bounceScoreboard { display: grid; gap: 4px; }
 .bounceCups {
   display: grid;
@@ -242,4 +245,5 @@
 
 @media (max-width: 431px) {
   .phone .bounceCups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phone .minesScoreboard { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }

@@ -4,6 +4,7 @@ import styles from './views.module.css'
 import { MemoryRules } from './memory'
 import { AirHockeyRules } from './air-hockey'
 import { BouncePongRules, BouncePongScoreboard, BouncePongThrow } from './bounce-pong'
+import { MinesweeperRules, MinesweeperScoreboard, MinesweeperTurn } from './minesweeper'
 
 export const gameNames: Record<Game, string> = {
   rum_pong: 'Ром понг', internal_timer: 'Внутренний таймер', card_roulette: 'Карточная рулетка',
@@ -36,8 +37,10 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   const draft = control.draft?.type === 'team' ? control.draft : null
   const roster = new Map(control.roster.map(person => [person.id, person.nickname]))
   const setup = control.scoring
-  const teamGameName = view.game === 'rum_pong' || view.game === 'bounce_pong' ? gameNames[view.game] : null
+  const teamGameName = view.game === 'rum_pong' || view.game === 'bounce_pong' || view.game === 'minesweeper' ? gameNames[view.game] : null
   const bounce = view.game === 'bounce_pong' && setup && 'remaining' in setup ? setup : null
+  const mines = view.game === 'minesweeper' && setup && 'mines_left' in setup ? setup : null
+  const liveScoring = !!(bounce || mines)
   const showScoring = teamGameName && gameId && setup && ['playing', 'review'].includes(view.status ?? '')
   const start = view.phase === 'lobby'
   const next = control.next_game_id
@@ -46,17 +49,22 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   const showRules = !!view.game && (intro || view.status === 'playing' || view.status === 'review')
   const pending = participants ? control.roster.filter(member => member.status === 'pending').length
     + (control.recovery_requests?.length ?? 0) : 0
-  const assignments=setup&&<ul className={bounce?styles.bounceAssignments:undefined} aria-label={bounce?'Составы команд':undefined}>
+  const assignments=setup&&<ul className={liveScoring?styles.scoredTeamAssignments:undefined} aria-label={liveScoring?'Составы команд':undefined}>
     {teams.map(seat => <li key={seat}>{teamName(seat)} · {setup.teams[seat].map(id => roster.get(id)).join(', ')}</li>)}
   </ul>
 
   return <>
-    {showScoring && <section aria-labelledby="rum-control-title" className={bounce?styles.bounceControls:undefined}>
+    {showScoring && <section aria-labelledby="rum-control-title" className={liveScoring?styles.scoredTeamControls:undefined}>
       <h2 id="rum-control-title">{teamGameName}</h2>
-      {bounce ? <BouncePongScoreboard state={bounce}/> : <p>Начинает {teamInText(setup.starts)}.</p>}
-      {!bounce&&assignments}
+      {!liveScoring&&<p>Начинает {teamInText(setup.starts)}.</p>}
+      {bounce&&<BouncePongScoreboard state={bounce}/>}
+      {mines&&<MinesweeperScoreboard state={mines} review={view.status==='review'}/>}
+      {!liveScoring&&assignments}
       {bounce && view.status==='playing' && <BouncePongThrow state={bounce} disabled={disabled}
         score={points=>score({game_id:gameId,action:'throw',points})}/>}
+      {mines && view.status==='playing' && <MinesweeperTurn state={mines} disabled={disabled}
+        scout={()=>score({game_id:gameId,action:'scout'})}
+        reveal={outcome=>score({game_id:gameId,action:'mine',outcome})}/>}
       {view.game==='rum_pong' && <fieldset className={styles.outcomes} disabled={disabled}>
         <legend>Результат игры</legend>
         {(['A', 'B', 'draw'] as const).map(winner => <button key={winner} type="button"
@@ -81,7 +89,7 @@ export function RumControls({ view, disabled, step, score, confirm, participants
       </>}
       {control.can_undo_step && <button type="button" disabled={disabled}
         onClick={() => score({ game_id: gameId, action: 'undo_step' })}>Отменить последнее действие</button>}
-      {bounce&&assignments}
+      {liveScoring&&assignments}
     </section>}
     {(participants || showRules || intro || undoable || control.can_finish) && <details>
       <summary>{pending ? `Действия турнира · Заявки: ${pending}` : 'Действия турнира'}</summary>
@@ -165,15 +173,18 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
       {scene.game === 'memory' && <MemoryRules/>}
       {scene.game === 'air_hockey' && <AirHockeyRules/>}
       {scene.game === 'bounce_pong' && <BouncePongRules/>}
+      {scene.game === 'minesweeper' && <MinesweeperRules/>}
     </section>
     case 'casino': return <section className={styles.broadcast}><h2>{gameNames[scene.game]}</h2>
       {scene.game==='card_roulette'&&rouletteRules}
       {scene.game==='blackjack'&&blackjackRules}
     </section>
-    case 'teams': return <section className={game==='bounce_pong'?`${styles.broadcast} ${styles.bounceBroadcast}`:styles.broadcast}>
-      <h2>{game==='bounce_pong'?gameNames.bounce_pong:gameNames.rum_pong}</h2>
+    case 'teams': return <section className={game==='bounce_pong'||game==='minesweeper'
+      ?`${styles.broadcast} ${styles.bounceBroadcast}`:styles.broadcast}>
+      <h2>{game==='bounce_pong'||game==='minesweeper'?gameNames[game]:gameNames.rum_pong}</h2>
       <p>Начинает {teamInText(scene.starts)}. Победа · {scene.award} фишек.</p>
       {game==='bounce_pong'&&scene.scores&&'remaining' in scene.scores&&<BouncePongScoreboard state={scene.scores}/>}
+      {game==='minesweeper'&&scene.scores&&'mines_left' in scene.scores&&<MinesweeperScoreboard state={scene.scores}/>}
       <div className={styles.teamColumns}>
         {teams.map(seat => <section key={seat}>
           <h3>{teamName(seat)}</h3><ul>

@@ -1,5 +1,5 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
-import type { Ack, Face, Failure, HistoryItem, MyView, Reply, TVScene, TVView, Writes } from '../contracts'
+import type { Ack, Face, Failure, HistoryItem, MyView, Reply, Sides, TeamPlay, TVScene, TVView, Writes } from '../contracts'
 import type { Database } from '../database.generated'
 import { RejectedRead, type PlayerApi, type TvApi, type Watch } from './api'
 
@@ -38,17 +38,35 @@ function nonnegative(value: unknown): value is number {
   return integer(value) && value>=0
 }
 
+function numericSides(value: unknown): value is Sides<number> {
+  return record(value) && integer(value.A) && integer(value.B)
+}
+
+function teamPlay(value: unknown): value is TeamPlay & Record<string, unknown> {
+  return record(value) && record(value.teams) && textList(value.teams.A) && textList(value.teams.B)
+    && (value.starts==='A'||value.starts==='B') && (value.active==='A'||value.active==='B')
+    && numericSides(value.scores) && numericSides(value.turns) && nonnegative(value.turns.A) && nonnegative(value.turns.B)
+}
+
 function bounceState(value: unknown) {
-  if (!record(value) || !record(value.remaining)) return false
+  if (!teamPlay(value) || value.round!=='regular' || !record(value.remaining)) return false
   const {remaining}=value
-  return record(value.teams) && textList(value.teams.A) && textList(value.teams.B)
-    && (value.starts==='A'||value.starts==='B') && (value.active==='A'||value.active==='B') && value.round==='regular'
-    && record(value.scores) && nonnegative(value.scores.A) && nonnegative(value.scores.B)
-    && record(value.turns) && nonnegative(value.turns.A) && nonnegative(value.turns.B)
+  return nonnegative(value.scores.A) && nonnegative(value.scores.B)
     && ['1','2','3','5'].every(points=>{
       const count=remaining[points]
       return nonnegative(count) && count<=5
     })
+}
+
+function minesState(value: unknown) {
+  if (!teamPlay(value) || !['regular','extra','mini'].includes(String(value.mode))
+      || typeof value.scouted!=='boolean'
+      || !numericSides(value.scouts_left) || !numericSides(value.cups_left) || !numericSides(value.mines_left)) return false
+  const {scouts_left,cups_left,mines_left}=value
+  const mini=value.mode==='mini'
+  return (['A','B'] as const).every(side=>
+    scouts_left[side]>=0 && scouts_left[side]<=3 && cups_left[side]>=0 && cups_left[side]<=(mini?4:16)
+    && mines_left[side]>=0 && mines_left[side]<=(mini?1:4) && mines_left[side]<=cups_left[side])
 }
 
 function phoneView(value: unknown): value is MyView {
@@ -61,7 +79,8 @@ function phoneView(value: unknown): value is MyView {
   if (control !== null && (!record(control) || !integer(control.control_version) || !Array.isArray(control.roster)
       || !control.roster.every(member => face(member) && statuses.has(member.status)
         && (member.visible_balance === null || integer(member.visible_balance)))
-      || (value.game==='bounce_pong' && control.scoring!==null && !bounceState(control.scoring)))) return false
+      || (control.scoring!==null && ((value.game==='bounce_pong' && !bounceState(control.scoring))
+        || (value.game==='minesweeper' && !minesState(control.scoring)))))) return false
   switch (personal.screen) {
     case 'awards': return true
     case 'join': return textList(personal.taken_avatars)
@@ -112,7 +131,7 @@ function tvScene(scene: unknown): scene is TVScene {
     case 'rules': return games.has(scene.game)
     case 'teams': return record(scene.teams) && Array.isArray(scene.teams.A) && scene.teams.A.every(face)
       && Array.isArray(scene.teams.B) && scene.teams.B.every(face) && ['A','B'].includes(String(scene.starts))
-      && integer(scene.award) && (scene.scores === null || bounceState(scene.scores))
+      && integer(scene.award) && (scene.scores === null || bounceState(scene.scores) || minesState(scene.scores))
     case 'schedule': return Array.isArray(scene.groups) && scene.groups.every(group=>Array.isArray(group) && group.every(face))
     case 'betting': return Array.isArray(scene.choices) && scene.choices.every(choice=>face(choice) && integer(choice.balance))
       && integer(scene.confirmed) && integer(scene.award) && (scene.multiplier===2 || scene.multiplier===3)

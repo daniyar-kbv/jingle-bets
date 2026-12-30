@@ -47,7 +47,7 @@ export type GameStates = {
     scouts_left: Sides<number>
     scouted: boolean
     cups_left: Sides<number>
-    mini_mine_hit: Sides<boolean>
+    mines_left: Sides<number>
   }
   air_hockey: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   blackjack: CasinoState
@@ -98,7 +98,7 @@ type GameFields = {
     state: GameStates[K] | null
     undo_stack: K extends 'rum_pong'
       ? (TeamOutcome | null)[]
-      : K extends 'bounce_pong' ? { state: GameStates[K]; draft: TeamOutcome | null }[] : GameStates[K][]
+      : K extends 'bounce_pong' | 'minesweeper' ? { state: GameStates[K]; draft: TeamOutcome | null }[] : GameStates[K][]
     draft: K extends DuelKind
       ? null
       : K extends 'rum_pong' | 'minesweeper' | 'bounce_pong'
