@@ -58,9 +58,11 @@ The owner approved the [grid and component dimensions](03_decisions.md#2026-12-3
 
 The kit header shows the [three logo versions and tournament chip](03_decisions.md#2026-12-30---logo-and-tournament-chip). The logo components share one transparent raster source. The chip uses vector artwork.
 
-The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) section shows the TV lobby and awards header, a phone bet and a TV duel. Five vector components replace the earlier decorative samples. All 62 previous components remain. The single canvas contains 67 components and 189 linked instances.
+The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) section shows the TV lobby and awards header, a phone bet and a TV duel. Five vector components replace the earlier decorative samples. The single canvas contains 69 components and 200 linked instances.
 
-Figma previews at 328 and 358 px of usable width showed betting summaries, organizer controls, multiline information cards and list rows without clipping or overlap. Edit and cancel fit on one line. The organizer example shows the two outstanding nicknames above the close button when eight of ten spectators have bet. Starting play is a separate state. The chip field illustrates zero or a multiple of five and shows 123 as invalid.
+Figma previews at 328 and 358 px of usable width showed long player names, betting summaries, organizer controls, multiline information cards and list rows without clipping or overlap. Edit and cancel fit on one line. The chip field kept the same width across states at 228, 328 and 358 px. The error for 123 wrapped below the field.
+
+The organizer component has expand and collapse transitions. With 14 outstanding names, the scroll area shows five at a time and keeps the close button outside it. With all bets in, the count has no toggle. Starting play is a separate state. Prototype playback remains unverified.
 
 The [standings check](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) covered long Cyrillic nicknames, a four-digit balance and rank changes of 15 in both directions. All 16 rows fit with 48 px outer margins. The final changes await independent visual review and device testing.
 

@@ -270,6 +270,8 @@ At 1280 × 720, apply 48 px of padding on all four sides of the outer TV frame. 
 
 Keep the full nickname on phones. In TV standings, display it on one line with a trailing ellipsis when necessary. Reserve 44 px for rank changes up to 15 places in either direction. Phone information cards fill the available width and grow vertically with their text.
 
+On phones, size each pair to the taller player card and let the stake controls move down as names wrap. Stack trio cards in normal flow. Keep numeric fields the same width in every state and let the validation message wrap below the field. The organizer's outstanding list starts collapsed. Scroll long lists inside the expanded area so the close button stays visible.
+
 ## 2026-12-30 - Approved palette
 
 | Role | Color |
