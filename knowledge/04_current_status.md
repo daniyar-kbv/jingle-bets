@@ -52,6 +52,8 @@ The kit header shows the [three logo versions and tournament chip](03_decisions.
 
 The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) section shows the TV lobby and awards header, a phone bet and a TV duel. Five vector components replace the earlier decorative samples. All 62 previous components remain. The single canvas contains 67 components and 189 linked instances.
 
-Figma previews at 328 and 358 px of usable width showed betting summaries, organizer controls and list rows without clipping or overlap. Edit and cancel fit on one line. The organizer example labels closing bets and starting play as successive states of the same pinned action. All 66 TV rank and change labels share one 19 / 26 style. The full standings PNG was identical before and after the style change. Owner review of these revisions and device testing remain open.
+Figma previews at 328 and 358 px of usable width showed betting summaries, organizer controls, multiline information cards and list rows without clipping or overlap. Edit and cancel fit on one line. The organizer example shows the two outstanding nicknames above the close button when eight of ten spectators have bet. Starting play is a separate state. The chip field illustrates zero or a multiple of five and shows 123 as invalid.
+
+The [standings check](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) covered long Cyrillic nicknames, a four-digit balance and rank changes of 15 in both directions. All 16 rows fit with 48 px outer margins. The final changes await independent visual review and device testing.
 
 The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.

@@ -266,6 +266,10 @@ On phones use four columns with 16 px side margins and 16 px gutters. For a pair
 
 At 1280 × 720, apply 48 px of padding on all four sides of the outer TV frame. Extend the background to the frame edges and keep the margins clear. This leaves 1184 × 624 px for content. Use two 580 px standings columns separated by 24 px. Eight rows per column with seven 8 px gaps occupy 488 px in height, leaving 136 px for the title and spacing. Keep all 16 positions visible without scrolling.
 
+## 2026-12-31 - Standings and narrow phone layouts
+
+Keep the full nickname on phones. In TV standings, display it on one line with a trailing ellipsis when necessary. Reserve 44 px for rank changes up to 15 places in either direction. Phone information cards fill the available width and grow vertically with their text.
+
 ## 2026-12-30 - Approved palette
 
 | Role | Color |
