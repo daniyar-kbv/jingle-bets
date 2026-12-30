@@ -6,6 +6,10 @@ import { AirHockeyRules } from './air-hockey'
 import { BouncePongRules, BouncePongScoreboard, BouncePongThrow } from './bounce-pong'
 import { MinesweeperRules, MinesweeperScoreboard, MinesweeperTurn } from './minesweeper'
 import { HoldemRules } from './holdem'
+import { Check } from 'lucide-react'
+import { Ornament } from './branding'
+import { FestiveHeader } from './festive-header'
+import layout from './scoreboards.module.css'
 
 export const gameNames: Record<Game, string> = {
   rum_pong: 'Ром понг', internal_timer: 'Внутренний таймер', card_roulette: 'Карточная рулетка',
@@ -55,8 +59,8 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   </ul>
 
   return <>
-    {showScoring && <section aria-labelledby="rum-control-title" className={liveScoring?styles.scoredTeamControls:undefined}>
-      <h2 id="rum-control-title">{teamGameName}</h2>
+    {showScoring && <section aria-labelledby="rum-control-title" className={layout.controls}>
+      <h2 id="rum-control-title">{liveScoring?'Счёт':'Команды'}</h2>
       {!liveScoring&&<p>Начинает {teamInText(setup.starts)}.</p>}
       {bounce&&<BouncePongScoreboard state={bounce}/>}
       {mines&&<MinesweeperScoreboard state={mines} review={view.status==='review'}/>}
@@ -70,11 +74,17 @@ export function RumControls({ view, disabled, step, score, confirm, participants
         <legend>Результат игры</legend>
         {(['A', 'B', 'draw'] as const).map(winner => <button key={winner} type="button"
           aria-pressed={draft?.winner === winner} onClick={() => score({ game_id: gameId, action: 'rum_result', winner })}>
+          {draft?.winner===winner&&<Check size={18} aria-hidden/>}
           {winner === 'draw' ? 'Ничья' : teamName(winner)}
         </button>)}
       </fieldset>}
       {draft && <>
-        <p>{outcomeName(draft.winner)}. Исключено из награждения: {draft.excluded.length}.</p>
+        <div className={layout.outcome}>
+          <strong><Check size={20} aria-hidden/>{outcomeName(draft.winner)}.</strong>
+          {bounce&&<><p>28 очков — победный порог. Без ответного броска.</p>
+            <p>80 фишек каждому участвовавшему игроку победившей команды.</p></>}
+        </div>
+        <p>Исключено из награждения: {draft.excluded.length}.</p>
         <button type="button" disabled={disabled} onClick={() => setEditingExclusions(!editingExclusions)}>
           Кто не участвовал?
         </button>
@@ -88,7 +98,7 @@ export function RumControls({ view, disabled, step, score, confirm, participants
           </label>)}
         </fieldset>}
       </>}
-      {control.can_undo_step && <button type="button" disabled={disabled}
+      {control.can_undo_step && <button className={layout.undo} type="button" disabled={disabled}
         onClick={() => score({ game_id: gameId, action: 'undo_step' })}>Отменить последнее действие</button>}
       {liveScoring&&assignments}
     </section>}
@@ -158,12 +168,13 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
   </>
   const casinoResult=game==='blackjack'?'Блэкджек завершён':game==='card_roulette'?'Карточная рулетка завершена':'Расчёт фишек завершён'
   switch (scene.scene) {
-    case 'opening': return <section className={styles.broadcast}>
+    case 'opening': return <section className={layout.opening}>
+      <FestiveHeader/><Ornament kind="divider"/>
       <h2>9 игр · 1 победитель</h2><p>Участников · {scene.count}</p><p>Стартовый баланс · 50 фишек</p>
     </section>
     case 'intro':
-    case 'rules': return <section className={styles.broadcast}>
-      <h2>{gameNames[scene.game]}</h2>
+    case 'rules': return <section className={layout.rules}>
+      <h2>{gameNames[scene.game]}</h2><Ornament kind="divider"/>
       {scene.game === 'rum_pong' && <><p>15 стаканов на сторону. Один бросок за ход, команды чередуются.
         Засчитывается прямое попадание.</p><p>Если начавшая команда первой убрала все стаканы, соперники получают ответный бросок.
         Победа · 40 фишек. Ничья · 20 фишек.</p></>}
@@ -177,7 +188,7 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
       {scene.game === 'minesweeper' && <MinesweeperRules/>}
       {scene.game === 'holdem' && <HoldemRules/>}
     </section>
-    case 'casino': return <section className={styles.broadcast}><h2>{gameNames[scene.game]}</h2>
+    case 'casino': return <section className={layout.rules}><h2>{gameNames[scene.game]}</h2><Ornament kind="divider"/>
       {scene.game==='card_roulette'&&rouletteRules}
       {scene.game==='blackjack'&&blackjackRules}
       {scene.game==='holdem'&&<>
@@ -185,13 +196,14 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
         <HoldemRules/>
       </>}
     </section>
-    case 'teams': return <section className={game==='bounce_pong'||game==='minesweeper'
-      ?`${styles.broadcast} ${styles.bounceBroadcast}`:styles.broadcast}>
+    case 'teams': return <section className={`${styles.bounceBroadcast} ${layout.teams}`}>
+      <div className={layout.field}>
       <h2>{game==='bounce_pong'||game==='minesweeper'?gameNames[game]:gameNames.rum_pong}</h2>
       <p>Начинает {teamInText(scene.starts)}. Победа · {scene.award} фишек.</p>
       {game==='bounce_pong'&&scene.scores&&'remaining' in scene.scores&&<BouncePongScoreboard state={scene.scores}/>}
       {game==='minesweeper'&&scene.scores&&'mines_left' in scene.scores&&<MinesweeperScoreboard state={scene.scores}/>}
-      <div className={styles.teamColumns}>
+      </div>
+      <div className={layout.lineup}>
         {teams.map(seat => <section key={seat}>
           <h3>{teamName(seat)}</h3><ul>
             {scene.teams[seat].map(member => <li key={member.id}>{portrait(member)}<span>{member.nickname}</span></li>)}
@@ -199,30 +211,33 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
         </section>)}
       </div>
     </section>
-    case 'result': return <section className={styles.broadcast}>
+    case 'result': return <section className={layout.result}>
       <h2>{scene.outcome==='team'?outcomeName(scene.winning_team??'draw')
         :scene.outcome==='casino'?casinoResult
         :scene.winner?`Победитель · ${scene.winner.nickname}`:'Дуэль завершена без игры'}</h2>
-      <ul className={styles.awards}>
+      <ul className={layout.payouts}>
         {scene.awards.map(({ player, delta }) => <li key={player.id}>{portrait(player)}<span>{player.nickname}</span><strong>+{delta}</strong></li>)}
       </ul>
-      {scene.bets.length>0&&<ul className={styles.awards}>
+      {scene.bets.length>0&&<ul className={layout.payouts}>
         {scene.bets.map(bet=><li key={bet.bettor.id}>{portrait(bet.bettor)}<span>{bet.bettor.nickname}</span>
           <strong>{bet.net>0?'+':''}{bet.net}</strong></li>)}
       </ul>}
     </section>
     case 'standings': {
       const split = Math.ceil(scene.rows.length / 2)
-      return <section className={styles.broadcast}>
+      return <section className={layout.ranking}>
         <h2>Турнирная таблица</h2>
-        <div className={styles.standingColumns}>
+        <div className={layout.columns}>
           {[scene.rows.slice(0, split), scene.rows.slice(split)].map((rows, index) => <ol key={index} start={index * split + 1}>
             {rows.map(row => <li key={row.id}>
-              <span aria-label={`Место ${row.rank}`}>{row.rank}</span>{portrait(row)}
-              <span className={styles.standingName}>{row.nickname}</span>
+              <span aria-label={`Место ${row.rank}`}>{String(row.rank).padStart(2,'0')}</span>{portrait(row)}
+              <span className={layout.name}>{row.nickname}</span>
               <strong aria-label={`Баланс ${row.balance}`}>{row.balance}</strong>
-              <span aria-label={`Изменение баланса ${row.delta}`}>{row.delta > 0 ? '+' : ''}{row.delta}</span>
-              <span>{row.rank_gain ? `${row.rank_gain > 0 ? '↑' : '↓'}${Math.abs(row.rank_gain)}` : ''}</span>
+              <span data-direction={Math.sign(row.delta)} aria-label={`Изменение баланса ${row.delta}`}>{row.delta > 0 ? '+' : ''}{row.delta}</span>
+              {row.rank_gain!==null&&<span data-direction={Math.sign(row.rank_gain)}
+                aria-label={`Изменение места ${row.rank_gain>0?'+':''}${row.rank_gain}`}>
+                {row.rank_gain ? `${row.rank_gain > 0 ? '↑' : '↓'}${Math.abs(row.rank_gain)}` : '0'}
+              </span>}
             </li>)}
           </ol>)}
         </div>

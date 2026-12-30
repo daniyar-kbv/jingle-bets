@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Face } from '../contracts'
 import { splitHoldemPot, type SplitResult } from './holdem-pot'
 import styles from './views.module.css'
+import layout from './casino.module.css'
 
 export function HoldemRules() {
   return <>
@@ -50,7 +51,7 @@ function HoldemPot({players}: {players:Face[]}) {
     setSeats(current=>current.map(seat=>seat.id===id?{...seat,...values}:seat))
     setResult(null)
   }
-  return <section className={styles.holdemPot} aria-label="Расчёт банка">
+  return <section className={`${styles.holdemPot} ${layout.pot}`} aria-label="Расчёт банка">
     <h2>Разделить банк</h2>
     <p>Обычные раздачи не требуют ввода. В сложной раздаче оставьте вклад каждого отдельной стопкой, включая пас. Введите итоги по часовой стрелке,
       начиная с первого в этой раздаче. Укажите пас или место по силе руки. Одинаковые места означают ничью.</p>
@@ -88,7 +89,7 @@ function HoldemPot({players}: {players:Face[]}) {
         }}>Добавить игрока</button>
       </div>
       <div className={styles.actions}>
-        <button type="submit" disabled={!seats.length}>Рассчитать</button>
+        <button className={styles.primary} type="submit" disabled={!seats.length}>Рассчитать</button>
         <button type="button" disabled={!seats.length&&!selected} onClick={()=>{
           setSeats([]);setSelected('');setResult(null)
         }}>Очистить расчёт</button>

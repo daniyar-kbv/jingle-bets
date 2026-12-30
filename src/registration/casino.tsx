@@ -1,4 +1,6 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useId, useState } from 'react'
+import { Info } from 'lucide-react'
+import layout from './casino.module.css'
 import type { CountLine, MyView, Writes } from '../contracts'
 import { HoldemPotAction } from './holdem'
 import styles from './views.module.css'
@@ -14,14 +16,21 @@ export function CountInput({label,value,disabled,onSubmit}: {
   const [input,setInput]=useState(value===null?'':String(value))
   const total=Number(input)
   const valid=/^[0-9]+$/.test(input)&&Number.isInteger(total)&&total<=2147483647&&total%5===0
+  const hint=useId()
+  const invalid=input!==''&&!valid
 
-  return <form onSubmit={event=>{
+  return <form className={layout.count} onSubmit={event=>{
     event.preventDefault()
     if (valid&&!disabled) onSubmit(total)
   }}>
-    <label>{label}<input type="number" inputMode="numeric" min={0} step={5} max={2147483647}
-      value={input} disabled={disabled} aria-invalid={input!==''&&!valid} onChange={event=>setInput(event.currentTarget.value)}/></label>
-    {input!==''&&!valid&&<p role="alert">Пересчитайте фишки. Итог должен быть кратен 5.</p>}
+    <label>{label}<span>
+      <input type="number" inputMode="numeric" min={0} step={5} max={2147483647} placeholder="Введите сумму"
+        value={input} disabled={disabled} aria-invalid={invalid} aria-describedby={hint}
+        onChange={event=>setInput(event.currentTarget.value)}/>
+      {invalid&&<Info size={18} aria-hidden/>}
+    </span></label>
+    {invalid?<p id={hint} role="alert">Пересчитайте фишки. Введите 0 или сумму, кратную 5.</p>
+      :<p id={hint}>0 или сумма, кратная 5</p>}
     <button type="submit" disabled={disabled||!valid}>Сохранить подсчёт</button>
   </form>
 }
@@ -49,7 +58,7 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
   })
   const makeScope=(row:CountLine)=>({game_id,player_id:row.player_id,count_version:row.version})
 
-  return <section className={holdem?styles.holdemSheet:undefined} aria-label="Ведомость фишек">
+  return <section className={`${styles.holdemSheet} ${layout.sheet}`} aria-label="Ведомость фишек">
     <h2>{stage==='issued'?'Выдача фишек':'Ведомость фишек'}</h2>
     {stage==='issued'&&control.shortage&&<p role="alert">Не хватает фишек для точной выдачи. Обменяйте фишки вручную.</p>}
     {holdem&&first&&(stage==='issued'||stage==='playing')&&<p>Первый ход в первой раздаче · {first.nickname}</p>}
@@ -59,7 +68,7 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
     {checking&&holdem&&incomplete===0&&sum!==issued&&<p role="alert">
       Собранная сумма не совпадает с выданной. Проверьте стопки и досрочный сбор.
     </p>}
-    <table className={holdem&&checking?styles.holdemCounts:undefined}>
+    <table className={checking?styles.holdemCounts:undefined}>
       <thead><tr><th scope="col">Игрок</th><th scope="col">Выдано</th>
         {stage==='issued'&&control.allocation&&<th scope="col">Номиналы</th>}
         {checking&&<><th scope="col">Итог</th><th scope="col">Изменение</th></>}
@@ -73,8 +82,8 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
         return <Fragment key={row.player_id}>
           <tr><th scope="row">{name}</th><td>{row.opening}</td>
             {stage==='issued'&&control.allocation&&<td>{Object.entries(allocation??{}).map(([denom,count])=>`${denom} × ${count}`).join(', ')}</td>}
-            {checking&&<><td className={holdem&&row.value===null?styles.holdemPending:undefined}>{row.value??'Ожидается'}</td>
-              <td>{row.value===null?'':amount(row.value-row.opening)}</td></>}
+            {checking&&<><td className={row.value===null?styles.holdemPending:undefined}>{row.value??'Ожидается'}</td>
+              <td data-change={row.value===null?undefined:Math.sign(row.value-row.opening)}>{row.value===null?'':amount(row.value-row.opening)}</td></>}
           </tr>
           {controls&&<tr><td colSpan={checking?4:stage==='issued'&&control.allocation?3:2}>
             <div className={styles.actions}>

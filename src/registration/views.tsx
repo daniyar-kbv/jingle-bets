@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Check, CircleAlert, Clock, Info, WifiOff } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import type { Ack, Control, Face, Failure, HistoryItem, MyView, Reply, Writes } from '../contracts'
+import type { Ack, Control, Face, Failure, HistoryItem, MyView, Reply, TVScene, Writes } from '../contracts'
 import { RejectedRead, type PlayerApi, type TvApi } from './api'
 import { avatars } from './avatars'
+import { Chip, HangingBall, Logo, Ornament, portraitUrl } from './branding'
 import { useSnapshot } from './useSnapshot'
 import { gameNames, playbackDeadline, RumBroadcast, RumControls, type ScoreAction, type TournamentAction } from './rum-pong'
 import { DuelOrganizer, SpectatorBet, Stopwatch, TimerBroadcast, type BetAction, type DuelAction } from './internal-timer'
@@ -58,11 +60,9 @@ const avatarDisplayNames: Partial<Record<string, string>> = {
 }
 
 function Avatar({ avatarKey }: { avatarKey: string }) {
-  const label = avatars[avatarKey as keyof typeof avatars]
+  const src = portraitUrl(avatarKey)
   return <span className={styles.avatar} aria-hidden="true">
-    {import.meta.env.DEV && label
-      ? <img src={`/__local-avatars/${avatarKey}.png`} alt="" />
-      : <span>{label?.slice(0, 1) ?? '•'}</span>}
+    {src ? <img src={src} alt="" width={384} height={384}/> : <span>•</span>}
   </span>
 }
 
@@ -102,7 +102,7 @@ function ProfileForm({
             <input type="radio" name="avatar" value={key} aria-label={label} checked={chosen === key}
               disabled={unavailable(key)} onChange={() => setChosen(key)} />
             <span><Avatar avatarKey={key} /><span>{avatarDisplayNames[key] ?? label}</span>
-              {chosen === key && <span aria-hidden="true" className={styles.selectionMark}>✓</span>}
+              {chosen === key && <Check aria-hidden="true" size={16} className={styles.selectionMark}/>}
             </span>
           </label>
         ))}
@@ -122,11 +122,13 @@ function ConnectionNotice({ status, error, retry }: {
   error: unknown
   retry: () => void
 }) {
-  if (status === 'loading') return <p role="status">Загрузка…</p>
+  if (status === 'loading') return <p className={styles.connectionMessage} role="status"><Info aria-hidden="true" size={20}/>Загрузка…</p>
   if (status === 'ready') return null
-  if (error instanceof RejectedRead) return <p role="alert">{messages[error.code]}</p>
-  return <div className={styles.notice}>
-    <p role="status">Нет связи. Показаны последние доступные данные.</p>
+  if (error instanceof RejectedRead) return <p className={styles.connectionMessage} role="alert">
+    <CircleAlert aria-hidden="true" size={20}/>{messages[error.code]}
+  </p>
+  return <div className={`${styles.notice} ${styles.connectionCard}`}>
+    <p role="status"><WifiOff aria-hidden="true" size={20}/>Нет связи. Показаны последние доступные данные.</p>
     <button type="button" onClick={retry}>Обновить</button>
   </div>
 }
@@ -145,9 +147,9 @@ function Roster({
   const [confirmation, setConfirmation] = useState<{ member: RosterPlayer; action: Movement } | null>(null)
   const current = control.roster.find(member => member.id === confirmation?.member.id)
   const requests = new Map(control.recovery_requests?.map(r=>[r.player_id,r.request_id]))
-  return <section aria-labelledby="roster-heading">
+  return <section className={styles.rosterPanel} aria-labelledby="roster-heading">
     <h2 id="roster-heading">Участники</h2>
-    <ul className={styles.roster} aria-labelledby="roster-heading">
+    <ul className={styles.roster} role="list" aria-labelledby="roster-heading">
       {control.roster.map(member => (
         <li key={member.id}>
           <div className={styles.identity}>
@@ -208,19 +210,25 @@ function AccessRecovery({options,hostInvite,disabled,submit}:{
   const [selected,setSelected]=useState('')
   if (hostInvite && options.organizer_registered) return <button type="button" className={styles.primary}
     disabled={disabled} onClick={()=>submit({action:'host',host_invite:hostInvite})}>Восстановить управление</button>
-  if (options.pending_player_id) return <p>Запрос на восстановление ожидает решения организатора.</p>
-  if (!choosing) return <button type="button" disabled={disabled} onClick={()=>setChoosing(true)}>Я уже участвую</button>
-  return <section aria-label="Восстановление доступа">
-    <fieldset disabled={disabled}>
+  if (options.pending_player_id) return <p className={styles.connectionMessage} role="status">
+    <Clock size={20} aria-hidden="true"/>Запрос на восстановление ожидает решения организатора.
+  </p>
+  if (!choosing) return <button type="button" className={styles.secondary} disabled={disabled}
+    onClick={()=>setChoosing(true)}>Я уже участвую</button>
+  return <section className={styles.recoveryPanel} aria-labelledby="recovery-heading">
+    <h2 id="recovery-heading">Восстановление доступа</h2>
+    <fieldset className={styles.choices} disabled={disabled}>
       <legend>Выберите своё имя</legend>
-      {options.players.map(person=><label className={styles.exclusion} key={person.id}>
+      {options.players.map(person=><label className={styles.recoveryChoice} key={person.id}>
         <input type="radio" name="recovery-player" checked={selected===person.id} onChange={()=>setSelected(person.id)}/>
-        <Avatar avatarKey={person.avatar_key}/>{person.nickname}
+        <Avatar avatarKey={person.avatar_key}/><span>{person.nickname}</span>
       </label>)}
     </fieldset>
-    <button type="button" disabled={disabled||!options.players.some(person=>person.id===selected)}
-      onClick={()=>submit({action:'request',player_id:selected})}>Запросить восстановление</button>
-    <button type="button" onClick={()=>setChoosing(false)}>Отмена</button>
+    <div className={styles.actions}>
+      <button type="button" className={styles.primary} disabled={disabled||!options.players.some(person=>person.id===selected)}
+        onClick={()=>submit({action:'request',player_id:selected})}>Запросить восстановление</button>
+      <button type="button" onClick={()=>setChoosing(false)}>Отмена</button>
+    </div>
   </section>
 }
 
@@ -239,18 +247,19 @@ function History({ player, api, view, close }: { player: Face; api: PlayerApi; v
     )
     return () => { current = false }
   }, [api, player.id, view])
-  return <section aria-labelledby="history-heading">
+  return <section className={styles.historyPanel} aria-labelledby="history-heading">
     <div className={styles.actions}>
       <h2 id="history-heading">История · {player.nickname}</h2>
-      <button type="button" onClick={close}>Закрыть историю</button>
+      <button type="button" autoFocus onClick={close}>Закрыть историю</button>
     </div>
     {error && <p role="alert">{error}</p>}
     {!error && entries === null && <p role="status">Загрузка истории…</p>}
     {entries?.length === 0 && <p>Операций пока нет.</p>}
-    {!!entries?.length && <ol className={styles.history}>
+    {!!entries?.length && <ol className={styles.history} role="list" aria-label="Операции с фишками">
       {entries.map(entry => <li key={entry.seq}>
         <span>{reasons[entry.reason]}</span>
-        <span>{entry.delta > 0 ? '+' : ''}{entry.delta} · {entry.balance_after} фишек</span>
+        <strong data-positive={entry.delta>0||undefined}>{entry.delta > 0 ? '+' : ''}{entry.delta}</strong>
+        <small>Баланс · {entry.balance_after} фишек</small>
       </li>)}
     </ol>}
   </section>
@@ -420,9 +429,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     && (control || history.player.id === me?.id)
     && <History key={history.player.id} player={history.player} api={api} view={value} close={() => setHistory(null)} />
   const historyInMenu = running && history?.source === 'roster'
+  const openBetForm = task?.kind === 'bet' && task.editable && balance !== undefined
 
-  return <main className={styles.phone}>
-    <h1>Jingle Bets</h1>
+  return <main className={styles.phone} data-running={running||undefined} data-close-bets={closingBetWindow ? 'true' : undefined}>
+    {!openBetForm && <h1 className={styles.phoneLogo}><Logo variant="compact"/></h1>}
     <ConnectionNotice status={status} error={error} retry={() => { void reconnect() }} />
     {failure && <p role="alert">{messages[failure]}</p>}
     {retry && <div className={styles.notice}>
@@ -435,10 +445,13 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       <ProfileForm taken={personal.taken_avatars} disabled={disabled} late={value.phase === 'running'} onSubmit={profile} />}
     {personal?.screen === 'join' && value?.phase === 'finished' && <p>Регистрация закрыта.</p>}
     {value?.recovery && <AccessRecovery options={value.recovery} hostInvite={hostInvite} disabled={disabled} submit={recover}/>}
-    {me && <div className={styles.identity}>
+    {me && <div className={`${styles.identity} ${styles.personalIdentity}`}>
       <Avatar avatarKey={me.avatar_key} /><strong>{me.nickname}</strong>
       {balance !== undefined && <button type="button" className={styles.balance} disabled={disabled}
-        onClick={() => setHistory({ player: me, source: 'personal' })}>{balance} фишек<span className={styles.srOnly}> · История</span></button>}
+        onClick={() => setHistory({ player: me, source: 'personal' })}>
+        <Chip className={styles.balanceChip}/>
+        {balance} фишек<span className={styles.srOnly}> · История</span>
+      </button>}
     </div>}
     {personal?.screen === 'lobby' && <>
       {editing ? <ProfileForm editing me={personal.me} taken={personal.taken_avatars}
@@ -447,10 +460,13 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       <p>Ожидаем начала турнира.</p>
     </>}
     {personal?.screen === 'pending' && <p>Заявка ожидает подтверждения организатора.</p>}
-    {personal?.screen === 'playing' && <p>{value?.game ? gameNames[value.game] : 'Ожидаем следующего действия организатора.'}</p>}
+    {personal?.screen === 'playing' && !openBetForm && <p className={styles.gameTitle}>
+      {value?.game ? gameNames[value.game] : 'Ожидаем следующего действия организатора.'}
+    </p>}
     {task?.kind === 'duel' && <p>Соперники · {task.opponents.map(person=>person.nickname).join(', ')}</p>}
     {task?.kind === 'bet' && balance !== undefined &&
       <SpectatorBet key={`${task.duel_id}:${task.window_no}:${task.version}`} task={task} balance={balance}
+        title={value?.game ? gameNames[value.game] : 'Ставка на дуэль'}
         disabled={disabled} write={bet} portrait={person=><Avatar avatarKey={person.avatar_key}/>}/>}
     {task?.kind === 'timer' && value && me && <Stopwatch key={`${value.tournament_id}:${me.id}:${task.duel_id}:${task.attempt_no}`}
       task={task} enabled={!disabled} online={status==='ready'} tournament={value.tournament_id} playerId={me.id}
@@ -476,7 +492,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     {control && value && <RumControls key={`tournament-controls:${value.game_id ?? 'lobby'}`} view={value} disabled={disabled}
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
       primaryAction={closingBetWindow
-        ? <button className={styles.primary} type="button" disabled={disabled}
+        ? <button className={`${styles.primary} ${styles.closeBets}`} type="button" disabled={disabled}
             onClick={()=>duel({...closingBetWindow,action:'close_bets'})}>Закрыть ставки</button>
         : casinoGame&&<CasinoNextAction view={value} disabled={disabled}
             issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
@@ -492,6 +508,36 @@ function registrationLink(path: string) {
   const publicUrl = new URL('/', window.location.origin)
   publicUrl.searchParams.set('tournament', tournament)
   return publicUrl.href
+}
+
+function LobbyBroadcast({ scene, link }: {
+  scene: Extract<TVScene, { scene: 'lobby' }>
+  link: string | null
+}) {
+  return <div className={styles.tvLobby}>
+    <div className={styles.lobbyFrame} aria-hidden="true">
+      <Ornament kind="corner"/><Ornament kind="corner"/><Ornament kind="corner"/><Ornament kind="corner"/>
+    </div>
+    <div className={styles.lobbyOrnaments} aria-hidden="true"><Ornament kind="branch"/><HangingBall/></div>
+    <div className={`${styles.lobbyOrnaments} ${styles.lobbyOrnamentsRight}`} aria-hidden="true">
+      <Ornament kind="branch"/><HangingBall/>
+    </div>
+    <aside className={styles.registration}>
+      <h1><Logo/></h1>
+      {link && <a href={link} aria-label="Открыть регистрацию">
+        <QRCodeSVG value={link} size={288} marginSize={4} bgColor="#fff3dc" role="img" aria-label="QR-код регистрации"/>
+        <span>Сканируй, чтобы играть</span>
+      </a>}
+    </aside>
+    <section className={styles.lobbyPlayers}>
+      <h2><Ornament kind="star"/>Игроки · {scene.players.length}<Ornament kind="star"/></h2>
+      <ul className={styles.tvRoster} role="list" aria-label="Зарегистрированные игроки">
+        {scene.players.map(member => <li key={member.id}>
+          <Avatar avatarKey={member.avatar_key}/><span>{member.nickname}</span>
+        </li>)}
+      </ul>
+    </section>
+  </div>
 }
 
 export function Television({ api }: { api: TvApi }) {
@@ -512,28 +558,15 @@ export function Television({ api }: { api: TvApi }) {
   const lobby = scene?.scene === 'lobby' ? scene : null
   const link = lobby ? registrationLink(lobby.registration_url) : null
   return <main className={styles.tv}>
-    {scene?.scene !== 'standings' &&
-      <header className={styles.tvHeading}><h1>Jingle Bets</h1><p>Новогоднее казино</p></header>}
+    {!scene && <h1 className={styles.phoneLogo}><Logo/></h1>}
     <ConnectionNotice status={status} error={error} retry={() => { void reconnect() }} />
-    {lobby && <>
-      <aside className={styles.registration}>
-        {link && <a href={link} aria-label="Открыть регистрацию">
-          <QRCodeSVG value={link} size={176} marginSize={4} role="img" aria-label="QR-код регистрации" />
-          <span>Открыть регистрацию</span>
-        </a>}
-        <p>Зарегистрировано · {lobby.players.length}</p>
-      </aside>
-      <ul className={styles.tvRoster} aria-label="Зарегистрированные игроки">
-        {lobby.players.map(member => <li key={member.id}>
-          <Avatar avatarKey={member.avatar_key} /><span>{member.nickname}</span>
-        </li>)}
-      </ul>
-    </>}
+    {lobby && <LobbyBroadcast scene={lobby} link={link}/>}
     {scene?.scene==='awards' && value && <AwardsBroadcast scene={scene} at={value.at} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
     {scene?.scene==='duel' && value?.game==='memory' && <MemoryBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
     {scene?.scene==='duel' && value?.game==='air_hockey' && <AirHockeyBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
     {scene && scene.scene!=='awards' && scene.scene!=='duel' && !lobby && (['schedule','betting','locked','timer','timer_results'].includes(scene.scene)
-      ?<TimerBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>
+      ?<TimerBroadcast scene={scene} title={value?.game ? gameNames[value.game] : 'Дуэль'}
+        portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>
       :<RumBroadcast scene={scene} game={value?.game??null} portrait={member => <Avatar avatarKey={member.avatar_key} />} />)}
   </main>
 }

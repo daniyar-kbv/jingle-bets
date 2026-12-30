@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import type { Face, Finish, MyView, TVScene, Writes } from '../contracts'
 import type { PlayerApi } from './api'
 import styles from './views.module.css'
+import { Ornament } from './branding'
+import { FestiveHeader } from './festive-header'
+import layout from './scoreboards.module.css'
 
 export const awardRevealMs=10_000
 const podiumMs=15_000
@@ -126,7 +129,7 @@ export function AwardsOrganizer({view,disabled,act,reopen}:{view:MyView; disable
   const roster=new Map(view.control?.roster.map(member=>[member.id,member.nickname]))
   const name=(id:string)=>roster.get(id)??'Игрок'
   const started=view.phase==='awards'
-  return <section aria-label="Завершение турнира">
+  return <section className={layout.finish} aria-label="Завершение турнира">
     {started&&finish.step==='ties'&&<TiebreakControls key={`${finish.tie?.place}:${finish.tie?.target_cm}`}
       finish={finish} disabled={disabled} name={name} act={act}/>}
     <h2>Турнирная таблица</h2>
@@ -143,10 +146,12 @@ export function AwardsOrganizer({view,disabled,act,reopen}:{view:MyView; disable
 export function AwardsBroadcast({scene,at,portrait}:{scene:Extract<TVScene,{scene:'awards'}>;at:string;portrait:(player:Face)=>ReactNode}) {
   const heading=scene.step==='podium'?'Пьедестал':scene.revealed.length?'Награждение':'Подводим итоги'
   const elapsed=Math.max(0,Date.now()-Date.parse(at))
-  return <section className={styles.broadcast}>
+  return <section className={layout.ceremony}>
+    <FestiveHeader/>
     <h2>{heading}</h2>
-    {scene.revealed.length>0&&<ul key={scene.step} className={styles.awards} style={{animationDelay:`-${elapsed}ms`}}>
-      {scene.revealed.map(({player,place})=><li key={place}>
+    <Ornament kind="divider"/>
+    {scene.revealed.length>0&&<ul key={scene.step} aria-label="Объявленные места" className={layout.podium} style={{animationDelay:`-${elapsed}ms`}}>
+      {scene.revealed.map(({player,place})=><li key={place} data-place={place}>
         <strong>{place}-е место</strong>{portrait(player)}<span>{player.nickname}</span>
       </li>)}
     </ul>}

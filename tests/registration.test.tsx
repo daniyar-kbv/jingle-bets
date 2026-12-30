@@ -496,6 +496,7 @@ describe('registration and lobby', () => {
     const close=screen.getByRole('button',{name:'Закрыть ставки'})
     expect(list.contains(close)).toBe(false)
     expect(close.closest('footer')).toBeTruthy()
+    expect(close.classList.contains(styles.closeBets)).toBe(true)
     fireEvent.click(close)
     expect(api.duel).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'close_bets'}))
   })
@@ -509,6 +510,26 @@ describe('registration and lobby', () => {
     const group=await screen.findByRole('group',{name:'Выберите победителя'})
     expect(group.getAttribute('data-layout')).toBe('trio')
     for(const choice of choices) expect(within(group).getByRole('button',{name:choice.nickname})).toBeTruthy()
+  })
+
+  it.each([{amounts:[10,20] as const},{amounts:[10,20,30,40] as const}])('marks a choice and its stake without relying on color ($amounts)',async({amounts})=>{
+    const choices=[player,{...player,id:'opponent',nickname:'Лиса в цилиндре'}]
+    const {api}=phone({...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'bet',duel_id:'duel',window_no:1,version:0,
+        editable:true,ticket:null,choices,stakes:[...amounts]}}})
+    render(<Phone api={api}/>)
+    const opponent=await screen.findByRole('button',{name:choices[1].nickname})
+    const stakes=screen.getByRole('group',{name:'Размер ставки'})
+    const twenty=within(stakes).getByRole('button',{name:'20'})
+    fireEvent.click(opponent)
+    fireEvent.click(twenty)
+    expect(opponent.getAttribute('aria-pressed')).toBe('true')
+    expect(twenty.getAttribute('aria-pressed')).toBe('true')
+    expect(opponent.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    expect(twenty.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    expect(stakes.querySelector(`[data-options="${amounts.length}"]`)?.children).toHaveLength(amounts.length)
+    fireEvent.click(screen.getByRole('button',{name:/Подтвердить ставку/}))
+    expect(api.bet).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'set',pick_id:'opponent',stake:20}))
   })
   it('enters final Memory places with a shared second and sends no scores or mini game actions',async()=>{
     const members=[player,{...player,id:'second',nickname:'Второй игрок'},{...player,id:'third',nickname:'Третий игрок'}]
@@ -558,7 +579,9 @@ describe('registration and lobby', () => {
       contestants:[player,opponent],starts:opponent.id,matches:[],bets:[{bettor:player,pick_id:opponent.id,stake:40}]}}
     render(<Television api={{state:async()=>scene,watch:()=>()=>undefined}}/>)
     expect(await screen.findByText(/начинает.*Второй игрок/i)).toBeTruthy()
-    expect(screen.getByText(/Северный медведь.*40/)).toBeTruthy()
+    const revealed=screen.getByRole('list',{name:`Ставки на ${opponent.nickname}`})
+    expect(within(revealed).getByText('Северный медведь')).toBeTruthy()
+    expect(within(revealed).getByText('40')).toBeTruthy()
     expect(screen.queryAllByRole('button')).toEqual([])
   })
 
@@ -625,13 +648,17 @@ describe('registration and lobby', () => {
       contestants:[player,b,c],starts:null,matches:[{seats:[player.id,b.id],winner:player.id}],
       bets:[{bettor:{...player,id:'fan',nickname:'Зритель'},pick_id:b.id,stake:20}]}}
     render(<Television api={{state:async()=>scene,watch:()=>()=>undefined}}/>)
-    expect(await screen.findByText(/Следующий матч.*Второй игрок.*Третий игрок/i)).toBeTruthy()
-    expect(screen.getByText(/Северный медведь.*Второй игрок.*победитель.*Северный медведь/i)).toBeTruthy()
-    expect(screen.getByText(/Зритель.*20/)).toBeTruthy()
+    const next=(await screen.findByText('Следующий матч')).closest('li')!
+    expect(within(next).getByText('Второй игрок — Третий игрок')).toBeTruthy()
+    const result=screen.getByText('Победитель: Северный медведь').closest('li')!
+    expect(within(result).getByText('Северный медведь — Второй игрок')).toBeTruthy()
+    const bettor=screen.getByRole('list',{name:'Ставки на Второй игрок'})
+    expect(within(bettor).getByText('Зритель')).toBeTruthy()
+    expect(within(bettor).getByText('20')).toBeTruthy()
     expect(screen.queryAllByRole('button')).toEqual([])
   })
 
-  it.each([[12,3],[14,4]])('uses %i revealed Hockey tickets across %i columns without losing names, stakes or match results',async(count,columns)=>{
+  it.each([[12,3],[14,3]])('uses %i revealed Hockey tickets across %i columns without losing names, stakes or match results',async(count,columns)=>{
     const b={...player,id:'b',nickname:'Второй игрок с длинным именем'}
     const c={...player,id:'c',nickname:'Третий игрок с длинным именем'}
     const bettors=Array.from({length:count},(_,i)=>({...player,id:`fan-${i}`,nickname:`ОченьДлинноеИмяБолельщика${i+1}`}))
@@ -643,7 +670,11 @@ describe('registration and lobby', () => {
     const pick=(await screen.findByRole('heading',{name:b.nickname})).closest('section')!
     expect(pick.style.getPropertyValue('--ticket-columns')).toBe(String(columns))
     const bets=within(pick).getAllByRole('listitem')
-    expect(bets.map(bet=>bet.textContent?.trim())).toEqual(bettors.map(fan=>`${fan.nickname} · 20`))
+    expect(bets).toHaveLength(bettors.length)
+    for(const [i,bet] of bets.entries()) {
+      expect(within(bet).getByText(bettors[i].nickname)).toBeTruthy()
+      expect(within(bet).getByText('20')).toBeTruthy()
+    }
     expect(within(screen.getByRole('list',{name:'Результаты матчей'})).getAllByRole('listitem')).toHaveLength(3)
     expect(screen.getByText(/предстоит переигровка/i)).toBeTruthy()
   })
@@ -659,9 +690,13 @@ describe('registration and lobby', () => {
     const tv:TVView={game:stage==='locked'?'air_hockey':'memory',at:new Date().toISOString(),rules_until:null,next:null,current}
     render(<Television api={{state:async()=>tv,watch:()=>()=>undefined}}/>)
     const pick=(await screen.findByRole('heading',{name:player.nickname})).closest('section')!
-    expect(pick.style.getPropertyValue('--ticket-columns')).toBe('3')
-    expect(within(pick).getAllByRole('listitem').map(bet=>bet.textContent?.trim())).toEqual(
-      bettors.map(fan=>`${fan.nickname} · 20`))
+    expect(pick.style.getPropertyValue('--ticket-columns')).toBe('2')
+    const tickets=within(pick).getAllByRole('listitem')
+    expect(tickets).toHaveLength(bettors.length)
+    for (const [i,ticket] of tickets.entries()) {
+      expect(within(ticket).getByText(bettors[i].nickname)).toBeTruthy()
+      expect(within(ticket).getByText('20')).toBeTruthy()
+    }
     expect(screen.getByRole('heading',{name:b.nickname})).toBeTruthy()
     expect(screen.getByRole('heading',{name:c.nickname})).toBeTruthy()
     if(stage==='memory') expect(screen.getByText(/начинает.*Второй игрок/i)).toBeTruthy()
@@ -1249,6 +1284,22 @@ describe('registration and lobby', () => {
     expect(screen.queryByRole('heading', { name: 'Участники' })).toBeNull()
   })
 
+  it('uses the approved bundled portraits in registration and keeps native choices accessible', async () => {
+    const {api}=phone(joining)
+    render(<Phone api={api}/>)
+    const avatars=await screen.findByRole('group',{name:'Аватар'})
+    const portraits=[...avatars.querySelectorAll('img')]
+    expect(portraits).toHaveLength(20)
+    for (const portrait of portraits) {
+      expect(portrait.getAttribute('src')).toMatch(/\/assets\/sanitized\/ui\/portraits\/[a-z]+\.png/)
+      expect(portrait.closest('[aria-hidden="true"]')).toBeTruthy()
+    }
+    const bear=within(avatars).getByRole('radio',{name:'Медведь'}) as HTMLInputElement
+    fireEvent.click(bear)
+    expect(bear.checked).toBe(true)
+    expect(bear.closest('label')?.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+  })
+
   it('keeps scoring outside the closed roster menu and shows pending requests inline when opened', async () => {
     const pending = { ...player, status: 'pending', visible_balance: 0 } as const
     const own = { ...player, id: 'host', nickname: 'Организатор' }
@@ -1367,6 +1418,123 @@ describe('registration and lobby', () => {
       `http://localhost:3000/?tournament=${tournament}`,
     )
     expect(screen.getByRole('img', { name: 'QR-код регистрации' }).tagName.toLowerCase()).toBe('svg')
+    const logo=screen.getByRole('img',{name:'Jingle Bets · Новогоднее казино'})
+    expect(logo.getAttribute('src')).toMatch(/\/assets\/sanitized\/ui\/logo\.png/)
+    expect(screen.getByRole('list',{name:'Зарегистрированные игроки'}).querySelectorAll('img')).toHaveLength(16)
     expect(screen.queryAllByRole('button')).toEqual([])
+  })
+
+  it('shows only the game, contestants and public summary while the TV betting window is open',async()=>{
+    const choices=[{...player,balance:150},{...player,id:'second',nickname:'ОченьДлинноеИмяСоперника',balance:75}]
+    const spectator={...player,id:'spectator',nickname:'Не раскрывать зрителя'}
+    const view:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,
+      current:{scene:'betting',choices,confirmed:1,award:40,multiplier:2},
+      next:{scene:'locked',choices,bets:[{bettor:spectator,pick_id:player.id,stake:20}]}}
+    render(<Television api={{state:async()=>view,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByRole('heading',{name:'Воздушный хоккей'})).toBeTruthy()
+    expect(screen.getByText('Ставки открыты')).toBeTruthy()
+    expect(screen.getByText('Ставок · 1')).toBeTruthy()
+    expect(screen.getByText('За победу · 40 фишек')).toBeTruthy()
+    expect(screen.getByText('Выплата ×2')).toBeTruthy()
+    const contestants=screen.getByRole('list',{name:'Участники дуэли'})
+    expect(contestants.getAttribute('data-layout')).toBe('pair')
+    for (const face of choices) {
+      expect(within(contestants).getByText(face.nickname)).toBeTruthy()
+      expect(within(contestants).getByText(`Баланс до ставок · ${face.balance} фишек`)).toBeTruthy()
+    }
+    expect(screen.queryByText(spectator.nickname)).toBeNull()
+    expect(screen.queryByText('20')).toBeNull()
+  })
+
+  it.each([
+    {distribution:[8,6],columns:[1,1]},
+    {distribution:[14,0],columns:[2,1]},
+    {distribution:[5,4,4],columns:[1,1,1]},
+  ])('reveals every bettor, pick and stake in groups sized for $distribution',async({distribution,columns})=>{
+    const contestants=distribution.map((_,i)=>({...player,id:`seat-${i}`,nickname:`Соперник ${i+1}`}))
+    const groups=distribution.map((size,i)=>Array.from({length:size},(_,j)=>({
+      bettor:{...player,id:`fan-${i}-${j}`,nickname:`ОченьДлинныйНик${i}${j}`},
+      pick_id:contestants[i].id,stake:(j%2?10:20) as 10|20,
+    })))
+    const view:TVView={game:'air_hockey',at:new Date().toISOString(),rules_until:null,next:null,
+      current:{scene:'locked',choices:contestants,bets:groups.flat()}}
+    render(<Television api={{state:async()=>view,watch:()=>()=>undefined}}/>)
+    await screen.findByRole('heading',{name:'Воздушный хоккей'})
+    for (const [i,contestant] of contestants.entries()) {
+      const list=screen.getByRole('list',{name:`Ставки на ${contestant.nickname}`})
+      expect(list.closest('section')?.style.getPropertyValue('--ticket-columns')).toBe(String(columns[i]))
+      const rows=within(list).queryAllByRole('listitem')
+      expect(rows).toHaveLength(distribution[i])
+      for(const [j,row] of rows.entries()) {
+        expect(within(row).getByText(groups[i][j].bettor.nickname)).toBeTruthy()
+        expect(within(row).getByText(String(groups[i][j].stake))).toBeTruthy()
+      }
+    }
+  })
+
+  it('shows a locked personal ticket with the original pick and possible payout without allowing changes',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Лиса в цилиндре'}
+    const {api}=phone({...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:30,task:{kind:'bet',duel_id:'duel',window_no:1,version:1,
+        editable:false,choices:[player,opponent],stakes:[10,20],
+        ticket:{pick_id:opponent.id,stake:20,version:1,multiplier:2,status:'locked'}}}})
+    render(<Phone api={api}/>)
+    const ticket=await screen.findByRole('region',{name:'Ставка на дуэль'})
+    expect(within(ticket).getByText('Ставки закрыты')).toBeTruthy()
+    expect(within(ticket).getByText(opponent.nickname)).toBeTruthy()
+    expect(within(ticket).getByText('Возможная выплата')).toBeTruthy()
+    expect(within(ticket).getByText('40')).toBeTruthy()
+    expect(within(ticket).queryAllByRole('button')).toHaveLength(0)
+    expect(api.bet).not.toHaveBeenCalled()
+  })
+
+  it('presents each personal history movement and resulting balance independently',async()=>{
+    const {api}=phone(lobby)
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:/50 фишек/}))
+    const history=await screen.findByRole('list',{name:'Операции с фишками'})
+    expect(document.activeElement).toBe(screen.getByRole('button',{name:'Закрыть историю'}))
+    const movement=within(history).getByRole('listitem')
+    expect(within(movement).getByText('Начисление при вступлении')).toBeTruthy()
+    expect(within(movement).getByText('+50')).toBeTruthy()
+    expect(within(movement).getByText('Баланс · 50 фишек')).toBeTruthy()
+    expect(api.history).toHaveBeenCalledExactlyOnceWith(player.id)
+  })
+
+  it('keeps the timer target and elapsed readings in separate TV states',async()=>{
+    const view:TVView={game:'internal_timer',at:new Date().toISOString(),rules_until:null,next:null,
+      current:{scene:'timer',target_s:30,contestants:[player]}}
+    const state=vi.fn().mockResolvedValue(view)
+    let refresh=()=>{}
+    render(<Television api={{state,watch:wake=>{refresh=wake;return ()=>{}}}}/>)
+    expect(await screen.findByRole('heading',{name:'Внутренний таймер'})).toBeTruthy()
+    expect(screen.getByRole('list',{name:'Участники замера'})).toBeTruthy()
+    expect(screen.queryByText('29.75 с')).toBeNull()
+    state.mockResolvedValue({...view,current:{scene:'timer_results',readings:[{player,elapsed_cs:2975,error_cs:25}]}})
+    await act(async()=>refresh())
+    const results=screen.getByRole('list',{name:'Результаты замеров'})
+    expect(within(results).getByText(player.nickname)).toBeTruthy()
+    expect(within(results).getByText('29.75 с')).toBeTruthy()
+    expect(within(results).getByText('0.25 с')).toBeTruthy()
+    expect(screen.queryByRole('list',{name:'Участники замера'})).toBeNull()
+  })
+
+  it('uses the compact brand and personal balance card in an active game',async()=>{
+    const {api}=phone({...lobby,phase:'running',game:'bounce_pong',game_id:'game',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}}})
+    render(<Phone api={api}/>)
+    const balance=await screen.findByRole('button',{name:/50 фишек/})
+    expect(screen.getByRole('img',{name:'Jingle Bets'})).toBeTruthy()
+    expect(balance.closest(`.${styles.personalIdentity}`)).toBeTruthy()
+    expect(balance.querySelector('img[aria-hidden="true"]')).toBeTruthy()
+  })
+
+  it('announces a pending access recovery without exposing the registration form',async()=>{
+    const {api}=phone({...joining,recovery:{players:[],pending_player_id:player.id,organizer_registered:false}})
+    render(<Phone api={api}/>)
+    const pending=await screen.findByText('Запрос на восстановление ожидает решения организатора.')
+    expect(pending.closest('[role="status"]')).toBeTruthy()
+    expect(screen.queryByRole('textbox',{name:'Имя игрока'})).toBeNull()
+    expect(api.recover).not.toHaveBeenCalled()
   })
 })

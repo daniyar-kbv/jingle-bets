@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Check, ChevronDown, LockKeyhole } from 'lucide-react'
 import type { Ack, Face, MyTask, MyView, Reply, Stake, TVScene, Writes } from '../contracts'
+import { Logo, Ornament } from './branding'
 import styles from './views.module.css'
+import layout from './duels.module.css'
 import { MemoryPlaces } from './memory'
 import { AirHockeyControls } from './air-hockey'
-import { DuelContestants } from './duel-broadcast'
+import { DuelContestants, DuelTvFrame } from './duel-broadcast'
 
 type Payload<T> = T extends object ? Omit<T, 'tournament_id' | 'operation_id' | 'control_version'> : never
 export type DuelAction = Payload<Writes['duel_step']>
@@ -74,8 +77,8 @@ export function Stopwatch({task, enabled, online, tournament, playerId, stop, re
   </div>
   if (pending) return <p>{online ? 'Ожидаем завершения замеров.' : 'Замер сохранён до восстановления связи.'}</p>
   if (lost) return <p>Замер прерван. Попросите организатора перезапустить вашу попытку.</p>
-  return <section>
-    <p className={styles.target}>Цель · {task.target_s} с</p>
+  return <section className={layout.phoneTimer} aria-label="Замер времени">
+    <p>Цель · {task.target_s} с</p>
     <button className={styles.primary} type="button" disabled={!enabled||!task.can_start} onClick={()=>{
       sessionStorage.setItem(marker,'started')
       setStarted(performance.now())
@@ -83,8 +86,8 @@ export function Stopwatch({task, enabled, online, tournament, playerId, stop, re
   </section>
 }
 
-export function SpectatorBet({task,balance,disabled,write,portrait}:{
-  task:Extract<MyTask,{kind:'bet'}>; balance:number; disabled:boolean
+export function SpectatorBet({task,balance,title,disabled,write,portrait}:{
+  task:Extract<MyTask,{kind:'bet'}>; balance:number; title:string; disabled:boolean
   write:(action:BetAction)=>void; portrait:(face:Face)=>ReactNode
 }) {
   const [pick,setPick] = useState(task.ticket?.pick_id??'')
@@ -93,22 +96,48 @@ export function SpectatorBet({task,balance,disabled,write,portrait}:{
   const ticketPick=task.choices.find(face=>face.id===task.ticket?.pick_id)
   const multiplier=task.ticket?.multiplier??(task.choices.length===3?3:2)
   const request={duel_id:task.duel_id,window_no:task.window_no,bet_version:task.version}
-  return <section aria-label="Ставка на дуэль">
-    {task.ticket && <p>Ваша ставка · {ticketPick?.nickname??'Выбранный игрок'} · {task.ticket.stake} фишек
-      {task.ticket.status==='locked'?' · Принята':''}</p>}
+  return <section className={task.editable?styles.betPanel:undefined} aria-label="Ставка на дуэль">
+    {task.editable && <header className={styles.betHeading}>
+      <Logo variant="mark" decorative/><h1>{title}</h1><Ornament kind="divider"/>
+    </header>}
+    {task.ticket && <div className={styles.betTicket} data-locked={task.ticket.status==='locked'||undefined}>
+      <p>{task.ticket.status==='locked'
+        ? <><LockKeyhole aria-hidden="true" size={18}/>Ставки закрыты</>
+        : <><Check aria-hidden="true" size={18}/>Ставка принята</>}</p>
+      <dl>
+        <div><dt>{ticketPick?.nickname??'Выбранный игрок'}</dt><dd>{task.ticket.stake} фишек</dd></div>
+        <div><dt>Возможная выплата</dt><dd>{task.ticket.stake*task.ticket.multiplier}</dd></div>
+      </dl>
+    </div>}
     {task.editable && <>
-      <fieldset className={`${styles.outcomes} ${styles.betCandidates}`} data-layout={task.choices.length===3?'trio':'pair'} disabled={!editable}>
-        <legend>Выберите победителя</legend>
-        {task.choices.map(face=><button className={styles.betChoice} type="button" key={face.id} aria-pressed={pick===face.id}
-          onClick={()=>setPick(face.id)}>{portrait(face)}<span className={styles.betNickname}>{face.nickname}</span></button>)}
+      <fieldset className={styles.choices} data-layout={task.choices.length===3?'trio':'pair'} disabled={!editable}>
+        <legend className={styles.srOnly}>Выберите победителя</legend>
+        <div className={styles.betCandidates}>{task.choices.map(face=><button className={styles.betChoice} type="button"
+          key={face.id} aria-label={face.nickname} aria-pressed={pick===face.id} onClick={()=>setPick(face.id)}>
+          {portrait(face)}
+          <span className={styles.betChoiceText}>
+            <span className={styles.betNickname}>{face.nickname}</span>
+            <span className={styles.betChoiceState} aria-hidden="true">
+              {pick===face.id ? <><Check aria-hidden="true" size={16}/>Выбран</> : 'Выбрать игрока'}
+            </span>
+          </span>
+        </button>)}</div>
       </fieldset>
-      <fieldset className={styles.outcomes} disabled={!editable}>
-        <legend>Размер ставки</legend>
-        {task.stakes.map(value=><button type="button" key={value} aria-pressed={stake===value}
-          disabled={value>balance+(task.ticket?.stake??0)} onClick={()=>setStake(value)}>{value}</button>)}
+      <fieldset className={styles.choices} disabled={!editable}>
+        <legend className={styles.srOnly}>Размер ставки</legend>
+        <div className={styles.stakes} data-options={task.stakes.length}>
+          {task.stakes.map(value=><button type="button" key={value} aria-pressed={stake===value}
+            disabled={value>balance+(task.ticket?.stake??0)} onClick={()=>setStake(value)}>
+            {value}{stake===value && <Check aria-hidden="true" size={14}/>}
+          </button>)}
+        </div>
       </fieldset>
-      {stake!==null && <p>При победе · +{stake*(multiplier-1)} фишек. Возврат со ставкой · {stake*multiplier}.</p>}
-      <div className={styles.actions}>
+      {stake!==null && <dl className={styles.betPreview}>
+        <div><dt>Коэффициент</dt><dd>×{multiplier}</dd></div>
+        <div><dt>Чистый выигрыш</dt><dd className={styles.positive}>+{stake*(multiplier-1)}</dd></div>
+        <div><dt>Выплата со ставкой</dt><dd>{stake*multiplier}</dd></div>
+      </dl>}
+      <div className={styles.betActions}>
         <button type="button" className={styles.primary} disabled={!editable||!stake||!task.choices.some(face=>face.id===pick)}
           onClick={()=>{if(stake) write({...request,action:'set',pick_id:pick,stake})}}>
           {task.ticket?'Подтвердить изменение':'Подтвердить ставку'}{stake? ` · ${stake}`:''}
@@ -123,10 +152,10 @@ function OutstandingBets({ids,name}:{ids:string[]; name:(id:string)=>string}) {
   const [expanded,setExpanded]=useState(false)
   const listId=useId()
   return <>
-    <button type="button" aria-expanded={expanded} aria-controls={listId}
-      onClick={()=>setExpanded(!expanded)}>Кто ещё не поставил</button>
-    <div id={listId} hidden={!expanded}>
-      {expanded&&<ul className={styles.outstandingBets} aria-label="Ещё не поставили" tabIndex={0}>
+    <button type="button" className={styles.outstandingToggle} aria-expanded={expanded} aria-controls={listId}
+      onClick={()=>setExpanded(!expanded)}>Кто ещё не поставил<ChevronDown aria-hidden="true" size={20}/></button>
+    <div className={styles.outstandingPanel} id={listId} hidden={!expanded}>
+      {expanded&&<ul className={styles.outstandingBets} role="list" aria-label="Ещё не поставили" tabIndex={0}>
         {ids.map(id=><li key={id}>{name(id)}</li>)}
       </ul>}
     </div>
@@ -159,22 +188,22 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
   const starts=control.active_play&&'starts' in control.active_play?control.active_play.starts:null
   const hockey=view.game==='air_hockey'&&control.active_play&&'matches' in control.active_play?control.active_play:null
   const places=control.draft?.type==='played'?control.draft.places:[]
-  return <section aria-label="Управление дуэлью">
+  return <section className={styles.duelOrganizer} aria-label="Управление дуэлью">
     {active&&status==='betting_open'&&control.response&&<div className={styles.bettingControls}>
       <p>Ставки · {control.response.confirmed} из {control.response.eligible}</p>
       {control.response.outstanding.length>0&&<OutstandingBets ids={control.response.outstanding} name={lookup}/>}
     </div>}
-    {control.timer_results && <ul>{control.timer_results.map(row=><li key={row.player_id}>
+    {control.timer_results && <ul className={layout.phoneRows} aria-label="Замеры игроков">{control.timer_results.map(row=><li key={row.player_id}>
       {lookup(row.player_id)} · {(row.elapsed_cs/100).toFixed(2)} с
     </li>)}</ul>}
-    {timer&&control.draft?.type==='played'&&<ol>{[...control.draft.places].sort((a,b)=>a.place-b.place)
+    {timer&&control.draft?.type==='played'&&<ol className={layout.phoneRows} aria-label="Места в дуэли">{[...control.draft.places].sort((a,b)=>a.place-b.place)
       .map(place=><li key={place.player_id}>{lookup(place.player_id)}</li>)}</ol>}
     {canChange&& <div className={styles.actions}>
       <button type="button" disabled={disabled} onClick={()=>setAbsence(control.available)}>Игрок отсутствует</button>
       {canPostpone&&<button type="button" disabled={disabled}
         onClick={()=>act({game_id,duel_id:target,action:'postpone'})}>Перенести дуэль</button>}
     </div>}
-    {canChange&&absence&&<fieldset disabled={disabled}>
+    {canChange&&absence&&<fieldset className={layout.phoneField} disabled={disabled}>
       <legend>Кто может сыграть?</legend>
       {control.assigned.map(id=><label className={styles.exclusion} key={id}><input type="checkbox" checked={absence.includes(id)}
         onChange={e=>setAbsence(e.currentTarget.checked?[...absence,id]:absence.filter(value=>value!==id))}/>{lookup(id)}</label>)}
@@ -218,28 +247,39 @@ export function DuelOrganizer({view,disabled,act,showSchedule,confirm}:{
   </section>
 }
 
-export function TimerBroadcast({scene,portrait}:{scene:TVScene;portrait:(face:Face)=>ReactNode}) {
+export function TimerBroadcast({scene,title,portrait}:{scene:TVScene;title:string;portrait:(face:Face)=>ReactNode}) {
   const name=(person:Face)=><>{portrait(person)}<span>{person.nickname}</span></>
   switch(scene.scene){
-    case 'schedule': return <section className={styles.broadcast}><h2>Расписание дуэлей</h2>
-      <ol className={styles.duelSchedule}>{scene.groups.map((group,i)=><li key={group.map(member=>member.id).join('/')}>
+    case 'schedule': return <DuelTvFrame title={title} phase="Расписание дуэлей">
+      <ol className={layout.schedule} role="list" aria-label="Очередь дуэлей">{scene.groups.map((group,i)=><li key={group.map(member=>member.id).join('/')}>
         <strong>{i+1}</strong>{group.map(person=><span key={person.id}>{name(person)}</span>)}
-      </li>)}</ol></section>
-    case 'betting': return <section className={styles.broadcast}><h2>Ставки открыты</h2>
-      <p>Подтверждено · {scene.confirmed}. Награда · {scene.award} фишек. Возврат · ×{scene.multiplier}.</p>
-      <ul className={styles.duelFaces}>{scene.choices.map(person=><li key={person.id}>{name(person)}<strong>{person.balance}</strong></li>)}</ul>
-    </section>
-    case 'locked': return <section className={styles.broadcast}><h2>Ставки закрыты</h2>
-      <DuelContestants contestants={scene.choices} bets={scene.bets} portrait={portrait} contestantPortraits={false}/>
-    </section>
-    case 'timer': return <section className={styles.broadcast}><h2>Внутренний таймер</h2>
-      <p className={styles.target}>Цель · {scene.target_s} с</p>
-      <ul className={styles.duelFaces}>{scene.contestants.map(person=><li key={person.id}>{name(person)}</li>)}</ul>
-    </section>
-    case 'timer_results': return <section className={styles.broadcast}><h2>Результаты замеров</h2>
-      <ul className={styles.duelFaces}>{scene.readings.map(row=><li key={row.player.id}>{name(row.player)}
-        <span>Время · {(row.elapsed_cs/100).toFixed(2)} с. Ошибка · {(row.error_cs/100).toFixed(2)} с.</span>
-      </li>)}</ul></section>
+      </li>)}</ol></DuelTvFrame>
+    case 'betting': return <DuelTvFrame title={title} phase="Ставки открыты"
+      facts={[`Ставок · ${scene.confirmed}`,`За победу · ${scene.award} фишек`,`Выплата ×${scene.multiplier}`]}>
+      <ul className={layout.tvCandidates} role="list" aria-label="Участники дуэли" data-layout={scene.choices.length===3?'trio':'pair'}>
+        {scene.choices.map(person=><li key={person.id}>{portrait(person)}<strong>{person.nickname}</strong>
+          <span>Баланс до ставок · {person.balance} фишек</span>
+        </li>)}
+      </ul>
+    </DuelTvFrame>
+    case 'locked': return <DuelTvFrame title={title} phase="Ставки закрыты" facts={[`Ставок · ${scene.bets.length}`]}>
+      <DuelContestants contestants={scene.choices} bets={scene.bets} portrait={portrait}/>
+    </DuelTvFrame>
+    case 'timer': return <DuelTvFrame title={title}>
+      <div className={layout.timerStage}>
+        <p>Цель · {scene.target_s} с</p>
+        <ul className={layout.tvCandidates} role="list" aria-label="Участники замера" data-layout={scene.contestants.length===3?'trio':'pair'}>
+          {scene.contestants.map(person=><li key={person.id}>{portrait(person)}<strong>{person.nickname}</strong></li>)}
+        </ul>
+      </div>
+    </DuelTvFrame>
+    case 'timer_results': return <DuelTvFrame title={title} phase="Результаты замеров">
+      <ul className={layout.readings} role="list" aria-label="Результаты замеров">{scene.readings.map(row=><li key={row.player.id}>
+        {portrait(row.player)}<strong>{row.player.nickname}</strong>
+        <dl><div><dt>Время</dt><dd>{(row.elapsed_cs/100).toFixed(2)} с</dd></div>
+          <div><dt>Ошибка</dt><dd>{(row.error_cs/100).toFixed(2)} с</dd></div></dl>
+      </li>)}</ul>
+    </DuelTvFrame>
     default:return null
   }
 }

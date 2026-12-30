@@ -1,0 +1,28 @@
+.logo {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.logo img { display: block; width: 100%; }
+.full { aspect-ratio: 1600 / 524; }
+.compact { aspect-ratio: 228 / 60.98; }
+
+.mark {
+  width: 48px;
+  aspect-ratio: 48 / 34.482;
+  /* Clip the bells out of the full logo using the approved frame proportions. */
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 85% 94%, 50% 100%, 15% 94%, 0 70%);
+}
+.mark img {
+  width: 522.91%;
+  max-width: none;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -211.93%;
+}
+
+.hangingBall { display: grid; justify-items: center; pointer-events: none; }
+.hangingBall::before { content: ''; width: 1px; height: calc(20 * var(--tv-unit, 1px)); background: var(--gold); }
+.hangingBall img { display: block; width: 100%; }

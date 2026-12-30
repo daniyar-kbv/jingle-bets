@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import type { Face, Id, StandingPlace, TVScene } from '../contracts'
-import { DuelContestants } from './duel-broadcast'
+import { DuelContestants, DuelTvFrame } from './duel-broadcast'
 import styles from './views.module.css'
+import layout from './duels.module.css'
 
 export function MemoryRules() {
   return <>
@@ -27,7 +28,7 @@ export function MemoryPlaces({available,initial,disabled,canUndo,name,save,undo,
     (shared&&second.length===2)||(!shared&&second.length===1&&second[0].player_id===runnerUp))
   const options=(ids:Id[])=>ids.map(id=><option key={id} value={id}>{name(id)}</option>)
 
-  return <fieldset disabled={disabled}>
+  return <fieldset className={layout.phoneField} disabled={disabled}>
     <legend>Итоговые места</legend>
     <label>Первое место <select value={winner} onChange={event=>{
       const id=event.currentTarget.value
@@ -42,7 +43,7 @@ export function MemoryPlaces({available,initial,disabled,canUndo,name,save,undo,
         <option value="">Выберите игрока</option>{options(opponents)}
       </select></label>}
     </>}
-    {lastSaved&&<ul role="list" aria-label="Сохранённые места" style={{listStyleType:'none'}}>
+    {lastSaved&&<ul role="list" aria-label="Сохранённые места" className={layout.phoneRows} style={{listStyleType:'none'}}>
       {[...initial].sort((a,b)=>a.place-b.place).map(row=>
         <li key={row.player_id}>{row.place}-е место · {name(row.player_id)}</li>)}
     </ul>}
@@ -61,9 +62,8 @@ export function MemoryBroadcast({scene,portrait}:{
   scene:Extract<TVScene,{scene:'duel'}>;portrait:(person:Face)=>ReactNode
 }) {
   const starter=scene.contestants.find(person=>person.id===scene.starts)
-  return <section className={styles.broadcast}>
-    <h2>Мемори</h2>
-    {starter&&<p>Начинает · {starter.nickname}</p>}
+  return <DuelTvFrame title="Мемори" phase={starter?`Начинает · ${starter.nickname}`:undefined}
+    facts={[`Ставок · ${scene.bets.length}`,'Ставки закрыты',`Выплата ×${scene.contestants.length}`]}>
     <DuelContestants contestants={scene.contestants} bets={scene.bets} portrait={portrait}/>
-  </section>
+  </DuelTvFrame>
 }

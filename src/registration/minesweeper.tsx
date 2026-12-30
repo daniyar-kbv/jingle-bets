@@ -1,5 +1,7 @@
 import type { GameStates, Writes } from '../contracts'
 import styles from './views.module.css'
+import { TeamScore } from './team-score'
+import layout from './scoreboards.module.css'
 
 type MinesState = GameStates['minesweeper']
 type MineOutcome = Extract<Writes['score_team'],{action:'mine'}>['outcome']
@@ -10,7 +12,6 @@ const moves = [
   {outcome:'false_alarm',label:'Ложная тревога · −1',mine:false},
 ] as const
 const modeName = {regular:'Основная игра',extra:'Дополнительные ходы',mini:'Мини-сапёр'}
-const signed = (score:number) => score<0 ? `−${-score}` : String(score)
 
 export function MinesweeperRules() {
   return <>
@@ -28,15 +29,12 @@ export function MinesweeperRules() {
 export function MinesweeperScoreboard({state,review}: {state:MinesState; review?:boolean}) {
   const decidingPair=state.turns.A===state.turns.B && (state.mode!=='regular'||state.turns.A>=12)
   const ended=review ?? (decidingPair && state.scores.A!==state.scores.B)
-  return <div className={styles.minesScoreboard}>
+  return <div className={layout.board}>
     {state.mode==='mini'&&state.turns.A===0&&state.turns.B===0&&
       <p className={styles.minesSetup}>Поставьте по 4 стакана и спрячьте по одной мине. Счёт с нуля.</p>}
-    <div>
-      <p>{modeName[state.mode]}</p>
-      <p>Счёт · А {signed(state.scores.A)} : {signed(state.scores.B)} Б</p>
-      {!ended&&<p>Ходит команда {state.active==='A'?'А':'Б'}.</p>}
-    </div>
-    <div>
+    <p>{modeName[state.mode]}</p>
+    <TeamScore state={state} ended={ended}/>
+    <div className={layout.resources}>
       <p>Ходы · А {state.turns.A} : {state.turns.B} Б{state.mode==='regular'?' (из 12)':''}</p>
       <p>Стаканы · А {state.cups_left.A} : {state.cups_left.B} Б</p>
       {state.mode!=='mini'&&<p>Разведка · А {state.scouts_left.A} : {state.scouts_left.B} Б</p>}

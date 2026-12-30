@@ -1,5 +1,7 @@
 import type { GameStates, Writes } from '../contracts'
 import styles from './views.module.css'
+import { TeamScore } from './team-score'
+import layout from './scoreboards.module.css'
 
 type BounceState = GameStates['bounce_pong']
 type Points = Extract<Writes['score_team'],{action:'throw'}>['points']
@@ -18,20 +20,27 @@ export function BouncePongRules() {
 
 export function BouncePongScoreboard({state}: {state:BounceState}) {
   const ended=state.scores.A>=28||state.scores.B>=28
-  return <div className={styles.bounceScoreboard}>
-    <p>Счёт · А {state.scores.A} : {state.scores.B} Б</p>
-    {!ended&&<p>Ходит команда {state.active==='A'?'А':'Б'}.</p>}
-    <ul role="list" className={styles.bounceCups} aria-label="Стаканы на общем поле">
-      {values.map(value=><li key={value}>{labels[value]} · {state.remaining[value]}</li>)}
+  return <div className={layout.board}>
+    <TeamScore state={state} ended={ended}/>
+    <h3>Общее поле</h3>
+    <p>Осталось стаканов</p>
+    <ul role="list" className={`${styles.bounceCups} ${layout.cups}`} aria-label="Стаканы на общем поле">
+      {values.map(value=><li key={value}>
+        <span className={styles.srOnly}>{labels[value]} · {state.remaining[value]}</span>
+        <span aria-hidden="true">{labels[value]}</span>
+        <strong aria-hidden="true">{state.remaining[value]}</strong>
+      </li>)}
     </ul>
   </div>
 }
 
 export function BouncePongThrow({state,disabled,score}: {state:BounceState; disabled:boolean; score:(points:Points)=>void}) {
-  return <fieldset className={styles.outcomes} disabled={disabled}>
+  const empty=values.filter(value=>!state.remaining[value])
+  return <fieldset className={layout.throws} disabled={disabled}>
     <legend>Результат броска</legend>
+    <div role="group" aria-label="Очки за попадание">{values.map(value=><button key={value} type="button" aria-label={labels[value]}
+      disabled={!state.remaining[value]} onClick={()=>score(value)}>+{value}</button>)}</div>
+    {empty.length>0 && <p>Стаканов на {empty.map(value=>labels[value]).join(', ')} больше нет.</p>}
     <button type="button" onClick={()=>score(0)}>Промах</button>
-    {values.map(value=><button key={value} type="button" disabled={state.remaining[value]===0}
-      onClick={()=>score(value)}>{labels[value]}</button>)}
   </fieldset>
 }
