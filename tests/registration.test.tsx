@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Control, Face, MyView, TVView } from '../src/contracts'
+import type { Control, Face, GameStates, MyView, TVView } from '../src/contracts'
 import type { Connection, PlayerApi } from '../src/registration/api'
 import { Phone, Television } from '../src/registration/views'
 import { tvApi } from '../src/registration/transport'
+import styles from '../src/registration/views.module.css'
 
 const player: Face = { id: 'player', nickname: 'Северный медведь', avatar_key: 'bear' }
 const tournament = '10000000-0000-4000-8000-000000000001'
@@ -25,6 +26,11 @@ const control: Control = {
 }
 
 const ack = { ok: true, data: { operation_id: 'accepted', duplicate: false } } as const
+
+const bounceSetup:GameStates['bounce_pong']={
+  teams:{A:[player.id],B:['opponent']},starts:'A',active:'B',scores:{A:25,B:26},turns:{A:13,B:12},
+  remaining:{1:1,2:0,3:1,5:0},round:'regular',
+}
 
 function phone(initial: MyView) {
   let notify: () => void = () => undefined
@@ -75,6 +81,107 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it('starts Bounce Pong with its own team command from the introduction',async()=>{
+    const {api}=phone({...lobby,phase:'running',game:'bounce_pong',game_id:'bounce',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_skip:true}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Начать Понг с отскоком'}))
+    expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'start_team',game_id:'bounce'}))
+  })
+
+  it('uses one shared field on the organizer phone, disables exhausted hits and stops for immediate review',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const view:MyView={...lobby,phase:'running',game:'bounce_pong',game_id:'bounce',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,scoring:bounceSetup,
+        can_undo_step:true,roster:[player,opponent].map(p=>({...p,status:'active',visible_balance:50}))}}
+    const {api}=phone(view)
+    render(<Phone api={api}/>)
+    expect(await screen.findByText('Ходит команда Б.')).toBeTruthy()
+    expect(screen.getByText('2 очка · 0')).toBeTruthy()
+    expect(screen.getByRole('button',{name:'2 очка'})).toHaveProperty('disabled',true)
+    expect(screen.getByRole('button',{name:'5 очков'})).toHaveProperty('disabled',true)
+    api.state.mockResolvedValue({...view,status:'review',control:{...view.control!,review_ready:true,
+      draft:{type:'team',winner:'B',excluded:[]}}})
+    fireEvent.click(screen.getByRole('button',{name:'3 очка'}))
+    expect(api.score).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'throw',game_id:'bounce',points:3}))
+    expect(await screen.findByText(/Победила команда Б/)).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Промах'})).toBeNull()
+    expect(screen.getByRole('button',{name:'Подтвердить результат'}).closest('footer')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:'Отменить последнее действие'}))
+    expect(api.score).toHaveBeenLastCalledWith(expect.objectContaining({action:'undo_step',game_id:'bounce'}))
+  })
+
+  it('shows shared Bounce Pong scores, cups and active team on TV using the documented scores payload',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const data:TVView={game:'bounce_pong',at:new Date().toISOString(),rules_until:null,next:null,current:{
+      scene:'teams',teams:{A:[player],B:[opponent]},starts:'A',award:80,scores:bounceSetup}}
+    const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>new Response(JSON.stringify({ok:true,data}),
+      {headers:{'Content-Type':'application/json'}}))
+    try {
+      const transport=tvApi('http://localhost:54821','test-key',tournament,'synthetic-invite')
+      await expect(transport.state()).resolves.toEqual(data)
+      render(<Television api={{state:transport.state,watch:()=>()=>undefined}}/>)
+      expect(await screen.findByRole('heading',{name:'Понг с отскоком'})).toBeTruthy()
+      expect(screen.getByText('Ходит команда Б.')).toBeTruthy()
+      expect(screen.getByText('2 очка · 0')).toBeTruthy()
+      expect(screen.getByText(/Победа · 80 фишек/)).toBeTruthy()
+      expect(screen.queryAllByRole('button')).toEqual([])
+    } finally { fetch.mockRestore() }
+  })
+
+  it('explains the single Bounce Pong field, bounce, immediate threshold and award on the introduction',async()=>{
+    const intro:TVView={game:'bounce_pong',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'intro',game:'bounce_pong'}}
+    render(<Television api={{state:async()=>intro,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/общее поле.*20 стаканов/i)).toBeTruthy()
+    expect(screen.getByText(/ровно один отскок/i)).toBeTruthy()
+    expect(screen.getByText(/28.*сразу.*80 фишек/i)).toBeTruthy()
+  })
+
+  const bounceMembers=Array.from({length:16},(_,index)=>({
+    ...player,id:`bounce-player-${index+1}`,nickname:`ДлинноеИмяУчастника${index+1}`,
+  }))
+  const bounceFullSetup={...bounceSetup,teams:{
+    A:bounceMembers.slice(0,8).map(person=>person.id),B:bounceMembers.slice(8).map(person=>person.id),
+  }}
+
+  it('keeps Bounce Pong scoring and undo above the full rosters on the organizer phone',async()=>{
+    const {api}=phone({...lobby,phase:'running',game:'bounce_pong',game_id:'bounce',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,scoring:bounceFullSetup,can_undo_step:true,
+        roster:bounceMembers.map(person=>({...person,status:'active',visible_balance:50}))}})
+    render(<Phone api={api}/>)
+    const scoring=await screen.findByRole('group',{name:'Результат броска'})
+    const undo=screen.getByRole('button',{name:'Отменить последнее действие'})
+    const rosters=screen.getByRole('list',{name:'Составы команд'})
+    expect(undo.compareDocumentPosition(rosters)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(scoring.compareDocumentPosition(undo)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('list',{name:'Стаканы на общем поле'}).classList.contains(styles.bounceCups)).toBe(true)
+    for(const member of bounceMembers) expect(rosters.textContent).toContain(member.nickname)
+  })
+
+  it.each([false,true])('keeps 16 Bounce Pong players and the compact shared cups on TV (review=%s)',async review=>{
+    const live=review?{...bounceFullSetup,scores:{A:25,B:29},remaining:{1:1,2:0,3:0,5:0}}:bounceFullSetup
+    const view:TVView={game:'bounce_pong',at:new Date().toISOString(),rules_until:null,next:null,current:{
+      scene:'teams',teams:{A:bounceMembers.slice(0,8),B:bounceMembers.slice(8)},starts:live.starts,award:80,scores:live}}
+    render(<Television api={{state:async()=>view,watch:()=>()=>undefined}}/>)
+    const body=(await screen.findByRole('heading',{name:'Понг с отскоком'})).closest('section')!
+    const cups=within(body).getByRole('list',{name:'Стаканы на общем поле'})
+    expect(body.classList.contains(styles.bounceBroadcast)).toBe(true)
+    expect(cups.classList.contains(styles.bounceCups)).toBe(true)
+    expect(within(cups).getAllByRole('listitem')).toHaveLength(4)
+    for(const member of bounceMembers) expect(within(body).getByText(member.nickname)).toBeTruthy()
+    if(review) {
+      expect(within(body).getByText(/25 : 29/)).toBeTruthy()
+      expect(within(body).queryByText(/Ходит команда/)).toBeNull()
+    }
+  })
+
+  it('states the legal target and immediate finish in natural Russian Bounce Pong rules',async()=>{
+    const intro:TVView={game:'bounce_pong',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'intro',game:'bounce_pong'}}
+    render(<Television api={{state:async()=>intro,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/Цельтесь в любой оставшийся стакан/i)).toBeTruthy()
+    expect(screen.getByText(/Уберите стакан, в который попали/i)).toBeTruthy()
+    expect(screen.getByText(/без ответного броска/i)).toBeTruthy()
+  })
   it.each(['memory','internal_timer'] as const)('reveals outstanding %s spectators on demand and keeps betting closure outside the scroll area',async game=>{
     const spectators=Array.from({length:14},(_,i)=>({...player,id:`guest-${i}`,nickname:`Зритель ${i+1}`}))
     const waiting:MyView={...lobby,phase:'running',game,game_id:'game',duel_id:'duel',status:'playing',

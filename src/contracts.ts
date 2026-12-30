@@ -51,7 +51,7 @@ export type GameStates = {
   }
   air_hockey: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   blackjack: CasinoState
-  bounce_pong: TeamPlay & { remaining: Sides<Cups>; round: 'regular' | 'extra'; reply_due: boolean }
+  bounce_pong: TeamPlay & { remaining: Cups; round: 'regular' }
   memory: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   holdem: CasinoState & { first_actor: Id }
 }
@@ -96,7 +96,9 @@ type GameFields = {
   [K in Game]: {
     code: K
     state: GameStates[K] | null
-    undo_stack: K extends 'rum_pong' ? (TeamOutcome | null)[] : GameStates[K][]
+    undo_stack: K extends 'rum_pong'
+      ? (TeamOutcome | null)[]
+      : K extends 'bounce_pong' ? { state: GameStates[K]; draft: TeamOutcome | null }[] : GameStates[K][]
     draft: K extends DuelKind
       ? null
       : K extends 'rum_pong' | 'minesweeper' | 'bounce_pong'

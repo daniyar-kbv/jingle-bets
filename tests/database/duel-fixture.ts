@@ -7,7 +7,7 @@ import type { Ack, HistoryItem, MyView, Reply, TVView } from '../../src/contract
 
 const endpoint='http://127.0.0.1:54821'
 const env={...process.env,DOCKER_HOST:`unix://${homedir()}/.colima/jingle-bets-stage1/docker.sock`,DOCKER_CONTEXT:''}
-const avatars=['penguin','fox','lion','cat','deer','owl','raccoon','hare','bear','panda','wolf','squirrel','walrus']
+const avatars=['penguin','fox','lion','cat','deer','owl','raccoon','hare','bear','panda','wolf','squirrel','walrus','tiger','mouse','bulldog']
 let users:SupabaseClient[],actors:string[],tv:SupabaseClient
 
 export function sql(input:string) {
@@ -39,17 +39,21 @@ beforeAll(async()=>{
   }))
 })
 
-export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'air_hockey'|'holdem'='memory') {
+export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'air_hockey'|'holdem'|'bounce_pong'='memory') {
   const room=randomUUID(), token=randomUUID(), game=randomUUID(), prior=randomUUID(), next=randomUUID()
   const ids=balances.map(()=>randomUUID())
   const identities=balances.map((_,i)=>actors[i]??randomUUID())
-  const introOrdinal={memory:8,air_hockey:5,holdem:9}[gameCode]
-  const nextGame=gameCode==='air_hockey'?{code:'blackjack',ordinal:6}:{code:'holdem',ordinal:9}
+  const introOrdinal={memory:8,air_hockey:5,holdem:9,bounce_pong:7}[gameCode]
+  const successors={
+    air_hockey:{code:'blackjack',ordinal:6},bounce_pong:{code:'memory',ordinal:8},
+    memory:{code:'holdem',ordinal:9},holdem:null,
+  }
+  const nextGame=successors[gameCode]
   sql(`INSERT INTO jingle.tournaments(id,kind,phase,tv_invite_hash) VALUES
     ('${room}','test','running','${createHash('sha256').update(token).digest('hex')}');
     INSERT INTO jingle.games(id,tournament_id,ordinal,code,status) VALUES
       ('${prior}','${room}',1,'rum_pong','completed'),('${game}','${room}',${introOrdinal},'${gameCode}','intro')
-      ${gameCode==='holdem'?'':`,('${next}','${room}',${nextGame.ordinal},'${nextGame.code}','pending')`};
+      ${nextGame?`,('${next}','${room}',${nextGame.ordinal},'${nextGame.code}','pending')`:''};
     ${identities.length>6?`INSERT INTO auth.users(id,is_anonymous) VALUES ${identities.slice(6).map(id=>`('${id}',true)`).join(',')};`:''}
     INSERT INTO jingle.players(id,tournament_id,auth_user_id,nickname,avatar_key,role,status,balance) VALUES
       ${ids.map((id,i)=>`('${id}','${room}','${identities[i]}','Игрок ${i+1}','${avatars[i]}','${i?'player':'organizer'}','active',${balances[i]})`).join(',')};
@@ -59,6 +63,10 @@ export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'a
     UPDATE jingle.tournaments SET current_game_id='${game}' WHERE id='${room}';`)
   const state=async(who=0)=>ok(await rpc<MyView>(users[who],'get_state',{p_tournament_id:room}))
   const screen=async()=>ok(await rpc<TVView>(tv,'get_tv',{p_tournament_id:room,p_tv_invite:token}))
+  const tvTopic='jingle:tv:'+createHash('sha256').update(
+    `jingle-tv:${createHash('sha256').update(token).digest('hex')}`).digest('hex')
+  const watchTv=(refresh:(payload:unknown)=>void)=>tv.channel(tvTopic,{config:{private:true}})
+    .on('broadcast',{event:'refresh'},event=>refresh(event.payload))
   const history=async(who:number,player=who)=>ok(await rpc<HistoryItem[]>(users[who],'get_history',
     {p_tournament_id:room,p_player_id:ids[player]}))
   const send=(name:string,fields:object,who=0,operation_id:string=randomUUID())=>
@@ -82,5 +90,5 @@ export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'a
     UPDATE jingle.tournaments SET stage_at=stamp.at FROM stamp,aged WHERE id='${room}';`)
   const balancesNow=()=>ids.map(id=>Number(sql(`SELECT balance FROM jingle.players WHERE id='${id}'`)))
   const places=(...entries:[number,number][])=>entries.map(([player,place])=>({player_id:ids[player],place}))
-  return {room,game,next,ids,state,screen,history,send,host,progress,step,ticket,confirm,fixed,age,balancesNow,places}
+  return {room,game,next,ids,state,screen,watchTv,history,send,host,progress,step,ticket,confirm,fixed,age,balancesNow,places}
 }
