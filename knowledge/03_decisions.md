@@ -401,3 +401,9 @@ Keep early finish available after a completed game until the next game actually 
 ## 2026-12-31 - Memory lineup and corrections
 
 Starting play fixes the Memory lineup and multiplier through any Mini Memory. A departure after the start leaves placement decisions to the organizer. [Step-by-step undo](02_goals_and_requirements.md#corrections-and-transaction-history) restores earlier placement drafts, including the empty draft, without a new draw. The same [bet visibility rules](#2026-12-30---timer-recovery-and-bet-visibility) apply to Internal Timer and Memory.
+
+## 2026-12-31 - Organizer game guides
+
+Provide [private quick reference](02_goals_and_requirements.md#organizer-game-guides) on the organizer phone before and during play. Use a book icon, an expandable bottom sheet and a selector for all nine games. Default to the current game. Keep guide selection local and separate from tournament progression.
+
+Use static Russian TypeScript content keyed by the existing game codes. Reading a guide requires no table, RPC or network request. Only the explicit TV action uses the existing `tournament_step` / `show_rules` command. The shared display continues to show public rules for the active game.

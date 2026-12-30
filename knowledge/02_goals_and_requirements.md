@@ -60,6 +60,14 @@ Use the participant screen with contextual organizer controls, subject to a usab
 - Require extra confirmation for tournament start, player removal or withdrawal, reversal of a confirmed result, game skip, timer restart and tournament finish. Keep existing result and casino count confirmations. No extra prompt when closing betting.
 - Make "Разделить банк" available directly during poker. Allow clearing the calculation without saving a history.
 
+### Organizer game guides
+
+Only the organizer can open the guide from the book icon in the game header. Open a bottom sheet on the current game from its introduction through play. Support full-screen expansion and swipe-down dismissal. Let the organizer browse all nine guides in advance. Browsing, expanding or closing a guide must preserve the tournament cursor, the current action, unsaved input and the TV scene.
+
+Lead with the equipment and setup. Explain the sequence of play, the winning condition or settlement, ties, awards, organizer actions and exceptions relevant to that game. Keep a brief summary visible near the top. Use the Russian titles in the [program](#program).
+
+The footer action “Показать правила на ТВ” invokes the existing temporary rules view for the current game. Looking ahead cannot put another game on TV. Never broadcast the private guide. See the [implementation decision](03_decisions.md#2026-12-31---organizer-game-guides).
+
 ### In-game controls
 
 Only the organizer records scores for Minesweeper and Bounce Pong.
@@ -323,6 +331,8 @@ For each contested podium place, the organizer announces a length in centimeters
 
 ## Proposed checks
 
+- As organizer, open the current guide during a duel, expand it, preview a later game and dismiss it. Preserve the betting window, ticket, draft input and TV scene. Verify all nine guides are reachable and an ordinary player has no guide control. Activate the TV shortcut for the current game and check that only the public rules appear. Returning from rules preserves play and the public disclosure boundary.
+
 These examples define expected behavior. See the [implementation plan](07_implementation_plan.md) for staged proof.
 
 - A disconnected spectator sees stale data and cannot bet. After reconnecting to a closed window, no pending input is sent. Stop an already running timer offline. Accept that reading once on the same attempt and reject it after a restart.
@@ -426,5 +436,6 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 
 ## Open requirements
 
+- Reconcile the shared-field intent for Bounce Pong with the existing per-side scoring rule before implementing that game. Confirm the shared cup count, target score and end-of-field procedure together.
 - Validate the full lobby layout and organizer screen density.
 - Resolve the [contract gaps](07_implementation_plan.md#dependencies-by-stage) before their respective stages.
