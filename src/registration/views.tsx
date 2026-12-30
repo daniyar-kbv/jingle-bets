@@ -408,7 +408,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   }
 
   const running = value?.phase === 'running'
-  const casinoGame = value?.game === 'card_roulette' || value?.game === 'blackjack'
+  const casinoGame = value?.game === 'card_roulette' || value?.game === 'blackjack' || value?.game === 'holdem'
   const duelGame = value?.game === 'internal_timer' || value?.game === 'memory' || value?.game === 'air_hockey'
   const closingBetWindow = running && !embargo && duelGame && control?.duel_status==='betting_open' && value?.duel_id && value.game_id
     ? {game_id:value.game_id,duel_id:value.duel_id} : null

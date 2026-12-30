@@ -222,6 +222,8 @@
 .duelGroups h3 > span, .duelGroups li > span { min-width: 0; overflow-wrap: anywhere; }
 .duelGroups ul { grid-template-columns: repeat(var(--ticket-columns), minmax(0, 1fr)); }
 .hockeyBroadcast > ol { margin: 0; padding-inline-start: 1.5em; overflow-wrap: anywhere; }
+.holdemHands { margin: 0; padding-inline-start: 1.5em; columns: 2; }
+.holdemPot [aria-invalid="true"] > legend { color: var(--error); }
 .teamColumns, .awards { animation: game-reveal 300ms ease-out both; }
 
 @keyframes game-reveal {
@@ -246,4 +248,17 @@
 @media (max-width: 431px) {
   .phone .bounceCups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .phone .minesScoreboard { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .holdemSheet { min-inline-size: 0; overflow-wrap: anywhere; }
+  .holdemSheet table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
+  .holdemSheet :is(th, td) { padding: 4px 3px; vertical-align: top; }
+  .holdemSheet :is(thead th, .holdemPending) { font-size: 14px; line-height: 20px; white-space: nowrap; }
+  .holdemCounts thead th:first-child { inline-size: 28%; }
+  .holdemCounts thead th:nth-child(2) { inline-size: 20%; }
+  .holdemCounts thead th:nth-child(3) { inline-size: 26%; }
+  .holdemCounts :is(thead th:not(:first-child), td:nth-child(n + 2)) {
+    border-inline-start: 1px solid var(--line);
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .holdemSheet input[type="number"] { min-inline-size: 0; max-inline-size: 100%; }
 }

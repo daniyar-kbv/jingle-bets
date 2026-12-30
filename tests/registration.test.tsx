@@ -81,6 +81,160 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it('offers Hold’em chip issue from its introduction and the physical pot tool during play',async()=>{
+    const intro:MyView={...lobby,phase:'running',game:'holdem',game_id:'poker',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_skip:true}}
+    const {api,refresh}=phone(intro)
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Выдать фишки'}))
+    expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'issue_chips',game_id:'poker'}))
+    api.state.mockResolvedValue({...intro,status:'playing',control:{...control,casino_stage:'playing',count_sheet:[]}})
+    await act(async()=>refresh())
+    const pot=await screen.findByRole('button',{name:'Разделить банк'})
+    expect(pot.closest('details')).toBeNull()
+    fireEvent.click(pot)
+    expect(await screen.findByRole('heading',{name:'Разделить банк'})).toBeTruthy()
+    expect(api.casino).not.toHaveBeenCalled()
+  })
+
+  it.each([200,190])('reconciles the Hold’em sheet with early collections, warning only for the %i stack mismatch',async second=>{
+    const opponent={...player,id:'opponent',nickname:'Другой игрок'}
+    const away={...player,id:'left',nickname:'Ушедший игрок'}
+    const members=[player,opponent,away]
+    const rows=members.map((who,index)=>({player_id:who.id,opening:[200,190,110][index],
+      value:[250,second,50][index],version:1,checked:index===2,early:index===2,corrected:false}))
+    const {api}=phone({...lobby,phase:'running',game:'holdem',game_id:'poker',status:'review',
+      personal:{screen:'playing',me:player,balance:200,task:{kind:'wait'}},control:{...control,
+        roster:members.map((person,index)=>({...person,status:index===2?'withdrawn':'active',visible_balance:rows[index].opening})),
+        casino_stage:'review',review_ready:true,count_sheet:rows}})
+    render(<Phone api={api}/>)
+    const sheet=await screen.findByRole('region',{name:'Ведомость фишек'})
+    expect(within(sheet).getByText(`Итого собрано · ${second+300}`)).toBeTruthy()
+    expect(within(sheet).getByText('Итого выдано · 500')).toBeTruthy()
+    expect(within(sheet).getByText('Собрано досрочно · 50')).toBeTruthy()
+    if(second===190) expect(within(sheet).getByRole('alert').textContent).toMatch(/не совпадает/)
+    else expect(within(sheet).queryByRole('alert')).toBeNull()
+    const confirm=screen.getByRole('button',{name:'Подтвердить ведомость'})
+    expect(confirm).toHaveProperty('disabled',false)
+    fireEvent.click(confirm)
+    expect(api.confirm).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({game_id:'poker',duel_id:null}))
+  })
+
+  it('keeps long names and separated signed changes in the compact Hold’em sheet while an edit is open',async()=>{
+    const members=['Испытатель000001','Испытатель000002','Испытатель000003','Испытатель000004']
+      .map((nickname,i)=>({...player,id:`seat-${i}`,nickname}))
+    const rows=members.map((who,index)=>({player_id:who.id,opening:[100,150,150,100][index],
+      value:[null,50,140,200][index],version:1,checked:index===1,early:index===1,corrected:false}))
+    const {api}=phone({...lobby,phase:'running',game:'holdem',game_id:'poker',status:'playing',
+      personal:{screen:'playing',me:player,balance:100,task:{kind:'wait'}},control:{...control,
+        roster:members.map((person,index)=>({...person,status:index===1?'withdrawn':'active',visible_balance:rows[index].opening})),
+        casino_stage:'collecting',count_sheet:rows}})
+    render(<Phone api={api}/>)
+    const sheet=await screen.findByRole('region',{name:'Ведомость фишек'})
+    expect(sheet.classList.contains(styles.holdemSheet)).toBe(true)
+    expect(within(sheet).getByText('Итого собрано · 390 · Ожидают подсчёта: 1')).toBeTruthy()
+    const table=within(sheet).getByRole('table')
+    expect(within(table).getAllByRole('columnheader').map(head=>head.textContent)).toEqual(['Игрок','Выдано','Итог','Изменение'])
+    for(const [index,person] of members.entries()){
+      const row=within(table).getByRole('rowheader',{name:person.nickname}).closest('tr')!
+      const expected=[[100,'Ожидается',''],[150,50,'-100'],[150,140,'-10'],[100,200,'+100']][index].map(String)
+      expect(within(row).getAllByRole('cell').map(cell=>cell.textContent)).toEqual(expected)
+    }
+    fireEvent.click(within(sheet).getByRole('button',{name:`Исправить подсчёт · ${members[0].nickname}`}))
+    const field=within(sheet).getByRole('spinbutton',{name:`Подсчёт · ${members[0].nickname}`})
+    fireEvent.change(field,{target:{value:'100'}})
+    expect(field).toHaveProperty('value','100')
+    expect(within(sheet).getByRole('button',{name:'Сохранить подсчёт'})).toHaveProperty('disabled',false)
+  })
+
+  it('keeps all 16 issuing rows and their Hold’em denominations in the same compact sheet',async()=>{
+    const members=Array.from({length:16},(_,index)=>({...player,id:`holdem-${index}`,
+      nickname:`ИспытательЩЩЩЩ${String(index+1).padStart(2,'0')}`}))
+    const {api}=phone({...lobby,phase:'running',game:'holdem',game_id:'poker',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,casino_stage:'issued',
+        roster:members.map(person=>({...person,status:'active',visible_balance:50})),
+        count_sheet:members.map(person=>({player_id:person.id,opening:50,value:null,version:0,checked:false,early:false,corrected:false})),
+        allocation:Object.fromEntries(members.map(person=>[person.id,{5:2,10:2,20:1}]))}})
+    render(<Phone api={api}/>)
+    const sheet=await screen.findByRole('region',{name:'Ведомость фишек'})
+    expect(sheet.classList.contains(styles.holdemSheet)).toBe(true)
+    expect(within(sheet).getAllByRole('columnheader').map(head=>head.textContent)).toEqual(['Игрок','Выдано','Номиналы'])
+    const rows=within(sheet).getAllByRole('rowheader')
+    expect(rows.map(row=>row.textContent)).toEqual(members.map(person=>person.nickname))
+    for(const row of rows) expect(within(row.closest('tr')!).getAllByRole('cell').map(cell=>cell.textContent)).toEqual([
+      '50','5 × 2, 10 × 2, 20 × 1',
+    ])
+  })
+
+  it('shows Hold’em rules and the ranked hands on the read-only TV',async()=>{
+    const data:TVView={game:'holdem',at:new Date().toISOString(),rules_until:null,next:null,current:{
+      scene:'intro',game:'holdem'}}
+    render(<Television api={{state:async()=>data,watch:()=>()=>undefined}}/>)
+    expect(await screen.findByText(/пять раздач/i)).toBeTruthy()
+    expect(screen.getByText(/без блайндов и анте/i)).toBeTruthy()
+    expect(screen.getByText(/роял-флеш/i)).toBeTruthy()
+    expect(screen.getByText(/старшая карта/i)).toBeTruthy()
+    expect(screen.queryAllByRole('button')).toEqual([])
+  })
+
+  it('accepts the Hold’em TV scene with a scoped first-player face',async()=>{
+    const data:TVView={game:'holdem',at:new Date().toISOString(),rules_until:null,next:null,current:{
+      scene:'casino',game:'holdem',first_actor:player}}
+    const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async()=>new Response(JSON.stringify({ok:true,data}),
+      {headers:{'Content-Type':'application/json'}}))
+    try {
+      const transport=tvApi('http://localhost:54821','test-key',tournament,'synthetic-invite')
+      await expect(transport.state()).resolves.toEqual(data)
+      render(<Television api={{state:transport.state,watch:()=>()=>undefined}}/>)
+      expect(await screen.findByText(/Первый ход.*Северный медведь/i)).toBeTruthy()
+    } finally { fetch.mockRestore() }
+  })
+
+  it('enters Hold’em stacks clockwise, identifies both folded rows of an invalid side pot and clears without any write',async()=>{
+    const b={...player,id:'b',nickname:'Второй игрок'}
+    const c={...player,id:'c',nickname:'Третий игрок'}
+    const members=[player,b,c]
+    const {api}=phone({...lobby,phase:'running',game:'holdem',game_id:'poker',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{
+        ...control,casino_stage:'playing',first_actor:b.id,
+        count_sheet:members.map(person=>({player_id:person.id,opening:50,value:null,version:0,checked:false,early:false,corrected:false})),
+        roster:members.map(person=>({...person,status:'active',visible_balance:50})),
+      }})
+    render(<Phone api={api}/>)
+    expect(await screen.findByText(/Первый ход в первой раздаче.*Второй игрок/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:'Разделить банк'}))
+    const panel=await screen.findByRole('region',{name:'Расчёт банка'})
+    expect(within(panel).getByText(/отдельной стопкой.*по часовой стрелке/i)).toBeTruthy()
+    const seat=within(panel).getByLabelText('Игрок по часовой стрелке')
+    for(const [index,person] of members.entries()){
+      fireEvent.change(seat,{target:{value:person.id}})
+      fireEvent.click(within(panel).getByRole('button',{name:'Добавить игрока'}))
+      const row=within(panel).getByRole('group',{name:person.nickname})
+      fireEvent.change(within(row).getByLabelText('Вклад'),{target:{value:index===0?'30':'70'}})
+      if(index>0) fireEvent.click(within(row).getByRole('checkbox',{name:'Пас'}))
+      else fireEvent.change(within(row).getByLabelText('Место'),{target:{value:'1'}})
+    }
+    fireEvent.click(within(panel).getByRole('button',{name:'Рассчитать'}))
+    expect(within(panel).getByRole('alert').textContent).toMatch(/Второй игрок.*Третий игрок.*Проверьте ввод/i)
+    expect(within(panel).getByRole('group',{name:b.nickname}).getAttribute('aria-invalid')).toBe('true')
+    expect(within(panel).getByRole('group',{name:c.nickname}).getAttribute('aria-invalid')).toBe('true')
+    expect(within(panel).queryByText(/Основной банк/)).toBeNull()
+    for(const person of [b,c]){
+      const row=within(panel).getByRole('group',{name:person.nickname})
+      fireEvent.click(within(row).getByRole('checkbox',{name:'Пас'}))
+      fireEvent.change(within(row).getByLabelText('Место'),{target:{value:'2'}})
+    }
+    fireEvent.click(within(panel).getByRole('button',{name:'Рассчитать'}))
+    expect(within(panel).getByText('Основной банк · 90')).toBeTruthy()
+    expect(within(panel).getByText('Боковой банк 1 · 80')).toBeTruthy()
+    fireEvent.click(within(panel).getByRole('button',{name:'Очистить расчёт'}))
+    expect(within(panel).queryByText(/Основной банк/)).toBeNull()
+    expect(within(panel).queryByRole('group',{name:b.nickname})).toBeNull()
+    expect(api.casino).not.toHaveBeenCalled()
+    expect(api.count).not.toHaveBeenCalled()
+    expect(api.confirm).not.toHaveBeenCalled()
+  })
+
   const minesState:GameStates['minesweeper']={
     teams:{A:[player.id],B:['opponent']},starts:'A',active:'A',mode:'regular',
     scores:{A:-2,B:2},turns:{A:1,B:1},cups_left:{A:15,B:15},

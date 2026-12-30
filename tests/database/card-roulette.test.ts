@@ -121,7 +121,7 @@ it.each([
   expect(await f.screen()).toMatchObject({game:nextCode,current:{scene:'intro',game:nextCode}})
 })
 
-it('keeps Blackjack skippable before issue, preserves the program order, and leaves poker out of casino writes',async()=>{
+it('keeps Blackjack skippable before issue and rejects casino writes for a later game',async()=>{
   const f=fixture([50,50,50])
   const {blackjack,bounce,poker,throughSkips}=extendProgram(f)
   ok(await f.progress('skip'))
@@ -133,12 +133,9 @@ it('keeps Blackjack skippable before issue, preserves the program order, and lea
   expect(f.total()).toBe(150)
   ok(await f.progress('introduce',{game_id:bounce}))
   expect((await f.screen()).current).toEqual({scene:'intro',game:'bounce_pong'})
-  // Synthetic later cursor: do not implement or simulate intervening games for this guard.
-  sql(`UPDATE jingle.games SET status='intro' WHERE id='${poker}';
-    UPDATE jingle.tournaments SET current_game_id='${poker}' WHERE id='${f.room}';`)
-  expect(await f.progress('issue_chips',{game_id:poker})).toMatchObject({ok:false})
-  expect(await f.step('play',{game_id:poker})).toMatchObject({ok:false})
-  expect(await f.send('submit_count',{game_id:poker,total:50,count_version:0},1)).toMatchObject({ok:false})
+  expect(await f.progress('issue_chips',{game_id:poker})).toEqual({ok:false,error:'wrong_phase'})
+  expect(await f.step('play',{game_id:poker})).toEqual({ok:false,error:'wrong_phase'})
+  expect(await f.send('submit_count',{game_id:poker,total:50,count_version:0},1)).toEqual({ok:false,error:'wrong_phase'})
   expect(f.total()).toBe(150)
 })
 

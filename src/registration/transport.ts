@@ -144,7 +144,9 @@ function tvScene(scene: unknown): scene is TVScene {
         ? scene.matches.length<=3 && scene.matches.every(hockeyMatch)
         : typeof scene.starts==='string' && scene.matches.length===0)
       && Array.isArray(scene.bets) && scene.bets.every(publicBet)
-    case 'casino': return (scene.game==='card_roulette'||scene.game==='blackjack') && scene.first_actor===null
+    case 'casino': return scene.game==='holdem'
+      ? scene.first_actor===null||face(scene.first_actor)
+      : (scene.game==='card_roulette'||scene.game==='blackjack') && scene.first_actor===null
     case 'result': return ['team','played','forfeit','absent','casino'].includes(String(scene.outcome))
       && (scene.winning_team === null || ['A','B'].includes(String(scene.winning_team)))
       && Array.isArray(scene.awards) && scene.awards.every(a => record(a) && face(a.player) && integer(a.delta))

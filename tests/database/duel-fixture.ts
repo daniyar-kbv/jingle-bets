@@ -68,8 +68,9 @@ export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'a
     `jingle-tv:${createHash('sha256').update(token).digest('hex')}`).digest('hex')
   const watchTv=(refresh:(payload:unknown)=>void)=>tv.channel(tvTopic,{config:{private:true}})
     .on('broadcast',{event:'refresh'},event=>refresh(event.payload))
-  const history=async(who:number,player=who)=>ok(await rpc<HistoryItem[]>(users[who],'get_history',
-    {p_tournament_id:room,p_player_id:ids[player]}))
+  const historyReply=(who:number,player=who)=>rpc<HistoryItem[]>(users[who],'get_history',
+    {p_tournament_id:room,p_player_id:ids[player]})
+  const history=async(who:number,player=who)=>ok(await historyReply(who,player))
   const send=(name:string,fields:object,who=0,operation_id:string=randomUUID())=>
     rpc<Ack>(users[who],name,{p_request:{tournament_id:room,operation_id,...fields}})
   const host=async(name:string,fields:object)=>send(name,{control_version:(await state()).control!.control_version,...fields})
@@ -91,5 +92,5 @@ export function fixture(balances:number[]=Array(6).fill(50),gameCode:'memory'|'a
     UPDATE jingle.tournaments SET stage_at=stamp.at FROM stamp,aged WHERE id='${room}';`)
   const balancesNow=()=>ids.map(id=>Number(sql(`SELECT balance FROM jingle.players WHERE id='${id}'`)))
   const places=(...entries:[number,number][])=>entries.map(([player,place])=>({player_id:ids[player],place}))
-  return {room,game,next,ids,state,screen,watchTv,history,send,host,progress,step,ticket,confirm,fixed,age,balancesNow,places}
+  return {room,game,next,ids,state,screen,watchTv,history,historyReply,send,host,progress,step,ticket,confirm,fixed,age,balancesNow,places}
 }

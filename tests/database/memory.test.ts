@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, it } from 'vitest'
 import { fixture, ok, sql } from './duel-fixture'
 
-it('publishes one fixed schedule of adjacent positions, keeps it skippable, and never activates Poker',async()=>{
+it('publishes one fixed schedule of adjacent positions, keeps it skippable, and opens only the Hold’em introduction',async()=>{
   const f=fixture(Array.from({length:13},(_,i)=>110-i*5))
   ok(await f.progress('show_schedule',{game_id:f.game}))
   const control=(await f.state()).control!
@@ -14,9 +14,10 @@ it('publishes one fixed schedule of adjacent positions, keeps it skippable, and 
   ok(await f.progress('skip',{game_id:f.game}))
   expect((await f.state()).control!.next_duel_id).toBeNull()
   expect(await f.step(control.next_duel_id!,'advance')).toMatchObject({ok:false})
+  expect(await f.progress('issue_chips',{game_id:f.next})).toEqual({ok:false,error:'wrong_phase'})
   ok(await f.progress('introduce',{game_id:f.next}))
   expect((await f.screen()).current).toEqual({scene:'intro',game:'holdem'})
-  expect(await f.progress('issue_chips',{game_id:f.next})).toMatchObject({ok:false})
+  expect((await f.state()).control).toMatchObject({casino_stage:null,count_sheet:null})
 })
 
 it.each([

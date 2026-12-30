@@ -5,6 +5,7 @@ import { MemoryRules } from './memory'
 import { AirHockeyRules } from './air-hockey'
 import { BouncePongRules, BouncePongScoreboard, BouncePongThrow } from './bounce-pong'
 import { MinesweeperRules, MinesweeperScoreboard, MinesweeperTurn } from './minesweeper'
+import { HoldemRules } from './holdem'
 
 export const gameNames: Record<Game, string> = {
   rum_pong: 'Ром понг', internal_timer: 'Внутренний таймер', card_roulette: 'Карточная рулетка',
@@ -174,10 +175,15 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
       {scene.game === 'air_hockey' && <AirHockeyRules/>}
       {scene.game === 'bounce_pong' && <BouncePongRules/>}
       {scene.game === 'minesweeper' && <MinesweeperRules/>}
+      {scene.game === 'holdem' && <HoldemRules/>}
     </section>
     case 'casino': return <section className={styles.broadcast}><h2>{gameNames[scene.game]}</h2>
       {scene.game==='card_roulette'&&rouletteRules}
       {scene.game==='blackjack'&&blackjackRules}
+      {scene.game==='holdem'&&<>
+        {scene.first_actor&&<p>Первый ход в первой раздаче · {scene.first_actor.nickname}</p>}
+        <HoldemRules/>
+      </>}
     </section>
     case 'teams': return <section className={game==='bounce_pong'||game==='minesweeper'
       ?`${styles.broadcast} ${styles.bounceBroadcast}`:styles.broadcast}>

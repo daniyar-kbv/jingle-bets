@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import type { CountLine, MyView, Writes } from '../contracts'
+import { HoldemPotAction } from './holdem'
 import styles from './views.module.css'
 
 type HostScope = 'tournament_id' | 'operation_id' | 'control_version'
@@ -36,16 +37,29 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
   if(!control||!stage||!game_id||!sheet) return null
   const faces=new Map(control.roster.map(person=>[person.id,person]))
   const sum=sheet.reduce((total,row)=>total+(row.value??0),0)
+  const issued=sheet.reduce((total,row)=>total+row.opening,0)
   const incomplete=sheet.filter(row=>row.value===null).length
   const collecting=stage==='collecting'
   const checking=collecting||stage==='review'
+  const holdem=view.game==='holdem'
+  const first=control.first_actor?faces.get(control.first_actor):null
+  const dealt=sheet.flatMap(row=>{
+    const person=faces.get(row.player_id)
+    return person?[person]:[]
+  })
   const makeScope=(row:CountLine)=>({game_id,player_id:row.player_id,count_version:row.version})
 
-  return <section aria-label="Ведомость фишек">
+  return <section className={holdem?styles.holdemSheet:undefined} aria-label="Ведомость фишек">
     <h2>{stage==='issued'?'Выдача фишек':'Ведомость фишек'}</h2>
     {stage==='issued'&&control.shortage&&<p role="alert">Не хватает фишек для точной выдачи. Обменяйте фишки вручную.</p>}
+    {holdem&&first&&(stage==='issued'||stage==='playing')&&<p>Первый ход в первой раздаче · {first.nickname}</p>}
+    {holdem&&stage==='playing'&&<HoldemPotAction players={dealt} disabled={disabled}/>}
+    {checking&&holdem&&<p>Итого выдано · {issued}</p>}
     {checking&&<p>Итого собрано · {sum}{incomplete>0?` · Ожидают подсчёта: ${incomplete}`:''}</p>}
-    <table>
+    {checking&&holdem&&incomplete===0&&sum!==issued&&<p role="alert">
+      Собранная сумма не совпадает с выданной. Проверьте стопки и досрочный сбор.
+    </p>}
+    <table className={holdem&&checking?styles.holdemCounts:undefined}>
       <thead><tr><th scope="col">Игрок</th><th scope="col">Выдано</th>
         {stage==='issued'&&control.allocation&&<th scope="col">Номиналы</th>}
         {checking&&<><th scope="col">Итог</th><th scope="col">Изменение</th></>}
@@ -59,7 +73,8 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
         return <Fragment key={row.player_id}>
           <tr><th scope="row">{name}</th><td>{row.opening}</td>
             {stage==='issued'&&control.allocation&&<td>{Object.entries(allocation??{}).map(([denom,count])=>`${denom} × ${count}`).join(', ')}</td>}
-            {checking&&<><td>{row.value??'Ожидается'}</td><td>{row.value===null?'':amount(row.value-row.opening)}</td></>}
+            {checking&&<><td className={holdem&&row.value===null?styles.holdemPending:undefined}>{row.value??'Ожидается'}</td>
+              <td>{row.value===null?'':amount(row.value-row.opening)}</td></>}
           </tr>
           {controls&&<tr><td colSpan={checking?4:stage==='issued'&&control.allocation?3:2}>
             <div className={styles.actions}>
@@ -77,6 +92,10 @@ export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean;
             {editing?.id===row.player_id&&(editing.action==='correct'?collecting:early)&&<>
               {view.game==='blackjack'&&editing.action==='collect_early'&&<p>
                 Если игрок ушёл, не закончив ход, больше не давайте ему карт. Завершите текущую раздачу, затем соберите фишки.
+              </p>}
+              {holdem&&editing.action==='collect_early'&&<p>
+                Если игрок ушёл, объявите пас. Его ставки остаются в банке, а олл-ин сохраняет право на выигрыш.
+                Соберите оставшиеся фишки после расчёта раздачи.
               </p>}
               <CountInput key={row.version} label={`Подсчёт · ${name}`} value={row.value} disabled={disabled}
                 onSubmit={total=>{
@@ -97,8 +116,8 @@ export function CasinoNextAction({view,disabled,issue,act,confirm}: {
 }) {
   const game_id=view.game_id
   const control=view.control
-  if(!control||!game_id||(view.game!=='card_roulette'&&view.game!=='blackjack')) return null
-  const startLabel=view.game==='blackjack'?'Начать Блэкджек':'Начать Карточную рулетку'
+  if(!control||!game_id||(view.game!=='card_roulette'&&view.game!=='blackjack'&&view.game!=='holdem')) return null
+  const startLabel=view.game==='holdem'?'Начать Техасский холдем':view.game==='blackjack'?'Начать Блэкджек':'Начать Карточную рулетку'
   if(view.status==='intro'&&control.can_skip) return <button className={styles.primary} type="button" disabled={disabled}
     onClick={()=>issue(game_id)}>Выдать фишки</button>
   switch(control.casino_stage) {
