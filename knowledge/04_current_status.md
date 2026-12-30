@@ -1,6 +1,24 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. Independent screenshot review accepted the reported corrections. The [stage 7 plan](07_implementation_plan.md#7-readiness-rehearsal) is ready. The clean migration replay through 031, full local runs with 12 and 16 players, hosted setup, four-hour device rehearsal and final acceptance remain open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the local Mac browser runs. Hosted setup, physical rehearsal and final acceptance remain open.
+
+## Stage 7 local browser checks
+
+On 2026-12-31 the built-in browser on Mac used the local production build at [3e52824](https://github.com/daniyar-kbv/jingle-bets/commit/3e52824c7fe692e6de41ca782941262c09a7f52a), local Supabase and separate browser origins for synthetic participants and TV. The UI was the only test surface. A running expected balance was compared with every player's visible balance after settlements. The histories below count visible signed entries and check each resulting balance, including exactly one opening credit per player.
+
+| Players | Scope | Expected and observed totals | History entries |
+| --- | --- | --- | ---: |
+| 12 | All nine games, two tied measurements, second attempt and awards | 600 at entry, 1,090 after Roulette, 2,510 at publication | 53 |
+| 13 | [Worked example](07_implementation_plan.md#thirteen-player-rehearsal), early finish and reopening at the next introduction | 650, 930, 910, 990, 1,210 and 1,200. Correction reached 950 and returned to 990 after restoring the first winner. | 38 |
+| 16 | All nine games, 14/0 and 8/6 bet reveals, repeated Mini Minesweeper setup, zero balance and one casino credit | 800 at entry, 1,730 after Roulette, 2,380 at Blackjack issue, 3,695 at publication | 120 |
+
+For 13 players the first trio was postponed to put a pair first. Reversing the confirmed duel refunded the next ticket. Confirming the correction reopened an empty window. Restarting one timer preserved the other reading. After the next start the previous correction action was unavailable. Both full runs matched personal places to TV standings. The final tables fit 1280 × 720 with 48 px margins on all sides. In the 16-player run the podium appeared about 10 seconds after first place and the final standings about 25 seconds after first place.
+
+A separate four-player run covered tab reopening, anonymous identity, rejection and approval of recovery, revocation of the former player and organizer sessions, QR link scope, live updates, private bets and a postponement refund. No physical QR scan was performed.
+
+**Open observation.** In the 16-player timer series, one attempt to advance from pair five to six produced an action unavailable message. The next click opened the expected window. Balances and final histories reconciled. The symptom did not recur in the remaining timer, Hockey or Memory transitions. Recheck at the end of result playback and record the visible timing and active group if it recurs. The cause remains unknown.
+
+This browser-only check did not replay the migration chain, inspect the raw ledger, rerun command-line suites or verify real network loss, a full browser restart, four-hour continuity, iPhone Safari or HDMI viewing distance. No hosted changes were made.
 
 ## Engineering
 
@@ -108,7 +126,7 @@ The [TV and casino update](https://github.com/daniyar-kbv/jingle-bets/commit/4cf
 
 The three casinos now show the total to issue and each player's amount. This replaces the denomination breakdown. At 360 and 390 px the totals matched all 16 rows, including a 39,900-chip example. All 131 application tests, 43 local duel database tests and the production build passed. Migration 031 was applied directly to the synthetic local stack. Its CLI migration history still ends at 026. Apply the ordered migrations to a fresh environment before serving the new client.
 
-The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds are still missing. Public rules are available on TV. Larger text and motion checks, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing beyond five metres, a four-hour rehearsal and owner acceptance remain open. The build used local synthetic data. No deployment or hosted data changes.
+The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds are still missing. Public rules are available on TV. Larger text and motion checks, physical QR scanning, iPhone Safari, HDMI viewing beyond five metres, a four-hour rehearsal and owner acceptance remain open. The build used local synthetic data. No deployment or hosted data changes.
 
 ## Design
 
