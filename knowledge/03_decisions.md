@@ -264,7 +264,7 @@ On phones use four columns with 16 px side margins and 16 px gutters. For a pair
 | Phone list row | 52 | 8 |
 | TV standings row | 54 | 0 |
 
-Reserve margins on all four edges of every TV view. At the 1280 × 720 reference size, use 48 px on each side, including the top and bottom. This leaves 1184 × 624 px for content. Use two 580 px standings columns separated by 24 px. Eight rows per column with seven 8 px gaps occupy 488 px in height, leaving 136 px for the title and spacing. Keep all 16 positions visible without scrolling.
+At 1280 × 720, apply 48 px of padding on all four sides of the outer TV frame. Extend the background to the frame edges and keep the margins clear. This leaves 1184 × 624 px for content. Use two 580 px standings columns separated by 24 px. Eight rows per column with seven 8 px gaps occupy 488 px in height, leaving 136 px for the title and spacing. Keep all 16 positions visible without scrolling.
 
 ## 2026-12-30 - Approved palette
 
@@ -299,10 +299,12 @@ The owner approved the following sizes and line heights in design pixels. Use th
 | Caption | System UI Regular | 15 / 22 |
 | TV title | PT Serif Bold | 48 / 58 |
 | TV player name | PT Serif Bold | 36 / 44 |
-| Standings name | PT Serif Bold | 19 / 26 |
+| TV standings name | PT Serif Bold | 24 / 30 |
+| TV standings balance | System UI Semibold | 22 / 28 |
+| TV standings rank and both changes | System UI Semibold | 19 / 26 |
 | Score | System UI Semibold | 32 / 40 |
 
-Check Cyrillic wrapping with the actual fonts on phones. Verify TV readability at viewing distance with long names and the full 16-player standings before locking layouts.
+The larger TV standings names supersede the original 19 / 26 setting. Check Cyrillic wrapping with the actual fonts on phones. Verify TV readability at viewing distance with long names and the full 16-player standings before locking layouts.
 
 ## 2026-12-30 - Festive ruby accent
 
