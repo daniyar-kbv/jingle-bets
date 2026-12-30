@@ -92,7 +92,9 @@ The kit header shows the [three logo versions and tournament chip](03_decisions.
 
 The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) section shows the TV lobby and awards header, a phone bet and a TV duel. Five vector components replace the earlier decorative samples.
 
-The [organizer guide](03_decisions.md#2026-12-31---organizer-game-guides) is ready for visual review. All 69 existing components and 200 instance links were preserved on the single canvas. The 360 px sheet shows Air Hockey. The 390 px expanded view previews Bounce Pong while the TV action still names Air Hockey. The nine-game selector distinguishes the current game from the reading selection. These are component examples. Gesture handling, draft preservation and private versus public content still need runtime checks.
+The owner approved the [organizer guide components](03_decisions.md#2026-12-31---organizer-game-guides). The 360 px sheet shows Air Hockey. The 390 px expanded view previews Bounce Pong while the TV action still names Air Hockey. The nine-game selector distinguishes the current game from the reading selection. Gesture handling, draft preservation and private versus public content still need runtime checks.
+
+The [Bounce Pong](03_decisions.md#2026-12-31---shared-bounce-pong-field) components await owner review. The phone and TV examples show the same shared field at 25–20 with no five-point cups left. A three-point hit takes the organizer directly to result review at 28–20. The TV example still needs a viewing-distance check.
 
 Figma previews at 328 and 358 px of usable width showed long player names, betting summaries, organizer controls, multiline information cards and list rows without clipping or overlap. Edit and cancel fit on one line. The chip field kept the same width across states at 228, 328 and 358 px. The error for 123 wrapped below the field.
 
