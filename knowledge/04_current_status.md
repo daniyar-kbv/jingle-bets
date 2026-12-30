@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - Stages 1–6 are on main. [UI kit integration](07_implementation_plan.md#ui-kit-integration) is in progress. Device rehearsal and independent visual review remain open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. Device rehearsal and independent visual review remain open.
 
 ## Engineering
 
@@ -92,13 +92,21 @@ In a 13-player local run, Roulette, Minesweeper, Air Hockey, Blackjack, Bounce P
 
 In the built-in browser, collecting 490 against 500 triggered a warning. Correcting one count restored 500 including the 50 collected early. Confirmation closed an open history, and reloading kept balances hidden. The TV moved from first place to the podium and the final table automatically. The winner's phone showed first place and 200 chips. At 360 and 390 px the count table and edit controls fit the screen. The 16-player case included long Cyrillic names and a change of −1,310.
 
-Implementation of the [organizer guides](02_goals_and_requirements.md#organizer-game-guides) is pending. The current organizer menu can show the active rules on TV. It has no private nine-game reader yet. Phone betting supports the collapsible outstanding list and pinned close action. Check the [stake controls](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) and overflow cues against the final designs.
+## UI integration
 
-The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
+The [integrated application](https://github.com/daniyar-kbv/jingle-bets/commit/0338d327f7639d2cc162fd531973c76dc78db1dd) uses the approved components across registration, recovery, lobby, participant management, betting, all nine games, history, standings and awards. All 120 application tests and the local production build passed. Vite warned about a 565 kB JavaScript chunk and Lucide module directives. The UI change left the database and API contracts unchanged.
+
+The production build includes the 20 portraits, shared logo, chip and five decorations from [sanitized artwork](../assets/sanitized/ui/logo.png), both PT Serif Bold subsets and distribution licenses. The built-in browser loaded all 20 portraits from the build. Three web copies omit an incorrect PNG gamma tag that washed out their colors.
+
+Synthetic phone checks at 360 and 390 px covered registration and betting. Paired cards measured 156 and 171 px respectively. Trio cards stacked. The organizer could close betting with 0, 1 or 14 outstanding names. Inputs kept their 44 px height for 0, 120 and invalid 123. Opening history moved focus to the panel below the roster.
+
+At 1280 × 720, sampled TV scenes for all nine games, a 16-player lobby, standings and podium kept 48 px margins without scrolling. Checks included 14 private tickets before closing, disclosed 8/6, 14/0 and 5/4/4 splits, all 13 tickets on one contestant during a trio, a tied hockey round and Bounce Pong at 25–20, 28–20 and after undo. The two empty groups stack when a large trio bet list would crowd the match results.
+
+The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds are still missing. Public rules are available on TV. Independent visual acceptance, larger text and motion checks, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing beyond five metres, a four-hour rehearsal and owner acceptance remain open. The build used local synthetic data. No deployment or hosted data changes.
 
 ## Design
 
-The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. Integration is in progress. Independent runtime review is pending.
+The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. The first [integrated version](#ui-integration) is available. Independent runtime review is pending.
 
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
