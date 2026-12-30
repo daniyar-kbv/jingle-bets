@@ -1,10 +1,10 @@
 # Current status
 
-**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory and Air Hockey are on main. Bounce Pong passed local functional checks and awaits approval for code publication. Visual design continues.
+**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory, Air Hockey and Bounce Pong are on main. Minesweeper is in development. Visual design continues.
 
 ## Engineering
 
-The local Bounce Pong implementation matches the [shared field rules](02_goals_and_requirements.md#game-rules) and [documented types](06_typescript_contracts.md). The published application at [Air Hockey](https://github.com/daniyar-kbv/jingle-bets/commit/667ca5e93487aafc0d7aa73dcb9046df79daf894) still has the earlier type and cannot start Bounce Pong.
+The [Bounce Pong source](https://github.com/daniyar-kbv/jingle-bets/commit/c6f72d4087a05ea380565a3a5b5027054a91bd04) on main implements the [shared field and immediate win](02_goals_and_requirements.md#game-rules). The published code stores the previous score and draft for each Bounce Pong undo step. The new [Minesweeper types](06_typescript_contracts.md) for mine counts and undo frames await implementation on main.
 
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 

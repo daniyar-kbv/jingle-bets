@@ -286,6 +286,8 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    Use "Безопасно" (+1), "Взрыв" (-2), "Разминировано" (+2) or "Ложная тревога" (-1) to record each reveal. Update the score and remaining turns, then pass play to the other team or resolve the completed pair of turns. Score each reveal according to the action announced before lifting the cup. These points determine the team result only. They can be negative.
 
+   Disable "Взрыв" and "Разминировано" when no mines remain on the target board. When all remaining cups hide mines, disable "Безопасно" and "Ложная тревога". Reject impossible outcomes without consuming a turn. Correct a mistaken entry with undo.
+
    | Declared action | Safe cup | Mine |
    | --- | ---: | ---: |
    | Open | +1 | -2 |
@@ -293,7 +295,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
    If the teams are level after 12 turns each, give each team one more turn. Repeat until one team leads after equal turns. A lead halfway through an extra pair of turns does not end the game. The game requires a winner.
 
-   **Mini Minesweeper.** If both boards run out while tied, each team secretly hides one mine under one of four cups. Keep the same scoring rules and allow no scouting. After both teams have played one turn each, the higher score wins. If tied with both mines still hidden, leave the remaining cups in place and play another pair of turns. If tied with both mines revealed, restore four cups per side and secretly hide one mine on each side again. Repeat until one team wins.
+   **Mini Minesweeper.** If both boards run out while tied, each team secretly hides one mine under one of four cups. Start each fresh layout at 0 to 0 with no scouting. Keep the same points per action. After both teams have played one turn each, the higher score wins. If tied with both mines still hidden, keep the score and remaining cups and play another pair of turns. If tied with both mines revealed, restore four cups per side and secretly hide one mine on each side again. Repeat until one team wins.
 5. **Air Hockey.** Put an upside-down cup at the center of the table. Players start at opposite short ends with uninflated balloons and may move and aim their balloons from any side of the table. Neither player nor balloon is restricted to one half. On the signal, each inflates their balloon by mouth and releases air from it to move the cup. Players may reinflate as often as needed. The first to send the cup off the opponent's short end wins. There is no time limit. Replay a tied pair until someone wins.
 
    If the cup falls off a long side, return it to the center and continue. If a balloon bursts, pause, replace it and preserve the cup position. Both players resume with uninflated balloons.
@@ -375,6 +377,8 @@ These examples define expected behavior. See the [implementation plan](07_implem
 - If the main boards end level, a safe opening for one team and a successful defusal for the other give the latter a 2 to 1 win in the first pair of mini turns.
 - If both teams first open safe cups, each side keeps three cups in place. If both then defuse their mines, the teams are still level and each side sets up four cups with one hidden mine again.
 - If one team opens its target mine and the other defuses its target mine, the second wins (+2 versus -2). Revealing both mines alone does not trigger a reset.
+- After a tied first pair of successful defusals in Mini Minesweeper, both teams have four new targets and zero points. Undo the second defusal. Expect the first team to have two points and three safe cups left to play. The second team still faces four cups with one hidden mine.
+- After a winning Minesweeper turn, exclude a teammate. Undo once to restore eligibility and keep the winner in review. Undo again to restore the board counts, score, scouting state and turn before the winning action. No chips move.
 - If the first team takes the lead on its first extra turn, the second still gets its reply. If the scores are then equal and cups remain, play another pair of turns.
 - If the cup falls off the end defended by player B, player A wins. No second win is required. A fall off a long side returns the cup to the center without a win. A burst balloon instead preserves the cup position.
 - In Rum Pong select team A, exclude one player, then undo once. Expect team A and no exclusions. Undo again and expect no proposed winner. The teams and opening side remain unchanged throughout. Neither undo changes a balance.
