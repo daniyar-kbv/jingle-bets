@@ -1289,10 +1289,14 @@ describe('registration and lobby', () => {
     expect(screen.queryByRole('heading', { name: 'Участники' })).toBeNull()
   })
 
-  it('uses the approved bundled portraits in registration and keeps native choices accessible', async () => {
-    const {api}=phone(joining)
+  it.each(['registration', 'profile editing'])('shows portraits without captions and keeps accessible names during %s', async mode => {
+    const editing = mode === 'profile editing'
+    const {api}=phone(editing ? lobby : joining)
     render(<Phone api={api}/>)
+    if (editing) fireEvent.click(await screen.findByRole('button', { name: 'Изменить профиль' }))
     const avatars=await screen.findByRole('group',{name:'Аватар'})
+    expect(avatars.textContent?.trim()).toBe('Аватар')
+    expect(within(avatars).getAllByRole('radio', { name: /\S/ })).toHaveLength(20)
     const portraits=[...avatars.querySelectorAll('img')]
     expect(portraits).toHaveLength(20)
     for (const portrait of portraits) {
@@ -1300,7 +1304,8 @@ describe('registration and lobby', () => {
       expect(portrait.closest('[aria-hidden="true"]')).toBeTruthy()
     }
     const bear=within(avatars).getByRole('radio',{name:'Медведь'}) as HTMLInputElement
-    fireEvent.click(bear)
+    expect(bear.checked).toBe(editing)
+    fireEvent.click(bear.closest('label')!.querySelector('img')!)
     expect(bear.checked).toBe(true)
     expect(bear.closest('label')?.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
   })

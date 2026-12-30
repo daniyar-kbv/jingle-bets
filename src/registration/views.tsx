@@ -52,13 +52,6 @@ type RecoveryChoice =
   | {action:'host';host_invite:string}
   | {action:'approve'|'decline';request_id:string}
 
-const avatarDisplayNames: Partial<Record<string, string>> = {
-  penguin: 'Пинг\u00adвин',
-  flamingo: 'Фла\u00adминго',
-  crocodile: 'Кроко\u00adдил',
-  monkey: 'Обе\u00adзьяна',
-}
-
 function Avatar({ avatarKey }: { avatarKey: string }) {
   const src = portraitUrl(avatarKey)
   return <span className={styles.avatar} aria-hidden="true">
@@ -101,7 +94,8 @@ function ProfileForm({
           <label key={key} className={styles.choice}>
             <input type="radio" name="avatar" value={key} aria-label={label} checked={chosen === key}
               disabled={unavailable(key)} onChange={() => setChosen(key)} />
-            <span><Avatar avatarKey={key} /><span>{avatarDisplayNames[key] ?? label}</span>
+            <span>
+              <Avatar avatarKey={key} />
               {chosen === key && <Check aria-hidden="true" size={16} className={styles.selectionMark}/>}
             </span>
           </label>
