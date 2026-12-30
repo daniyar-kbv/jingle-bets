@@ -2,6 +2,18 @@
 
 Approved shape definitions, 2026-12-30. Read the TypeScript blocks in order as a single module. This is a documentation reference for the [database and RPC contract](05_database_and_rpc.md). Validate external JSON before use. Do not expose storage rows through the application API.
 
+## Contract boundaries
+
+| Boundary | Definitions | Consumer |
+| --- | --- | --- |
+| Persisted state | `Rows`, `GameStates`, `DuelStates`, `Settlement` | [Private tables and constraints](05_database_and_rpc.md#storage) |
+| Read responses | `MyView`, `TVView`, `HistoryItem` | Phone, organizer controls, read-only TV and authorized history |
+| Commands | `Writes`, `Reads`, `Rpc`, `Reply` | [Named functions](05_database_and_rpc.md#rpc-interface) and their JSON payloads |
+
+Compare the blocks below with [the app types](../src/contracts.ts). Check names and named parameters against [the public bindings](../src/database.generated.ts). The generated JSON transport cannot enforce action-specific fields, visibility or phase rules. Verify those against the [game contracts](05_database_and_rpc.md#game-contracts) and actual role-specific responses.
+
+A new bet window changes `window_no`. A timer restart changes the affected contestant's `attempt_no`. A correction targets a confirmed `result_id`. A retry keeps the original `operation_id`. These identifiers are independent.
+
 ## Domain and outcomes
 
 Identifiers are UUID strings. Use UTC instants and integer chips and centiseconds. See the [program](02_goals_and_requirements.md#program) for game order.

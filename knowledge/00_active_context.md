@@ -2,7 +2,7 @@
 
 ## Engineering
 
-[Tournament finish](07_implementation_plan.md#5-tournament-finish) is on main. Blackjack, the first game in [stage 6](07_implementation_plan.md#6-remaining-games-in-development-order), passed [local functional checks](04_current_status.md#engineering). Its code awaits approval to publish. Memory is next in development order. Keep the functional screens provisional pending design approval. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices. See [later dependencies](07_implementation_plan.md#dependencies-by-stage).
+[Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. [Blackjack is on main](04_current_status.md#engineering). Memory is next. Check the [game contracts](05_database_and_rpc.md#game-contracts) against the [TypeScript definitions](06_typescript_contracts.md) and keep the [disclosure and correction cases](07_implementation_plan.md#shared-regression-cases) intact. Functional screens remain provisional. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices.
 
 ## Design
 

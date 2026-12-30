@@ -135,7 +135,7 @@ Cancel and refund all bets on the upcoming duel, even after disclosure, before r
 
 The original English game title rule is superseded by the localization decision below. The tournament name stays in English. Players join immediately by QR code or link with a unique nickname and an avatar from the available set. The organizer can remove entries before the start and admit late arrivals with 50 chips for the next game. Each player needs a personal device.
 
-The organizer has extra controls in the player interface. The TV uses a separate read-only link. The final device decision supersedes organizer-assisted transfers. Restore access automatically on the original device only. See [registration and checks](02_goals_and_requirements.md).
+The organizer has extra controls in the player interface. The TV uses a separate read-only link. The original device restriction was superseded by [session continuity and recovery](#2026-12-30---session-continuity-and-recovery). Automatic return still uses the original browser session.
 
 ## 2026-12-28 - Late entry and device availability
 
@@ -145,7 +145,7 @@ The original registration link stays usable after the start. Organizer approval 
 
 The organizer reviews the roster, starts the tournament and advances manually after viewing each result and updated standings. Manual transitions allow breaks without a pause control. An unstarted game can be skipped without awards.
 
-Opening bets, closing and revealing bets, starting play and confirming a result are distinct organizer actions. The explicit start ends the previous result's correction window. Only confirmation triggers settlement.
+The later [event boundaries](#2026-12-30---event-boundaries-and-delivery-order) refine this sequence. Advancing opens betting automatically for an undecided group. Closing reveals bets. Starting play ends the previous correction window. Confirm the reviewed result to settle, or confirm a decisive absence in one step.
 
 Ending the tournament requires a warning and confirmation. Reopening restores the state before the finish without repeating awards or payouts. See the [rules and checks](02_goals_and_requirements.md).
 
@@ -338,7 +338,13 @@ Build one React, TypeScript and Vite application at the repository root. Use CSS
 
 Provision independent test and live tournaments privately in advance. Keep the program, scoring constants, UI copy and artwork in the app. PostgreSQL owns critical mutations and authoritative validation. TypeScript handles other game logic and presentation. Realtime signals permitted changes and clients reread authorized views. The [database and RPC contract](05_database_and_rpc.md) and [TypeScript definitions](06_typescript_contracts.md) separate storage, domain, views and transport. Keep balances and their signed ledger entries atomic.
 
-Use the [connection rules](02_goals_and_requirements.md#connection-and-recovery) even for the organizer. Loss of the original session may prevent further administration. No emergency device transfer is planned.
+The original session-only restriction was superseded by [session recovery](#2026-12-30---session-continuity-and-recovery). Apply the [connection rules](02_goals_and_requirements.md#connection-and-recovery) to both roles.
+
+## 2026-12-30 - Storage and API boundaries
+
+The original seven-table contract had 94 columns and 15 RPCs. [Access recovery](#2026-12-30---session-continuity-and-recovery) added `tournaments.recovery_requests` and `recover_access`. The current [schema](05_database_and_rpc.md#storage) has 95 columns. The [RPC interface](05_database_and_rpc.md#rpc-interface) has three reads and thirteen writes. Group related commands by action. A new action in an existing function does not add an RPC.
+
+Keep game-specific state in JSONB. Separate storage rows, game rules, role-specific views and typed requests. Return only the fields each audience may see. Use [operation receipts and scoped versions](05_database_and_rpc.md#atomic-writes) to handle retries without invalidating unrelated players' actions. Provision both runs before play. The app has no tournament provisioning, reset or export screen.
 
 ## 2026-12-30 - Event boundaries and delivery order
 

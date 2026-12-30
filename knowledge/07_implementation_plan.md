@@ -51,6 +51,14 @@ Use `award_step` for disputed places, individual reveals and automatic publicati
 
 Recheck block one after shared changes. Exercise both stake sets, balanced reassignment, standings and manual progression. Closing a duel series pays no extra award.
 
+### Shared regression cases
+
+Use the [game contracts](05_database_and_rpc.md#game-contracts) to exercise each new action through its real RPC and read views. Compare the organizer, player and TV payloads after a reload as well as the initial update.
+
+- **Memory and Air Hockey.** Edit a bet, then postpone before disclosure. Check that no history entry, balance change or sequence gap reveals the old choice to another user. Reveal the replacement window and verify only its final confirmed bets. Repeat a correction after disclosure. For a trio reduced to two before play, verify 2× and refund the absent pick. Keep 3× for a played trio that needs a two-person Mini Memory tiebreak.
+- **Bounce Pong and Minesweeper.** Undo the last scoring action and check the active side, score, turn counts and remaining resources together. No ledger entry may appear before confirmation. Retry confirmation and verify one award per eligible teammate.
+- **Blackjack and Hold'em.** Include an early collection exactly once. Distinguish a missing total from zero and reject a count of 63. A discrepancy against the house is allowed in Blackjack. A poker discrepancy warns the organizer. After a correction, compare the ledger to opening balances including any original credit.
+
 ## 7. Readiness rehearsal
 
 Play the complete program in tournament order with 12 and 16 synthetic players and compare with manual scoring. Run the odd-count example too. Test reconnects, TV reload and organizer recovery. Check iPhone Safari, Android Chrome and a laptop driving a TV over HDMI. Verify QR scanning, long names, large text, the organizer's combined controls, timer privacy, sound, reduced motion and full standings at viewing distance. Obtain independent visual review.

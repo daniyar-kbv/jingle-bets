@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - [Stage 5](07_implementation_plan.md#5-tournament-finish) is on main. [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Blackjack passed local checks and awaits approval to publish the code. Visual design continues.
+**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5 and Blackjack are on main. The next game in development order is Memory. Visual design continues.
 
 ## Engineering
 
@@ -40,11 +40,13 @@ The 13-player rehearsal continued from 1,200 chips. Three players tied on 130. W
 
 In the built-in browser, starting awards hid an open history. The organizer confirmed each measurement and triggered each place. Reloading during the first-place reveal and podium preserved the timeline. The TV showed the podium after 10 seconds and the table after 25 seconds. In a separate one-place run the organizer closed the tab. The TV stayed on the podium until the organizer reopened the tab after the deadline. Publication then completed without another tap. A withdrawn player could inspect their own history and received no place.
 
-Local Blackjack reuses Card Roulette issuance, private counts and settlement. All 44 application tests and 60 database tests passed. The production build passed with a 513 kB bundle warning. Replaying migrations 001–023 reproduced seven tables, 95 fields, 16 public RPCs and matching function bodies. Tests covered early collection, restoration, competing confirmations and TV playback after correcting either casino.
+The [Blackjack source](https://github.com/daniyar-kbv/jingle-bets/commit/84fc369de0859503123c59bbad1bff8c6fc848b0) on main reuses Card Roulette issuance, private counts and settlement. All 44 application tests and 60 database tests passed. The production build passed with a 513 kB bundle warning. Replaying migrations 001–023 reproduced seven tables, 95 fields, 16 public RPCs and matching function bodies. Tests covered early collection, restoration, competing confirmations and TV playback after correcting either casino.
 
 In the 13-player run, Blackjack took the total from 1,200 to 1,220. Retrying left it unchanged. Reversal restored 1,200 and a corrected count brought it to 1,210. Card Roulette remained intact and every balance matched its ledger.
 
 In the built-in browser, three active players received 130 chips including one 10-chip credit at zero. The form rejected 63. Closing counts of 70, 50 and 0 stayed off the TV until confirmation. The organizer gained 20 and the withdrawn player kept 40. Reversing and confirming again from the Bounce Pong introduction preserved the single Blackjack credit. The TV announced Blackjack, showed the standings and returned to Bounce Pong.
+
+At the Blackjack revision, the [documented TypeScript definitions](06_typescript_contracts.md) match [the application types](../src/contracts.ts) apart from formatting and the source header. The 16 [RPC names and parameters](05_database_and_rpc.md#rpc-interface) match the public function declarations in migrations 001–023 and the [generated bindings](../src/database.generated.ts). This comparison covers signatures only. The remaining stage 6 actions still need their own implementation and functional checks.
 
 The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 

@@ -38,6 +38,24 @@ After confirmation, require the exact latest result ID and an open correction wi
 - At casino issue credit each zero balance 10 once. Record post-credit opening balances and allocation or shortage. Include early collections once. Freeze a complete sheet for review. Reopen collection before corrections and require fresh review. A poker mismatch warns only. Post closing minus opening. Reversing settlement preserves the entry credit. Keep hand and draw logs out of storage and the poker calculator transient.
 - Preserve the program position during awards. Compare absolute errors exactly in tenths of a centimeter. Retry only the tied best contenders with a new target. For the next contested place, include everyone remaining in that balance group. Trigger each occupied place separately in descending numerical order. Reopening clears finish state without changing the ledger. After first place, play the podium automatically. The organizer client sends `publish` automatically after playback, including on recovery if due. TV never writes.
 
+### Game contracts
+
+Use [program order](02_goals_and_requirements.md#program) for `games.ordinal`. The [development order](07_implementation_plan.md#6-remaining-games-in-development-order) differs. Each row below maps a game to its existing [state and action types](06_typescript_contracts.md). It specifies the target behavior across all nine games. Check [delivery status](04_current_status.md#engineering) separately.
+
+| Slot and code | State that survives a reload | Input and settlement boundary |
+| --- | --- | --- |
+| 1 · `rum_pong` | Team draw, starting side and reversible outcome drafts | `score_team.rum_result` accepts a side or draw. Apply exclusions before confirmation. |
+| 2 · `internal_timer` | Fixed groups, target, contenders, individual attempt numbers and settled places | `submit_timer` records one private stop. A restart replaces one attempt. A tied round changes neither tickets nor the effective multiplier. |
+| 3 · `card_roulette` | Post-credit opening stacks, allocation and count sheet | Use the shared casino flow. The house can change the total. |
+| 4 · `minesweeper` | Scores, active side, turn counts, scouting, remaining cups and mini-game state | `score_team.scout` consumes a request without passing play. `score_team.mine` records the outcome. Decide only after equal turns. |
+| 5 · `air_hockey` | Fixed groups and current match winners | `duel_step.hockey_win` records one match. A cycle restarts the round. Settle the entire group once. |
+| 6 · `blackjack` | Shared casino state and early collections | Use the same counts as roulette. Include a departing player's chips once. |
+| 7 · `bounce_pong` | Scores, turn counts, active side, remaining targets and reply status | `score_team.throw` records 0, 1, 2, 3 or 5. Keep the equal-turn reply at 25 or above. |
+| 8 · `memory` | Starting player, assigned opponents and reviewed placements | `duel_step.memory_result` records final places after any Mini Memory. Only second may be shared. |
+| 9 · `holdem` | Casino state, first actor and early collections | Show the pot calculator without posting chips. Reconcile the closing total and protect final standings through awards. |
+
+Here `function.action` identifies the `action` value in that function's `p_request`. For team games use `score_team` with `set_exclusions` for nonparticipants. All casino games use `submit_count` and `casino_step`. Use `confirm_result` for reviewed outcomes, with a duel ID for one group or an explicit null for team and casino results. A decisive absence uses the single confirmation described above.
+
 ## Storage
 
 Seven tables, 95 columns including shared fields. In order below the counts are 17, 10, 13, 17, 11, 13 and 14.
