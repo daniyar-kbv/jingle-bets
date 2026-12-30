@@ -247,7 +247,24 @@ Keep the approved lobby identity. Use these principles across the [interface](02
 8. Allow vertical scrolling on phones when needed. Keep the primary action accessible without obscuring content.
 9. Fit every TV state in one frame without scrolling. Adapt composition to density and keep the full standings visible.
 
-The approved palette and typography baseline are recorded below. Layout dimensions and screen compositions still require visual review. These decisions do not establish device acceptance.
+The approved grid, palette and typography baseline are recorded below. Screen compositions still require visual review. These decisions do not establish device acceptance.
+
+## 2026-12-30 - Grid and component dimensions
+
+Use a 4 px spacing step and corner radii of 0, 8, 12 and 16 px. Keep 20 and 24 px available for spacing.
+
+On phones use four columns with 16 px side margins and 16 px gutters. For a pair, place two upright player cards side by side with the avatar above the name. Match their heights and allow names to wrap. At widths of 360 and 390 px, each card is 156 and 171 px wide respectively. For a trio, stack three full-width horizontal cards. Show two or four stake segments in one row according to the game block.
+
+| Component | Height (px) | Radius (px) |
+| --- | ---: | ---: |
+| Button | 48 | 12 |
+| Numeric input | 44 | 12 |
+| Stake segment | 44 | 8 |
+| Player or information card | Content | 16 |
+| Phone list row | 52 | 8 |
+| TV standings row | 54 | 0 |
+
+Reserve margins on all four edges of every TV view. At the 1280 × 720 reference size, use 48 px on each side, including the top and bottom. This leaves 1184 × 624 px for content. Use two 580 px standings columns separated by 24 px. Eight rows per column with seven 8 px gaps occupy 488 px in height, leaving 136 px for the title and spacing. Keep all 16 positions visible without scrolling.
 
 ## 2026-12-30 - Approved palette
 

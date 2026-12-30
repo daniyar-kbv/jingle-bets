@@ -14,6 +14,6 @@ Application and database work is local. No deployment or release yet. Permission
 
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
-The editable Figma UI kit is under owner review. It covers shared styles, phone controls, betting, organizer actions and TV examples on one canvas. The [palette](03_decisions.md#2026-12-30---approved-palette) and [typography baseline](03_decisions.md#2026-12-30---typography-baseline) are approved. Layout dimensions and action hierarchy remain under review. Device testing is pending.
+The owner approved the [grid and component dimensions](03_decisions.md#2026-12-30---grid-and-component-dimensions), [palette](03_decisions.md#2026-12-30---approved-palette) and [typography baseline](03_decisions.md#2026-12-30---typography-baseline). Final component and action hierarchy review is pending in the single-canvas Figma UI kit. Device testing is pending.
 
 The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.
