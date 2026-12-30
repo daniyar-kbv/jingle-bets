@@ -258,3 +258,17 @@ The owner approved ruby `#A92330` for seasonal decoration on phones and TV. Use 
 Offer 20 unique portraits so the last of 16 players still has five choices. Keep the emerald and gold medallions. Draw expressive, funny guests at an upscale New Year's casino party. Expressions, poses and accessories can depart from the lobby artwork.
 
 The roster is penguin, fox, lion, cat, deer, owl, raccoon, hare, bear, panda, wolf, squirrel, walrus, flamingo, bulldog, mouse, tiger, giraffe, crocodile and monkey.
+
+## 2026-12-30 - Application architecture
+
+Build one React, TypeScript and Vite application at the repository root. Use CSS Modules, CSS variables, transitions and keyframes, Lucide React, React Context and hooks. Deploy to Cloudflare Pages Free on its standard pages.dev domain. Use Supabase Free with PostgreSQL, Anonymous Auth, Realtime and PostgreSQL functions called through RPC. No separate backend, Edge Functions, Redux or extra infrastructure services. This keeps setup small for one event.
+
+Provision independent test and live tournaments privately in advance. Keep the program, scoring constants, UI copy and artwork in the app. PostgreSQL owns critical mutations and authoritative validation. TypeScript handles other game logic and presentation. Realtime signals permitted changes and clients reread authorized views. The [database and RPC contract](05_database_and_rpc.md) and [TypeScript definitions](06_typescript_contracts.md) separate storage, domain, views and transport. Keep balances and their signed ledger entries atomic.
+
+Use the [connection rules](02_goals_and_requirements.md#connection-and-recovery) even for the organizer. Loss of the original session may prevent further administration. No emergency device transfer is planned.
+
+## 2026-12-30 - Event boundaries and delivery order
+
+Distinguish game skip eligibility from previous-result correction. A first betting window commits the series to play but leaves correction available. A confirmed decisive absence settles immediately. Preserve published draws. See the [transition table](05_database_and_rpc.md#progression-and-correction).
+
+The first occupied place reveal locks reopening, superseding a fixed third-place cutoff. Publish automatically after the podium. Keep all nine games. The [implementation order](07_implementation_plan.md) prioritizes one complete block and early finish before extending each game family. It does not alter tournament order.

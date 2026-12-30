@@ -24,6 +24,12 @@ Use Russian throughout the interface, including game titles where a Russian tran
 - The organizer registers through a separate secret link and plays through the same player interface with additional administration controls. The organizer follows the same betting rules and cannot see other players' open bets.
 - A separate read-only link opens the TV broadcast. The registration QR code leads to player registration. The TV view has no player or administration controls.
 
+## Connection and recovery
+
+Use the original browser session on the original device. During a disconnect keep the last permitted view visible, mark it stale and disable operations. On reconnect, fetch the current authorized state before enabling actions. Never queue ordinary offline commands. Losing the organizer session can halt administration. There is no emergency transfer or replacement key.
+
+Only a stopwatch already running may be stopped offline. Keep that reading in memory. After reconnect, reconcile first and submit it only for the same active duel and attempt. Discard a superseded reading. If a reload loses an unsent reading, the organizer can restart the attempt with bets locked.
+
 ## Program
 
 There is no fixed tournament duration. Follow participant interest and use the existing skip and early finish options. Play in order, one game at a time. Each block starts with a team game, continues with sequential duels and ends with a casino game. There is no round countdown. Only the stopwatch challenge uses a time target.
@@ -38,7 +44,7 @@ There is no fixed tournament duration. Follow participant interest and use the e
 
 - The organizer reviews the roster and manually starts the tournament. Players do not have to confirm readiness.
 - After each game, show the result and updated standings, subject to the final standings restriction below. The organizer starts the next game manually. There is no separate tournament pause control.
-- The organizer may skip any game that has not started. A skipped game grants no awards. Continue in program order. Once a game starts, the skip action is unavailable.
+- The organizer may skip any game that has not started. A skipped game grants no awards. Continue in program order. Introductions and published schedules remain skippable. Disable skipping at team start, the start of casino chip issue, or the first duel betting window or confirmed no-play result, whichever comes first for that series. A postponement does not restore the skip option.
 - Selecting a winner or assigning placements prepares a result. Only explicit organizer confirmation applies it. For duels, follow the betting and start sequence below. For casino games, confirm the physical counts.
 
 ### Organizer interface
@@ -100,7 +106,7 @@ The app assigns every active player automatically. The organizer cannot manually
 
 **Postponements.** Move an unavailable duel to the end of the current duel game, keeping its assigned opponents. The organizer may do this repeatedly while another duel in the same game remains unfinished. For the last outstanding duel, wait or record the applicable absence outcome. Never carry it into a later game. Refund any stakes already taken for the postponed duel. Open a fresh betting window just before it is played. A postponement is distinct from a tied result, which keeps its original bets locked.
 
-**Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award and absent players receive zero. If the winner is known before betting opens, skip betting. If a forfeit determines the winner while betting is open, immediately close betting and settle all confirmed bets on that result. If the forfeit is established after betting closes, settle locked bets normally. If nobody is available in a pair or trio, close the event without a winner, award no chips and refund all stakes.
+**Forfeits.** If an opponent cannot participate, record a forfeit so the tournament can continue. A forfeit alone does not withdraw a player from the tournament. A sole available player receives the full win award and absent players receive zero. If the winner is known before betting opens, skip betting. If a forfeit determines the winner while betting is open, immediately close betting and settle all confirmed bets on that result. If the forfeit is established after betting closes, settle locked bets normally. If nobody is available in a pair or trio, close the event without a winner, award no chips and refund all stakes. Confirming either decisive absence outcome starts and settles the event in one operation, including any bet settlement.
 
 | Available players in an assigned trio | Outcome |
 | --- | --- |
@@ -182,7 +188,7 @@ Show the combined closing total for each casino game. In poker, compare it with 
 
 - Before confirming a result, the organizer can undo intermediate actions one at a time in reverse order. Restore the running game state after each undo. No interim action settles bets or changes awards. After confirmation, use the latest-result rule below.
 - The organizer has the final say in disputes, including those involving their own play. This authority does not allow arbitrary balance changes.
-- The organizer may undo only the latest result before the next game event starts. Reverse all related awards, debits and payouts together. Restore the state immediately before result confirmation, including any locked bets. A corrected result settles once. If the next event is a duel, the cutoff is the start of play. Opening betting, closing it and revealing the bets all precede that cutoff.
+- The organizer may undo only the latest result before the next game event starts. Reverse all related awards, debits and payouts together. Restore the state immediately before result confirmation, including any locked bets. A corrected result settles once. If the next event is a duel, the cutoff is the start of play. Opening betting, closing it and revealing the bets all precede that cutoff. A confirmed no-play outcome closes the window immediately. For other games the cutoff is team start or chip issue. Skipping an introduction does not close the window. Preserve published assignments after a correction.
 - If the upcoming duel already has bets, cancel every bet on that duel and refund each stake once before reversing the preceding result. This also applies to locked bets already shown on TV. Keep the original bets on the preceding duel locked for its corrected settlement. After correction, reopen betting on the upcoming duel with no picks carried over. Previously revealed picks may already be known to spectators.
 - No manual balance adjustments are permitted. Confirming a physical casino count is a specific settlement step, not a general balance editor.
 - Players can see only their own transaction history. The organizer can see all transaction histories. This access must not reveal anyone else's open bets before betting closes. The TV still shows the current duel's bets after closing.
@@ -229,8 +235,8 @@ The read-only TV automatically follows the organizer's actions. The only manual 
 
 - After the last game, only the organizer's administrative view can show the updated standings until the ceremony is complete. Apply this restriction to the TV and participant devices, including after a refresh or reconnect. Keep unrevealed places and rank changes hidden.
 - An early finish may follow an already published result. The organizer need not designate a game as the last in advance. Apply the ceremony restrictions from the early finish onward, even though players may already know the standings.
-- Resolve any podium ties before the ceremony. The organizer starts each reveal separately in order from third place to second to first. Each animation plays automatically once triggered. Wait for the organizer before revealing the next place.
-- After first place, show the podium. Release the complete final standings on the TV after the ceremony. Each phone shows only the participant's own result.
+- Resolve any podium ties before the ceremony. The organizer triggers only occupied places, one at a time. Reveal third, second and first with at least three active players, second then first with two, and first alone with one. Each animation plays automatically once triggered. Wait for the organizer before revealing the next place.
+- After first place, show the podium. Automatically publish the complete final standings on the TV after podium playback, with no further organizer action. Each phone shows only the participant's own result.
 
 ### During play
 
@@ -303,15 +309,19 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 ### Final standings
 
-Normally finish after poker. End poker early if one player holds all chips still in play. The organizer may also end the tournament after any completed game in the program. For a duel game, finish all its groups first. In all cases, rank active players by their chip balances at the finish. Award first, second and third place to one player each. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
+Normally finish after poker. End poker early if one player holds all chips still in play. The organizer may also end the tournament after any completed game in the program. For a duel game, finish all its groups first. In all cases, rank active players by their chip balances at the finish. Award each occupied podium place to one active player. Use the length estimate only for ties affecting a podium place. Players with equal balances outside the podium share their place.
 
-Before ending the tournament, show a warning about the consequences and require explicit organizer confirmation. The organizer may reopen a finished tournament only before starting the third-place reveal. Once that first reveal starts, the finish is final. On reopening, restore the state immediately before finishing, including the position in the program, balances, results and skipped games. Reopening must not repeat any settlement.
+Before ending the tournament, show a warning about the consequences and require explicit organizer confirmation. The organizer may reopen from awards only before starting the first occupied place reveal. Once that first reveal starts, the finish is final. On reopening, restore the state immediately before finishing, including the position in the program, balances, results and skipped games. Reopening must not repeat any settlement.
 
 For each contested podium place, the organizer announces a length in centimeters. Contenders take turns extending a measuring tape without seeing the scale. The organizer may announce each absolute error immediately after the attempt. The smallest absolute error wins that place. If several players share the smallest error, only those players repeat with a new target until one wins. Keep settled places and chip balances unchanged. If another podium place is still contested, resolve it among the remaining eligible players.
 
 ## Proposed checks
 
-These are paper examples for review, not verified software behavior.
+These examples define expected behavior. See the [implementation plan](07_implementation_plan.md) for staged proof.
+
+- A disconnected spectator sees stale data and cannot bet. After reconnecting to a closed window, no pending input is sent. Stop an already running timer offline. Accept that reading once on the same attempt and reject it after a restart.
+- Skip an introduction without losing the previous correction. Publishing groups still permits a skip. Opening betting prevents skipping but allows correction until play or confirmed absence.
+- With two active players, reopening is possible before second place and blocked when second begins. With one, the cutoff is the first-place trigger. Recover after podium playback and publish once without a manual action.
 
 - Register one player via the TV QR code and another via a link. Both appear immediately. Reject a duplicate nickname. Removing a pre-start entry excludes it from the initial draw.
 - Reopen the app on the original device with a bet pending. The same player and bet return without an extra 50 chips or another debit. A different device cannot take over that player, even with organizer assistance.
@@ -405,5 +415,5 @@ Exclude real money, material prizes, commercialization, long-term maintenance an
 ## Open requirements
 
 - Validate the full lobby layout and organizer screen density.
-- Define organizer device downtime and loss of access beyond a temporary battery outage. Preserve the original-device restriction.
-- Agree on screen flows, latency expectations, connectivity loss and recovery before selecting an architecture.
+- Decide how to conclude with no active players. The occupied-place rule covers one or more.
+- Resolve the [contract gaps](07_implementation_plan.md#dependencies-by-stage) before their respective stages.

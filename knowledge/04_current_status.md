@@ -1,15 +1,17 @@
 # Current status
 
-**Active** - product definition.
+**Active** - technical baseline documented, visual design in progress. Next is [stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby).
+
+## Engineering
+
+The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
+
+The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. Counts match seven tables, 94 fields, nine game codes, three reads and twelve writes. The [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) is an arithmetic example only.
+
+No application, migrations, deployment or release yet. Permissions, concurrency, runtime recovery, physical chip inventory, actual play times, device behavior, full rehearsal and owner acceptance remain unverified.
+
+## Design
 
 The editable Figma UI kit is under owner review. It covers shared styles, phone controls, betting, organizer actions and TV examples on one canvas. The [festive ruby accent](03_decisions.md#2026-12-30---festive-ruby-accent) is approved. Inter stands in for system UI text. Typography, other colors and dimensions remain provisional. Device testing is pending.
 
-The [program](02_goals_and_requirements.md) now includes Minesweeper in block 2. The Minesweeper rules, including the mini tiebreak, are agreed. Actual play time remains unverified. Air Hockey round-robin results, trio placement amounts and spectator returns are agreed. Memory trio award splits and Internal Timer replays are agreed. Card Roulette draws and Blackjack hands are optional. The organizer's Blackjack role and dealing procedure are agreed. Poker turn order, split pots and final standings are agreed. Automatic team and duel assignments are agreed. Spectator betting controls, privacy and automatic settlement are agreed. All completed duels require a sole winner. Original bets stay locked through replays. Latest-result undo, casino count confirmation, and transaction history access are agreed. Postponements, forfeits, team participation, withdrawal and restoration are recorded. Reduced groups, absent groups and return timing are agreed. Turn order, forfeits during open betting, dispute authority, the undo cutoff and early finish are agreed. Corrections refund all bets on the upcoming duel before resettling the preceding result.
-
-Registration, late entry, interface language, organizer controls in the player view and read-only TV access are agreed. Automatic return is limited to the original device. Late entry by approval, immediate betting access and continued physical play during battery loss are agreed. Tournament controls include manual progression, separate closing and start actions for duels, result confirmation, skipping unstarted games and reopening after a confirmed finish.
-
-The nine Russian titles, game inputs, podium calculations and sequential undo are recorded. Minesweeper and Bounce Pong scoring controls, poker payout inputs, timer range, start, precision and group reveal are agreed. Each pair or trio draws its own timer target. The organizer can restart a failed timer attempt with bets locked.
-
-The TV content, betting disclosures, two-column standings, awards sequence and sound effects are agreed. The short opening, comparison with the preceding result, delayed final standings and separate organizer triggers for each podium place are agreed. Early finishes may follow published standings. One participant screen replaces the tabbed layout and banners. The TV handles public views. The tournament has no fixed duration. Automatic betting on advance, post-duel playback, poker reconciliation warnings and the cutoff for reopening at the first reveal are agreed. Private casino submissions, organizer verification, automatic rank reveals and the rules-only TV shortcut are agreed. Organizer controls and independent timer starts are recorded. The supplied chip inventory, allocation preferences, shortage warning, optional collection marks and hidden timer progress are documented. The visual brief is agreed. Concept A is selected, including serif labels. Full-capacity layout, screen density and device downtime remain open. See the [decision history](03_decisions.md) for the changes.
-
-The examples are proposed checks. Full tournament rehearsal, exception handling and owner acceptance remain open. The 16-player lobby is approved as a style reference. All layouts require HIG review. No technical stack, completed design, implementation, runtime verification, deployment or release exists yet.
+The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.

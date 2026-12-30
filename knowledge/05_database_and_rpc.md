@@ -1,0 +1,140 @@
+# Database and RPC contract
+
+Approved 2026-12-30. The [decisions](03_decisions.md#2026-12-30---application-architecture) set the infrastructure boundary. Use the [TypeScript definitions](06_typescript_contracts.md) for exact payload shapes, the [rules](02_goals_and_requirements.md) for calculations and the [plan](07_implementation_plan.md) for acceptance cases and remaining gaps. This specification describes intended behavior before migrations.
+
+## State transitions
+
+| Scope | Normal sequence | Boundaries |
+| --- | --- | --- |
+| Tournament | lobby → running → awards → finished | Finish only after a complete game. Reopen from awards to running only before the first occupied reveal. |
+| Player | pending → active → withdrawn → active | Join directly as active in the lobby. Late entrants need approval. Disconnecting leaves status unchanged. |
+| Game | pending → intro → playing → review → completed | Allow skipped from pending or intro until the first effective action. A completed duel series has no separate settlement. |
+| Duel | queued → betting_open → locked → playing → review → settled | Postpone to queued with refunds. A replay retains the window and locked bets. A decisive no-play confirmation settles immediately. |
+| Casino within a game | issued → playing → collecting → review | Issue starts the game. Reopen collection for corrections. Confirmation completes the game. |
+
+### Progression and correction
+
+The program cursor, game start and cutoff for correcting the preceding result are distinct. During the opening use `stage_at` to synchronize the 5–7 second playback. Introduce games in [program order](02_goals_and_requirements.md#program). Persist random decisions once before displaying them. The database owns the final draw and validation. TypeScript may preview from fixed inputs. Use active players at assignment. Never redraw a published assignment after a roster change or correction.
+
+| Action | May still skip this game? | May still correct the previous result? |
+| --- | --- | --- |
+| Introduce an unstarted game or show its schedule | Yes | Yes, if previously eligible |
+| Skip that game | Already skipped, no settlement | Yes, if previously eligible |
+| Start a team game or issue casino chips | No | No |
+| Open, close or reveal bets for the first group | No, even after postponement | Yes, if previously eligible |
+| Start the duel | No | No |
+| Confirm a decisive forfeit or full absence | No | No, this becomes the latest result |
+
+Before confirmation, push small scoring states onto the current game or duel's undo stack. Undo one action at a time and derive the draft and status again. Excluding a teammate changes award eligibility only. For a played event, settle the reviewed draft without caller-supplied amounts. Record the result ID, outcome, awards and before/after standings. Compare against the preceding confirmed result. Play the result and allowed standings, then wait for manual advance.
+
+After confirmation, require the exact latest result ID and an open correction window. Keep the upcoming cursor in `resume_after_correction`. Retire the upcoming window and refund all its outstanding bets first, including revealed ones. Compensate only the targeted settlement's ledger entries by `result_id`. Reinstate its won and lost bets as locked with no returns. Restore the prior event for review without rolling back other admissions, withdrawals, restorations or draws. For a no-play outcome return to frozen availability review. Reconfirm with a fresh result ID and resume the saved program position. If upcoming betting had opened, start an empty new window. Never restore a whole tournament snapshot.
+
+### Game-specific state
+
+- Team play records assignments and the starting team. Rum Pong needs only the selected winner or draw. Minesweeper and Bounce Pong derive the result after equal turns. Persist scores, active side, turns and the game-specific counters in `GameStates`. Keep mine locations physical.
+- Play fixed duel groups from the lowest ranked up. Advancing opens betting unless the outcome is known. Deduct a confirmed stake, apply only the difference on edits and refund once on cancellation. Closing locks and reveals even an empty window. Start separately. For a postponement require another unfinished group and no play yet. Refund the window, keep opponents and append the group to the queue.
+- For a trio reduced to two before play, refund picks on the absentee and pay retained winning bets at 2×. One available contestant wins by forfeit. With none, refund everyone and award nothing. Use `availability` with `confirm_no_play: true` for a decisive closure and settlement in one transaction.
+- A timer starts privately on each phone. Round elapsed time once to centiseconds. Release readings together. Retry tied contenders only with a new target. A technical restart voids the affected attempt. Preserve fixed places and locked bets in both cases. In Air Hockey, repeat the entire round of three matches after a cycle. Memory stores the starter and final places, including shared second. Tiebreaks retain the original effective multiplier.
+- At casino issue credit each zero balance 10 once. Record post-credit opening balances and allocation or shortage. Include early collections once. Freeze a complete sheet for review. Reopen collection before corrections and require fresh review. A poker mismatch warns only. Post closing minus opening. Reversing settlement preserves the entry credit. Keep hand and draw logs out of storage and the poker calculator transient.
+- Preserve the program position during awards. Resolve contested podium places by absolute error and retry tied best players only. Trigger each occupied place separately in descending numerical order. Reopening clears finish state without changing the ledger. After first place, play the podium automatically. The organizer client sends `publish` automatically after playback, including on recovery if due. TV never writes.
+
+## Storage
+
+Seven tables, 94 columns including shared fields. In order below the counts are 16, 10, 13, 17, 11, 13 and 14.
+
+All columns are NOT NULL unless marked ?. All tables have `id uuid primary key default gen_random_uuid()` and `created_at timestamptz default now()`. All except tournaments have `tournament_id uuid` referencing tournaments. Enforce same-tournament references with composite foreign keys to (tournament_id, id). Validate JSON references and arrays in the writing RPC. Match text codes to the corresponding TypeScript unions using CHECK constraints. Array defaults are empty unless a populated list is required. Versions and counters start at zero unless specified otherwise. All chip values use integers. Balances, stakes, returns and counts cannot be negative. Signed changes and game scores may be negative.
+
+### tournaments
+
+- `kind text` (test or live), `phase text = lobby`, `current_game_id uuid?`, `current_duel_id uuid?`.
+- `control_version integer = 0`, `last_result jsonb?` (Pointer), `undo_open boolean = false`, `resume_after_correction jsonb?` (upcoming game, duel and reopening flag).
+- `finish_state jsonb?` (Finish), `tv_rules_until timestamptz?`, `stage_at timestamptz = now()`.
+- `host_invite_hash text?`, `tv_invite_hash text`, `receipts jsonb = {}`.
+- One row per run. The current duel must belong to the current game. Provision the two runs, secret links and nine pending game rows privately before use. No client-facing tournament creation or reset command. Store no raw invite in the roster, URL logs, or returned state.
+
+### players
+
+- `auth_user_id uuid` references auth.users, `nickname text`, `avatar_key text`, `role text = player`, `status text`, `balance integer = 0`, `profile_version integer = 0`.
+- Per tournament, make auth_user_id, lower(trim(nickname)) and avatar_key separately unique. Require a nonempty name and a known avatar. One partial unique index permits at most one organizer. Pending and withdrawn members retain their reservations.
+- Pending starts at zero. First activation adds 50 and posts one entry. Restoration never repeats this credit. Decline removes a pending request. Pre-start removal releases the name and avatar and removes only that lobby registration and its initial credit in the same transaction. No removal of an active competitor once play starts. Protect the organizer role.
+
+### games
+
+- `ordinal smallint` (1..9), `code text`, `status text = pending`, `roster uuid[]`.
+- `state jsonb?`, `undo_stack jsonb = []`, `draft jsonb?`, `result jsonb?`, `started_at timestamptz?`, `completed_at timestamptz?`.
+- Unique ordinal and code per tournament. The code must match the ordinal in the fixed program. Freeze assignments once published. Keep subsequent admissions out of this game's draw.
+- `GameStates` in the [type definitions](06_typescript_contracts.md) defines the JSON for each code. A duel series stores its schedule visibility here. Its ordered groups live in duels. Completing a series creates no second award.
+
+### duels
+
+- `game_id uuid`, `code text` matching the parent duel game, `queue_position integer` (>0), `assigned_ids uuid[]` (2 or 3 distinct players), `available_ids uuid[]` (subset).
+- `status text = queued`, `window_no integer = 0`, `attempt_no integer = 0`, `started_at timestamptz?`.
+- `before_betting jsonb = {}` (contestant balances), `state jsonb?`, `undo_stack jsonb = []`, `draft jsonb?`, `result jsonb?`.
+- Unique (game_id, queue_position). Append postponed groups to max + 1. Exactly one appearance per assigned player across that game's initial draw. One active group per tournament via a partial unique index on betting_open, locked, playing or review.
+- The first opening increments window_no to 1. Start sets attempt_no to 1. Later attempts change only attempt_no. Use the original effective group size for payouts through tiebreaks. A trio reduced by absence to two before play pays as a pair.
+
+### bets
+
+- `duel_id uuid`, `window_no integer` (>0), `bettor_id uuid`, `pick_id uuid`, `stake integer` (10, 20, 30 or 40), `status text`, `version integer`, `return_amount integer?`.
+- Unique (duel_id, window_no, bettor_id). Version 0 means no row yet. Cancellation keeps the row and advances its version. A new selection in the same window reuses that cancelled row. Enforce block limits, eligibility, active window, valid contestant and balance. Originating player identity comes from the session.
+- Return amount is null before settlement, gross return for won, zero for lost and the returned stake for refunded or cancelled. Mark settled rows explicitly, even when a loss creates no ledger entry.
+
+### submissions
+
+- `game_id uuid`, `player_id uuid`, `kind text` (timer or count), `duel_id uuid?`, `attempt_no integer?`, `value integer?`, `version integer = 0`, `checked boolean = false`, `early boolean = false`, `corrected boolean = false`.
+- Timer requires duel, attempt and nonnegative elapsed centiseconds. Unique (duel_id, attempt_no, player_id) where kind = timer. Flags remain false. Never overwrite a stop. Ignore superseded attempts in scoring.
+- Count requires null duel and attempt. Unique (game_id, player_id) where kind = count. Create a row per issued stack. Null means missing. Zero is a valid report. Early or corrected counts are protected from subsequent player edits. Checked is informational.
+
+### transactions
+
+- `seq integer generated always as identity` (unique), `player_id uuid`, `game_id uuid?`, `duel_id uuid?`, `bet_id uuid?`, `operation_id uuid`, `result_id uuid?`, `reason text`, `delta integer` (nonzero), `balance_after integer`, `reverses_id uuid?` references the original entry.
+- Unique non-null reverses_id. Index by (tournament_id, player_id, seq) and by (tournament_id, result_id). A result ID identifies a particular version of a game or duel settlement. A request ID identifies a command that can write many entries. Do not make either column individually unique.
+- Update balance and append the signed entry together. Every player balance must equal the sum of their deltas. No manual balance edit RPC. A losing ticket is already paid for.
+
+## RPC interface
+
+Read models never contain invite hashes or receipts. The app calls a typed RPC by name. Each read uses the exact named arguments below. Every write takes one named argument `p_request jsonb`. All 15 functions return jsonb in the Reply shape. Success returns data. A domain rejection returns a stable error code without any partial writes. A transport failure is separate and can leave the client unsure of the outcome.
+
+| Read | SQL arguments | Allowed result |
+| --- | --- | --- |
+| get_state | p_tournament_id uuid | MyView for the current authenticated session. An unregistered session sees which avatars are taken. Only the organizer has a Control block. Return used avatar keys only for registration and lobby editing. |
+| get_history | p_tournament_id uuid, p_player_id uuid | HistoryItem[] newest first for self or authorized organizer. Mask open stakes and all related edits, cancellations and derived balances for others. Reject during awards. |
+| get_tv | p_tournament_id uuid, p_tv_invite text | TVView for a valid read-only link. No organizer or player privileges. |
+
+Every write includes tournament_id and a fresh operation_id (UUIDs). Host commands also take control_version. InGame adds game_id and InDuel adds duel_id. Only the explicitly named actions are valid. Use the TypeScript Writes map for required arguments per action.
+
+| Write | Caller and additional arguments | Effect |
+| --- | --- | --- |
+| join_tournament | Authenticated session, nickname, avatar_key, optional host_invite | Register or apply late. Consume a valid host invitation only during initial lobby registration. Reconnecting uses get_state. |
+| edit_profile | Self, profile_version, nickname, avatar_key | Edit only in the lobby. |
+| manage_player | Host, player_id, action | Approve, decline, remove, withdraw or restore. Preserve existing assignments. Refund an open spectator ticket on withdrawal. A locked ticket stands. |
+| tournament_step | Host, action, relevant game_id or result_id | Start, introduce, skip, start team, show schedule, issue chips, show or hide rules, undo latest result, finish or reopen. |
+| score_team | InGame, TeamInput | Record one legal action, exclusion list or undo. The server validates the action and derives the next persisted score and turn. |
+| duel_step | InDuel, DuelInput | Advance, close, start, postpone, record availability or confirm a no-play settlement, hockey or memory result, undo a step or restart the timer. |
+| write_bet | Self, duel_id, window_no, bet_version, set with pick_id and stake or cancel | Replace the current choice, debit only the difference or refund once. |
+| submit_timer | Self, duel_id, attempt_no, elapsed_cs | Accept once for a current contender. Release the group together. |
+| submit_count | Self, game_id, count_version, total | Set a nonnegative provisional total during collection. No balance effect. |
+| casino_step | InGame, action and row arguments where applicable | Start play, collect, correct, mark, record early exit, freeze for review or resume collection. |
+| confirm_result | InGame, duel_id explicitly null for team or casino | Settle exactly the reviewed draft, including awards, payouts or verified counts. No amounts supplied by caller. |
+| award_step | Host, action with target_cm, player_id and length_cm, or place as applicable | Resolve ties, trigger each occupied place in order and publish automatically after the podium. |
+
+After a successful write, use the acknowledgement and read the current view. Translate stable failure codes into Russian. Never return SQL errors. On stale input, refresh and have the user review the current action.
+
+## Atomic writes
+
+1. Resolve the authenticated actor and lock the target tournament row with `FOR UPDATE` for one short transaction. Check its successful receipts before phase and version guards. An exact retry by the same actor of the same RPC and canonical payload returns `duplicate: true` even after advancement. Reject conflicting reuse with `operation_conflict`.
+2. Validate the actor, scope, phase, target, eligibility, inputs, available funds and applicable versions inside the lock. Use `control_version` for organizer actions. Advance it on changes that invalidate such actions, including group timer completion and invalidated reviews. Private individual stops, ordinary bets and provisional totals do not invalidate unrelated commands.
+3. Check the current `window_no` and ticket version for a bet, `attempt_no` for a timer, and individual versions for counts and profile edits. Never reject a different spectator's valid bet just because the first bet committed.
+4. Commit state, balance changes, ledger postings and the receipt together. Key receipts by operation ID and retain only actor and function/payload fingerprint for this run. Roll back the entire command on failure. Leave no receipt for a rejection.
+
+## Access and recovery
+
+Keep base tables private. Grant only the intended RPC access, constrain privileged function search paths and validate every caller. No service key in the browser. Use anonymous authenticated sessions for players. A registration link identifies only the tournament. The organizer invite grants the role once. A TV token only authorizes its scoped view.
+
+Build views from allowed fields. Give ordinary players no control block. Hide open stakes, edits, cancellations and derived balance changes from other users, including organizer reports. TV shows pre-bet balances and the confirmed count until close. Counts are private to submitter and organizer. Withdrawn players retain their own settled history outside awards. Suppress personal history and balances during awards. Keep unpublished rankings in administrative controls only.
+
+Use public stage time for TV playback. A temporary rules overlay does not reset it. Both current and next scenes must be safe to show now. Return an empty revealed list before the first reveal. Never preload a hidden place.
+
+After commit, Realtime sends audience-specific refresh hints only. No shared private sequence, timestamps, raw rows or individual timer progress. Read the scoped view on subscription, return to foreground and reconnect. Serialize reads per view with one pending refresh flag so older responses cannot overwrite newer state. Follow the [disconnect rules](02_goals_and_requirements.md#connection-and-recovery). Retry an uncertain operation with its original ID and payload only. Reconcile before another financial action.
+
+After migration, generate database transport types and narrow JSON at the boundary. [Acceptance checks](07_implementation_plan.md) must test real permissions, data visibility and concurrency separately from TypeScript.

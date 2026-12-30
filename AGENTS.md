@@ -8,7 +8,7 @@ This is one independent personal software project. Use English for repository co
 - Either authorized assistant can own a workstream through verification. The owner decides scope, UX, architecture, dependencies, contracts, persistence and external actions. Discussion and discovery do not authorize implementation.
 - Standing delivery applies only to authorized public project documentation and workspace maintenance. Review exact changes, check links, privacy and affected behavior, recheck main, commit only intended files and verify delivery to main. Respect required reviews and checks. Report any undelivered changes. Never force push. Avoid the term "codex" in new branch names and commit messages.
 - Implementation, tests and application configuration share this repository. Obtain explicit authority for implementation commits and pushes, deployment, releases and live data changes. Keep documentation delivery separate.
-- Define acceptance examples and failure paths before changing behavior. Use focused tests and the minimum affected build or runtime checks. Record what was actually verified. Keep source, runtime and independent visual acceptance distinct.
+- Use strict ATDD and TDD for behavior changes. Start with failing acceptance and focused tests, implement, then refactor. Apply DDD to complex game and settlement rules. Use focused tests and the minimum affected build or runtime checks. Record what was actually verified. Keep source, runtime and independent visual acceptance distinct.
 - Never commit personal information, private event details, secrets, credentials, sensitive configuration, private instructions or raw inputs. Use synthetic data. Preserve originals unchanged outside Git, index provenance and SHA-256 locally, and check duplicates and redistribution rights before adding sanitized derivatives. Inspect staged contents even for ignored paths.
 
 ## Knowledge ownership
@@ -18,9 +18,12 @@ This is one independent personal software project. Use English for repository co
 | Current objective, dependencies, priority and next action | [Active context](knowledge/00_active_context.md) |
 | Stable scope, people, systems and sensitivity | [Project context](knowledge/01_project_context.md) |
 | Product behavior, game rules, constraints and acceptance | [Goals and requirements](knowledge/02_goals_and_requirements.md) |
-| Approved decisions, architecture, dependencies, contracts and reusable findings | [Decisions](knowledge/03_decisions.md) |
+| Approved decisions, architecture, dependencies and reusable findings | [Decisions](knowledge/03_decisions.md) |
+| Storage, transitions, RPC semantics and visibility | [Database and RPC contract](knowledge/05_database_and_rpc.md) |
+| Domain, row, view and payload types | [TypeScript contracts](knowledge/06_typescript_contracts.md) |
+| Implementation sequence, dependencies and staged acceptance | [Implementation plan](knowledge/07_implementation_plan.md) |
 | Lifecycle, progress, blockers and verification | [Current status](knowledge/04_current_status.md) |
-| Design | Approved artifact and version linked from decisions when available. None selected. |
+| Design | [Approved visual direction](knowledge/03_decisions.md#2026-12-29---lobby-reference-and-interface-design-standard) and subsequent decisions. Final screens under review. Keep private artwork and working links local. |
 | Sources and assets | Local index under private/local. Public derivatives under source-documents/sanitized and assets/sanitized. |
 | Operational incidents | Create staging-production-issues.md only for actual staging or production incidents. |
 | Project rules | This file |
