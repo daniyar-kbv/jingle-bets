@@ -12,7 +12,7 @@ No application, migrations, deployment or release yet. Permissions, concurrency,
 
 ## Design
 
-All 20 avatar PNGs are ready for review. The 1024 × 1024 exports were checked at 248 and 52 pixels. The medallion interiors passed opacity checks after correction. Figma still uses the original eight portraits.
+The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
 The editable Figma UI kit is under owner review. It covers shared styles, phone controls, betting, organizer actions and TV examples on one canvas. The [festive ruby accent](03_decisions.md#2026-12-30---festive-ruby-accent) is approved. Inter stands in for system UI text. Typography, other colors and dimensions remain provisional. Device testing is pending.
 

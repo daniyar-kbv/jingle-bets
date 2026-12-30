@@ -259,6 +259,8 @@ Offer 20 unique portraits so the last of 16 players still has five choices. Keep
 
 The roster is penguin, fox, lion, cat, deer, owl, raccoon, hare, bear, panda, wolf, squirrel, walrus, flamingo, bulldog, mouse, tiger, giraffe, crocodile and monkey.
 
+The owner approved the complete set of 20 corrected 1024 × 1024 PNGs for the phone and TV. Use these portraits in place of the original lobby artwork for player avatars. The private asset index identifies the approved files.
+
 ## 2026-12-30 - Application architecture
 
 Build one React, TypeScript and Vite application at the repository root. Use CSS Modules, CSS variables, transitions and keyframes, Lucide React, React Context and hooks. Deploy to Cloudflare Pages Free on its standard pages.dev domain. Use Supabase Free with PostgreSQL, Anonymous Auth, Realtime and PostgreSQL functions called through RPC. No separate backend, Edge Functions, Redux or extra infrastructure services. This keeps setup small for one event.
