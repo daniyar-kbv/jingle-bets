@@ -72,7 +72,7 @@ function fixture() {
   `)
   const state = async (client=host) => value(await call<MyView>(client,'get_state',{p_tournament_id:room}))
   const screen = async () => value(await call<TVView>(tv,'get_tv',{p_tournament_id:room,p_tv_invite:token}))
-  const action = async <K extends 'tournament_step'|'score_team'|'confirm_result'|'manage_player'|'duel_step'>(
+  const action = async <K extends 'tournament_step'|'score_team'|'confirm_result'|'manage_player'|'duel_step'|'casino_step'|'award_step'>(
     rpc: K, request: Omit<Writes[K],'tournament_id'|'operation_id'|'control_version'> | object,
   ) => call<Ack>(host,rpc,{p_request:{tournament_id:room,operation_id:randomUUID(),
     control_version:(await state()).control!.control_version,...request}})
@@ -288,3 +288,64 @@ it('skips the first introduction without a draw or any award', async () => {
   value(await f.step('introduce',{game_id:f.games[1]}))
   expect((await f.screen()).current).toEqual({scene:'intro',game:'internal_timer'})
 })
+
+it('completes block one and an early ceremony for thirteen players through the normal RPCs',async()=>{
+  const f=fixture()
+  const [rum,timer,casino]=f.games
+  const ageResult=(table:'games'|'duels',id:string)=>sql(`WITH stamp AS (SELECT now()-interval '12 seconds' AS at), aged AS (
+    UPDATE jingle.${table} SET result=jsonb_set(result,'{confirmed_at}',to_jsonb(stamp.at)) FROM stamp WHERE id='${id}' RETURNING 1)
+    UPDATE jingle.tournaments SET stage_at=stamp.at FROM stamp,aged WHERE id='${f.room}';`)
+  value(await f.step('start'))
+  f.elapseOpening()
+  value(await f.step('start_team',{game_id:rum}))
+  value(await f.score({action:'rum_result',winner:'A'}))
+  value(await f.confirm())
+  expect(f.total()).toBe(930)
+  ageResult('games',rum)
+  value(await f.step('introduce',{game_id:timer}))
+  value(await f.step('show_schedule',{game_id:timer}))
+  const order=(await f.state()).control!.schedule
+  expect(order.map(group=>group.length).sort()).toEqual([2,2,2,2,2,3])
+  expect((await f.state()).control!.can_finish).toBe(true)
+  for(const [index,group] of order.entries()) {
+    const duel_id=(await f.state()).control!.next_duel_id!
+    value(await f.action('duel_step',{game_id:timer,duel_id,action:'availability',available_ids:[group[0]],confirm_no_play:true}))
+    ageResult('duels',duel_id)
+    if(index===0) expect(await f.step('finish')).toEqual({ok:false,error:'wrong_phase'})
+  }
+  expect(f.total()).toBe(1170)
+  value(await f.step('introduce',{game_id:casino}))
+  value(await f.step('issue_chips',{game_id:casino}))
+  value(await f.action('casino_step',{game_id:casino,action:'play'}))
+  value(await f.action('casino_step',{game_id:casino,action:'collect'}))
+  const collection=(await f.state()).control!
+  const sheet=collection.count_sheet!
+  const closing=[190,160,130,...Array(8).fill(70),60,60]
+  for(const row of sheet) {
+    const member=collection.roster.find(player=>player.id===row.player_id)!
+    const index=Number(member.nickname.split(' ').at(-1))-1
+    value(await f.action('casino_step',{game_id:casino,action:'correct',player_id:row.player_id,count_version:row.version,total:closing[index]}))
+  }
+  value(await f.action('casino_step',{game_id:casino,action:'review'}))
+  value(await f.action('confirm_result',{game_id:casino,duel_id:null}))
+  expect(f.total()).toBe(1160)
+  expect(f.ledger()).toBe('0')
+  ageResult('games',casino)
+  const postings=sql(`SELECT count(*) FROM jingle.transactions WHERE tournament_id='${f.room}';`)
+  value(await f.step('finish'))
+  expect((await f.screen()).current).toEqual({scene:'awards',step:'ready',revealed:[]})
+  for(const place of [3,2,1]) {
+    value(await f.action('award_step',{action:'reveal',place}))
+    sql(`UPDATE jingle.tournaments SET finish_state=jsonb_set(finish_state,'{entered_at}',to_jsonb(now()-interval '30 seconds'))
+      WHERE id='${f.room}';`)
+  }
+  expect((await f.screen()).current).toMatchObject({scene:'awards',step:'podium'})
+  value(await f.action('award_step',{action:'publish'}))
+  const table=(await f.screen()).current
+  expect(table).toMatchObject({scene:'standings',rows:closing.map((balance,i)=>expect.objectContaining({
+    balance,rank:i<3?i+1:i<11?4:5,
+  }))})
+  expect((await f.state(guest)).personal).toMatchObject({screen:'finished',rank:2,balance:160})
+  expect(sql(`SELECT count(*) FROM jingle.transactions WHERE tournament_id='${f.room}';`)).toBe(postings)
+  expect(f.ledger()).toBe('0')
+},15000)

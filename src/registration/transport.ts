@@ -106,6 +106,8 @@ function tvScene(scene: unknown): scene is TVScene {
     case 'standings': return Array.isArray(scene.rows) && scene.rows.every(row => face(row)
       && typeof row.player_id === 'string' && integer(row.rank) && integer(row.balance)
       && integer(row.delta) && (row.rank_gain === null || integer(row.rank_gain)))
+    case 'awards': return ['ties','ready','third','second','first','podium'].includes(String(scene.step))
+      && Array.isArray(scene.revealed) && scene.revealed.every(row=>record(row)&&face(row.player)&&[1,2,3].includes(Number(row.place)))
     default: return false
   }
 }
@@ -209,7 +211,7 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
 
   async function write<K extends 'join_tournament' | 'edit_profile' | 'manage_player' |
     'tournament_step' | 'score_team' | 'confirm_result' | 'duel_step' | 'write_bet' | 'submit_timer' |
-    'submit_count' | 'casino_step' | 'recover_access'>(name: K, p_request: Writes[K]) {
+    'submit_count' | 'casino_step' | 'award_step' | 'recover_access'>(name: K, p_request: Writes[K]) {
     await session()
     const { data, error } = await client.rpc(name, { p_request })
     if (error) throw new Error('Write outcome unavailable')
@@ -239,6 +241,7 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
     stop: request => write('submit_timer', request),
     count: request => write('submit_count', request),
     casino: request => write('casino_step', request),
+    award: request => write('award_step', request),
     recover: request => write('recover_access', request),
     watch: channel.watch,
     watchAvatars: refresh => listen(client, `jingle:avatars:${tournament}`, refresh),

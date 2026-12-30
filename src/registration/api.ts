@@ -17,6 +17,7 @@ export interface PlayerApi {
   stop(request: Writes['submit_timer']): Promise<Reply<Ack>>
   count(request: Writes['submit_count']): Promise<Reply<Ack>>
   casino(request: Writes['casino_step']): Promise<Reply<Ack>>
+  award(request: Writes['award_step']): Promise<Reply<Ack>>
   recover(request: Writes['recover_access']): Promise<Reply<Ack>>
   watch: Watch
   watchAvatars(refresh: () => void): () => void

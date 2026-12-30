@@ -45,6 +45,7 @@ function phone(initial: MyView) {
     recover: vi.fn().mockResolvedValue(ack),
     count: vi.fn().mockResolvedValue(ack),
     casino: vi.fn().mockResolvedValue(ack),
+    award: vi.fn().mockResolvedValue(ack),
     watch: (refresh, update) => {
       notify = refresh
       connection = update
@@ -73,6 +74,148 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it('requires explicit confirmation to finish and can cancel the warning', async () => {
+    const {api}=phone({...lobby,phase:'running',game:'card_roulette',game_id:'casino',status:'completed',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_finish:true}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByText('Действия турнира'))
+    fireEvent.click(screen.getByRole('button',{name:'Завершить турнир'}))
+    expect(api.step).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
+    expect(api.step).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button',{name:'Завершить турнир'}))
+    fireEvent.click(screen.getByRole('button',{name:'Подтвердить завершение'}))
+    expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'finish',control_version:5}))
+  })
+
+  it('closes a personal history immediately when the last game enters the embargo before awards', async () => {
+    const before:MyView={...lobby,phase:'running',game:'holdem',game_id:'last',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}}}
+    const {api,refresh}=phone(before)
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:/50 фишек/}))
+    expect(await screen.findByRole('region',{name:/История/})).toBeTruthy()
+    api.state.mockResolvedValue({...before,status:'completed',personal:{screen:'awards'}})
+    await act(async()=>refresh())
+    expect(screen.getByText('Подводим итоги.')).toBeTruthy()
+    expect(screen.queryByRole('region',{name:/История/})).toBeNull()
+    expect(screen.queryByText(/Начисление при вступлении/)).toBeNull()
+  })
+
+  it('offers only the next occupied award place and reopens only before its reveal',async()=>{
+    const entered_at=new Date().toISOString()
+    const base:MyView={...lobby,phase:'awards',game:'card_roulette',game_id:'game',status:'completed',
+      personal:{screen:'awards'},control:{...control,finish:{step:'ready',entered_at,ordered:[
+        {player_id:player.id,balance:100,rank:1},{player_id:'second',balance:90,rank:2}],
+        fixed_places:{1:player.id,2:'second'},tie:null}}}
+    const {api,refresh}=phone(base)
+    render(<Phone api={api}/>)
+    expect(await screen.findByRole('button',{name:'Объявить 2-е место'})).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Объявить 1-е место'})).toBeNull()
+    expect(screen.getByRole('button',{name:'Продолжить турнир'})).toBeTruthy()
+    api.state.mockResolvedValue({...base,control:{...base.control!,finish:{...base.control!.finish!,step:'second'}}})
+    fireEvent.click(screen.getByRole('button',{name:'Объявить 2-е место'}))
+    expect(api.award).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'reveal',place:2}))
+    await act(async()=>refresh())
+    expect(screen.queryByRole('button',{name:'Продолжить турнир'})).toBeNull()
+  })
+
+  it('publishes automatically on an organizer reload after podium playback',async()=>{
+    const base:MyView={...lobby,phase:'awards',game:'card_roulette',game_id:'game',status:'completed',
+      personal:{screen:'awards'},control:{...control,finish:{step:'first',entered_at:new Date(Date.now()-60000).toISOString(),
+        ordered:[{player_id:player.id,balance:100,rank:1}],fixed_places:{1:player.id},tie:null}}}
+    const {api,refresh}=phone(base)
+    api.award.mockImplementation(async()=>{
+      api.state.mockResolvedValue({...base,phase:'finished',personal:{screen:'finished',me:player,balance:100,rank:1}})
+      return ack
+    })
+    render(<Phone api={api}/>)
+    expect(await screen.findByText('Итоговое место · 1')).toBeTruthy()
+    await act(async()=>refresh())
+    expect(api.award).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'publish',control_version:5}))
+  })
+
+  it('reconciles and retries the same automatic publish after a lost request',async()=>{
+    const base:MyView={...lobby,phase:'awards',game:'card_roulette',game_id:'game',status:'completed',
+      personal:{screen:'awards'},control:{...control,finish:{step:'first',entered_at:new Date(Date.now()-60000).toISOString(),
+        ordered:[{player_id:player.id,balance:100,rank:1}],fixed_places:{1:player.id},tie:null}}}
+    const {api}=phone(base)
+    api.award.mockRejectedValueOnce(new Error('Request lost')).mockImplementation(async()=>{
+      api.state.mockResolvedValue({...base,phase:'finished',personal:{screen:'finished',me:player,balance:100,rank:1}})
+      return ack
+    })
+    render(<Phone api={api}/>)
+    expect(await screen.findByText('Итоговое место · 1',undefined,{timeout:3000})).toBeTruthy()
+    expect(api.award).toHaveBeenCalledTimes(2)
+    expect(api.award.mock.calls[1]).toEqual(api.award.mock.calls[0])
+  })
+
+  it('automatically publishes a first-place reveal whose acknowledgement was lost',async()=>{
+    const base:MyView={...lobby,phase:'awards',game:'card_roulette',game_id:'game',status:'completed',
+      personal:{screen:'awards'},control:{...control,finish:{step:'ready',entered_at:new Date().toISOString(),
+        ordered:[{player_id:player.id,balance:100,rank:1}],fixed_places:{1:player.id},tie:null}}}
+    const {api}=phone(base)
+    api.award.mockImplementationOnce(async()=>{
+      api.state.mockResolvedValue({...base,control:{...base.control!,control_version:6,
+        finish:{...base.control!.finish!,step:'first',entered_at:new Date(Date.now()-30000).toISOString()}}})
+      throw new Error('Reveal was stored but reply was lost')
+    }).mockImplementationOnce(async()=>{
+      api.state.mockResolvedValue({...base,phase:'finished',personal:{screen:'finished',me:player,balance:100,rank:1}})
+      return ack
+    })
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Объявить 1-е место'}))
+    expect(await screen.findByText('Итоговое место · 1')).toBeTruthy()
+    expect(api.award.mock.calls.map(([request])=>request.action)).toEqual(['reveal','publish'])
+    expect(api.award.mock.calls[1][0].control_version).toBe(6)
+    expect(screen.queryByRole('button',{name:'Повторить запрос'})).toBeNull()
+  })
+
+  it('requires confirmation with the player name and a millimeter-accurate length before sending a measurement',async()=>{
+    const {api}=phone({...lobby,phase:'awards',game:'card_roulette',game_id:'game',status:'completed',
+      personal:{screen:'awards'},control:{...control,roster:[{...player,status:'active',visible_balance:null}],
+        finish:{step:'ties',entered_at:new Date().toISOString(),ordered:[{player_id:player.id,balance:100,rank:1}],
+          fixed_places:{},tie:{place:1,target_cm:50,contenders:[player.id],measurements_cm:{}}}}})
+    render(<Phone api={api}/>)
+    const input=await screen.findByRole('textbox',{name:`Длина · ${player.nickname}`})
+    fireEvent.change(input,{target:{value:'49,81'}})
+    const preview=screen.getByRole('button',{name:'Проверить замер'})
+    expect((preview as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(input,{target:{value:'49,8'}})
+    fireEvent.click(preview)
+    expect(screen.getByText(new RegExp(`${player.nickname}.*49,8`))).toBeTruthy()
+    expect(api.award).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button',{name:'Подтвердить замер'}))
+    expect(api.award).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'measure',player_id:player.id,length_cm:49.8}))
+  })
+
+  it('shows on TV only the faces whose places have been announced',async()=>{
+    const view:TVView={game:'card_roulette',at:new Date().toISOString(),rules_until:null,next:null,
+      current:{scene:'awards',step:'third',revealed:[{player,place:3}]}}
+    render(<Television api={{state:async()=>view,watch:()=>()=>undefined}} />)
+    expect(await screen.findByText(player.nickname)).toBeTruthy()
+    expect(screen.getByText('3-е место')).toBeTruthy()
+    expect(screen.queryByText('1-е место')).toBeNull()
+    expect(screen.queryAllByRole('button')).toEqual([])
+  })
+
+  it('restarts the existing TV reveal animation at the second and first place steps',async()=>{
+    const state=(step:'third'|'second'|'first'):TVView=>({game:'card_roulette',at:new Date().toISOString(),rules_until:null,next:null,
+      current:{scene:'awards',step,revealed:[{player,place:3},...(step==='third'?[]:[
+        {player:{...player,id:'second',nickname:'Второй игрок'},place:2}]),...(step!=='first'?[]:[
+        {player:{...player,id:'first',nickname:'Первый игрок'},place:1}])]}})
+    const read=vi.fn().mockResolvedValue(state('third'))
+    let refresh=()=>{}
+    render(<Television api={{state:read,watch:notify=>{refresh=notify;return ()=>undefined}}}/>)
+    const third=await screen.findByRole('list')
+    read.mockResolvedValue(state('second'))
+    await act(async()=>refresh())
+    const second=screen.getByRole('list')
+    expect(second).not.toBe(third)
+    read.mockResolvedValue(state('first'))
+    await act(async()=>refresh())
+    expect(screen.getByRole('list')).not.toBe(second)
+  })
   it('submits a personal casino count of zero and asks the player to recount 63', async () => {
     const {api}=phone({...lobby,phase:'running',game:'card_roulette',game_id:'casino',status:'playing',
       personal:{screen:'playing',me:player,balance:80,task:{kind:'count',game_id:'casino',value:null,version:4,editable:true}}})

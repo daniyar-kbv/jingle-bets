@@ -74,7 +74,7 @@ export function RumControls({ view, disabled, step, score, confirm, participants
       {control.can_undo_step && <button type="button" disabled={disabled}
         onClick={() => score({ game_id: gameId, action: 'undo_step' })}>Отменить последнее действие</button>}
     </section>}
-    {(participants || showRules || intro || undoable) && <details>
+    {(participants || showRules || intro || undoable || control.can_finish) && <details>
       <summary>{pending ? `Действия турнира · Заявки: ${pending}` : 'Действия турнира'}</summary>
       <div className={styles.actions}>
         {showRules && <button type="button" disabled={disabled} onClick={() =>
@@ -89,6 +89,10 @@ export function RumControls({ view, disabled, step, score, confirm, participants
           label: 'Подтвердить отмену', action: { action: 'undo_result', result_id: undoable.result_id },
           message: 'Отменить начисления за последний результат и вернуть его на проверку?',
         })}>Исправить результат</button>}
+        {control.can_finish && <button type="button" disabled={disabled} onClick={() => setConfirmation({
+          label: 'Подтвердить завершение', action: {action:'finish'},
+          message: 'Завершить турнир и начать награждение? После объявления первого занятого места продолжить игры уже нельзя.',
+        })}>Завершить турнир</button>}
       </div>
       {participants}
     </details>}

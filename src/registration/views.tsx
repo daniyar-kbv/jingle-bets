@@ -7,6 +7,7 @@ import { useSnapshot } from './useSnapshot'
 import { gameNames, playbackDeadline, RumBroadcast, RumControls, type ScoreAction, type TournamentAction } from './rum-pong'
 import { SpectatorBet, Stopwatch, TimerBroadcast, TimerOrganizer, type BetAction, type DuelAction } from './internal-timer'
 import { CountInput, RouletteNextAction, RouletteSheet, type CasinoAction, type CountAction } from './card-roulette'
+import { awardRevealMs, AwardsBroadcast, AwardsOrganizer, useAwardPublication, type AwardAction } from './awards'
 import styles from './views.module.css'
 
 const messages: Record<Failure, string> = {
@@ -41,6 +42,7 @@ const reasons: Record<HistoryItem['reason'], string> = {
 type Movement = Writes['manage_player']['action']
 type RosterPlayer = Control['roster'][number]
 type Operation = () => Promise<Reply<Ack>>
+type PendingOperation = { run:Operation; firstReveal:boolean }
 type RecoveryChoice =
   | {action:'request';player_id:string}
   | {action:'host';host_invite:string}
@@ -258,7 +260,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   const [history, setHistory] = useState<{ player: Face; source: 'personal' | 'roster' } | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [busy, setBusy] = useState(false)
-  const [uncertain, setUncertain] = useState<Operation | null>(null)
+  const [uncertain, setUncertain] = useState<PendingOperation | null>(null)
   const issuing = useRef(false)
   const personal = value?.personal
   const control = value?.control
@@ -266,7 +268,20 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   const balance = personal && 'balance' in personal ? personal.balance : undefined
   const task = personal?.screen === 'playing' ? personal.task : null
   const avatarAccess = personal?.screen === 'join' || personal?.screen === 'lobby'
-  const disabled = status !== 'ready' || busy || uncertain !== null
+  const firstRevealConfirmed=uncertain?.firstReveal===true && status==='ready' &&
+    (value?.phase==='finished' || (value?.phase==='awards' && (!control || control.finish?.step==='first')))
+  const retry=firstRevealConfirmed?null:uncertain
+  const disabled = status !== 'ready' || busy || retry !== null
+  const embargo = personal?.screen === 'awards'
+  useAwardPublication(value,status==='ready'&&!busy,api.award,reconnect)
+
+  useEffect(()=>{
+    if(firstRevealConfirmed) setUncertain(null)
+  },[firstRevealConfirmed])
+
+  useEffect(()=>{
+    if(embargo) setHistory(null)
+  },[embargo])
 
   useEffect(() => {
     if (avatarAccess) return api.watchAvatars(() => { void refresh() })
@@ -283,7 +298,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     }
   }, [control, refresh, status, value])
 
-  async function execute(operation: Operation, after?: () => void) {
+  async function execute(operation: Operation, after?: () => void, firstReveal=false) {
     if (issuing.current || status !== 'ready' || !navigator.onLine) return
     issuing.current = true
     setBusy(true)
@@ -295,7 +310,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       else setFailure(result.error)
       await refresh()
     } catch {
-      setUncertain(() => operation)
+      setUncertain({run:operation,firstReveal})
       await reconnect()
     } finally {
       issuing.current = false
@@ -371,6 +386,13 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     void execute(()=>api.casino(request))
   }
 
+  function award(fields: AwardAction) {
+    if (!value || !control || disabled) return
+    const request={...fields,tournament_id:value.tournament_id,operation_id:crypto.randomUUID(),
+      control_version:control.control_version}
+    void execute(()=>api.award(request),undefined,fields.action==='reveal'&&fields.place===1)
+  }
+
   function recover(fields: RecoveryChoice) {
     if (!value || disabled) return
     const scope={tournament_id:value.tournament_id,operation_id:crypto.randomUUID()}
@@ -385,9 +407,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
 
   const running = value?.phase === 'running'
   const managedDuel = control?.duel_status === 'settled' ? control.next_duel_id : value?.duel_id ?? control?.next_duel_id
-  const roster = control && value && <Roster control={control} me={me?.id} phase={value.phase} disabled={disabled}
+  const roster = control && value && <Roster key={embargo?'awards':'playing'} control={control} me={me?.id}
+    phase={embargo?'awards':value.phase} disabled={disabled}
     manage={manage} inspect={player => setHistory({ player, source: 'roster' })} recover={recover} />
-  const historyView = history && value && status === 'ready' && value.phase !== 'awards'
+  const historyView = history && value && status === 'ready' && !embargo && value.phase !== 'awards'
     && (control || history.player.id === me?.id)
     && <History key={history.player.id} player={history.player} api={api} view={value} close={() => setHistory(null)} />
   const historyInMenu = running && history?.source === 'roster'
@@ -396,10 +419,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     <h1>Jingle Bets</h1>
     <ConnectionNotice status={status} error={error} retry={() => { void reconnect() }} />
     {failure && <p role="alert">{messages[failure]}</p>}
-    {uncertain && <div className={styles.notice}>
+    {retry && <div className={styles.notice}>
       <p>Ответ не получен. Запрос можно повторить.</p>
       <button type="button" disabled={status !== 'ready' || busy}
-        onClick={() => { void execute(uncertain, () => setEditing(false)) }}>Повторить запрос</button>
+        onClick={() => { void execute(retry.run, () => setEditing(false), retry.firstReveal) }}>Повторить запрос</button>
     </div>}
     {personal?.screen === 'join' && value && (value.phase === 'lobby' || value.phase === 'running')
       && !(hostInvite && value.recovery?.organizer_registered) && !value.recovery?.pending_player_id &&
@@ -434,13 +457,15 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       <button type="button" disabled={disabled} onClick={() => setHistory({ player: personal.me, source: 'personal' })}>История</button></div>}
     {personal?.screen === 'awards' && <p>Подводим итоги.</p>}
     {personal?.screen === 'finished' && <p>Итоговое место · {personal.rank}</p>}
+    {embargo && control && value && <AwardsOrganizer view={value} disabled={disabled} act={award}
+      reopen={()=>tournamentCommand('step',{action:'reopen'})}/>}
     {!running && roster}
     {!historyInMenu && historyView}
-    {control && value?.game === 'internal_timer' && <TimerOrganizer key={`timer-controls:${managedDuel ?? value.game_id}`}
+    {running && !embargo && control && value?.game === 'internal_timer' && <TimerOrganizer key={`timer-controls:${managedDuel ?? value.game_id}`}
       view={value} disabled={disabled} act={duel}
       showSchedule={game_id=>tournamentCommand('step',{action:'show_schedule',game_id})}
       confirm={duel_id=>{if(value.game_id) confirm(value.game_id,duel_id)}} />}
-    {control && value?.game === 'card_roulette' && <RouletteSheet key={`roulette:${value.game_id}`}
+    {running && !embargo && control && value?.game === 'card_roulette' && <RouletteSheet key={`roulette:${value.game_id}`}
       view={value} disabled={disabled} act={casino}/>}
     {control && value && <RumControls key={`tournament-controls:${value.game_id ?? 'lobby'}`} view={value} disabled={disabled}
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
@@ -463,7 +488,8 @@ function registrationLink(path: string) {
 export function Television({ api }: { api: TvApi }) {
   const { value, status, error, refresh, reconnect } = useSnapshot(api.state, api.watch)
   const [clock, setClock] = useState(Date.now)
-  const deadline = value ? playbackDeadline(value) : null
+  const deadline = value?.current.scene==='awards'&&value.current.step==='first'
+    ? Date.parse(value.at)+awardRevealMs : value?playbackDeadline(value):null
   const scene = value && deadline !== null && deadline <= Math.max(clock, Date.now()) && value.next
     ? value.next : value?.current
   useEffect(() => {
@@ -494,7 +520,8 @@ export function Television({ api }: { api: TvApi }) {
         </li>)}
       </ul>
     </>}
-    {scene && !lobby && (['schedule','betting','locked','timer','timer_results'].includes(scene.scene)
+    {scene?.scene==='awards' && value && <AwardsBroadcast scene={scene} at={value.at} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
+    {scene && scene.scene!=='awards' && !lobby && (['schedule','betting','locked','timer','timer_results'].includes(scene.scene)
       ?<TimerBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>
       :<RumBroadcast scene={scene} portrait={member => <Avatar avatarKey={member.avatar_key} />} />)}
   </main>

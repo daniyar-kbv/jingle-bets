@@ -6,6 +6,7 @@ export type Database = {
     Tables: Record<never, never>
     Views: Record<never, never>
     Functions: {
+      award_step: { Args: { p_request: Json }; Returns: Json }
       casino_step: { Args: { p_request: Json }; Returns: Json }
       confirm_result: { Args: { p_request: Json }; Returns: Json }
       duel_step: { Args: { p_request: Json }; Returns: Json }
