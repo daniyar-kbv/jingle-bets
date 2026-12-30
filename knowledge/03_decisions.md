@@ -280,3 +280,9 @@ The first occupied place reveal locks reopening, superseding a fixed third-place
 Use Vitest and React Testing Library for application tests. Run isolated database, authentication and RPC checks with local Supabase through the Supabase CLI and Colima. Keep these development tools separate from event infrastructure.
 
 Keep the global posting sequence internal. Number only visible entries within each player's history so gaps cannot disclose unrelated or hidden transactions. During awards, use the start of the current step to resume playback and automatic publication. See the [RPC contract](05_database_and_rpc.md#access-and-recovery).
+
+## 2026-12-30 - Correcting absence and individual timer failures
+
+Reversing an erroneous full absence restores the bets refunded by that result. Keep earlier independent refunds intact. A technical failure affects only the player whose timer failed, even in a tiebreak. This supersedes any group-wide technical restart. A tie still requires a fresh target for the tied contestants.
+
+The organizer will finish with participants still active. No special zero-player ceremony or last-player withdrawal restriction is requested. Existing [finish conditions](02_goals_and_requirements.md#final-standings) remain in force.

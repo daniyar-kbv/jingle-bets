@@ -25,7 +25,7 @@ Implement opening, assignment, introduction, scoring, confirmation, history, ran
 Add `duel_step`, `write_bet` and `submit_timer`. Complete a pair and a trio with independent timers. Compare actual player, organizer and TV responses before and after disclosure. Include the organizer as a bettor.
 
 - Accept two eligible simultaneous bettors. Race a bet against close. Either lock it with one debit or reject it without a debit. From 50, bet 20, edit to 10 and cancel for balances 30, 40 and 50. Reusing an operation ID with changed input must fail.
-- Test withdrawal, reduced groups, forfeits, complete absence and postponement. Reject writes for retired windows. Replays preserve locked stakes. Restart an interrupted attempt and reject its delayed reading. Exercise an offline stop with and without a restart.
+- Test withdrawal, reduced groups, forfeits, complete absence and postponement. Reject writes for retired windows. Replays preserve locked stakes. Restart only the affected contestant and reject their delayed reading. Preserve another contestant's completed or running attempt. Undo a mistaken full absence and verify that only refunds for that result are reversed. Exercise an offline stop with and without a restart.
 - Correct across two windows after the upcoming bets are revealed. Check the [worked branch](#thirteen-player-rehearsal) and the last-chip case in the [acceptance examples](02_goals_and_requirements.md#proposed-checks).
 
 ## 4. Card Roulette
@@ -77,6 +77,6 @@ Immediately after the first pair, B, C and D have 90, 50 and 70. D's own later r
 Resolve these before implementing the affected paths. The [approved types](06_typescript_contracts.md) remain unchanged pending any contract decisions.
 
 - **1.** Set up the [approved test tools](03_decisions.md#2026-12-30---test-environment-history-and-awards-recovery). Interleave postings from two players and verify that unrelated postings, hidden edits and cancellations leave no gaps in visible history numbering. Final visual acceptance depends on approved layouts and cleared artwork.
-- **3.** Trace undo of a fully absent group. Restore the pre-confirmation ticket state for refunds belonging to the reversed result only. Earlier refunds on a reduced trio must survive. Confirm how an incorrect fixed timer placement from an earlier attempt can be revisited, given that a normal restart preserves fixed places.
-- **5.** Define the outcome with zero active players. Reload during podium playback and again after its deadline. Verify the original step start is preserved and publication completes once. Verify that neither TV scene can disclose unrevealed places, including indirectly through final poker deltas.
+- **3.** The current `restart_timer` action has no contestant ID and the duel has one shared attempt counter. Specify how to target the affected contestant and invalidate only their old stop, including after reconnect. Preserve other contestants' privacy and ongoing attempts. Resolve the restart cutoff relative to public disclosure.
+- **5.** Reload during podium playback and again after its deadline. Verify the original step start is preserved and publication completes once. Verify that neither TV scene can disclose unrevealed places, including indirectly through final poker deltas.
 - **7.** External provisioning, hosting, device rehearsal, independent visual acceptance and release each need their own evidence.
