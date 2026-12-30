@@ -6,6 +6,7 @@ export type Database = {
     Tables: Record<never, never>
     Views: Record<never, never>
     Functions: {
+      casino_step: { Args: { p_request: Json }; Returns: Json }
       confirm_result: { Args: { p_request: Json }; Returns: Json }
       duel_step: { Args: { p_request: Json }; Returns: Json }
       edit_profile: { Args: { p_request: Json }; Returns: Json }
@@ -16,6 +17,7 @@ export type Database = {
       manage_player: { Args: { p_request: Json }; Returns: Json }
       recover_access: { Args: { p_request: Json }; Returns: Json }
       score_team: { Args: { p_request: Json }; Returns: Json }
+      submit_count: { Args: { p_request: Json }; Returns: Json }
       submit_timer: { Args: { p_request: Json }; Returns: Json }
       tournament_step: { Args: { p_request: Json }; Returns: Json }
       write_bet: { Args: { p_request: Json }; Returns: Json }

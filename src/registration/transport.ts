@@ -62,6 +62,8 @@ function playerTask(task: unknown): boolean {
   if (!record(task)) return false
   if (task.kind === 'wait') return true
   if (task.kind === 'duel') return Array.isArray(task.opponents) && task.opponents.every(face)
+  if (task.kind === 'count') return typeof task.game_id === 'string' && integer(task.version)
+    && (task.value === null || integer(task.value)) && typeof task.editable === 'boolean'
   if (task.kind === 'timer') return typeof task.duel_id === 'string' && integer(task.attempt_no) && integer(task.target_s)
     && typeof task.can_start === 'boolean' && typeof task.mine_submitted === 'boolean'
   if (task.kind === 'bet') return typeof task.duel_id === 'string' && integer(task.window_no) && integer(task.version)
@@ -95,7 +97,8 @@ function tvScene(scene: unknown): scene is TVScene {
     case 'timer': return Array.isArray(scene.contestants) && scene.contestants.every(face) && integer(scene.target_s)
     case 'timer_results': return Array.isArray(scene.readings) && scene.readings.every(row=>record(row)&&face(row.player)
       && integer(row.elapsed_cs) && integer(row.error_cs))
-    case 'result': return ['team','played','forfeit','absent'].includes(String(scene.outcome))
+    case 'casino': return scene.game==='card_roulette' && scene.first_actor===null
+    case 'result': return ['team','played','forfeit','absent','casino'].includes(String(scene.outcome))
       && (scene.winning_team === null || ['A','B'].includes(String(scene.winning_team)))
       && Array.isArray(scene.awards) && scene.awards.every(a => record(a) && face(a.player) && integer(a.delta))
       && Array.isArray(scene.bets) && scene.bets.every(b=>publicBet(b) && integer(b.net))
@@ -205,7 +208,8 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
   }
 
   async function write<K extends 'join_tournament' | 'edit_profile' | 'manage_player' |
-    'tournament_step' | 'score_team' | 'confirm_result' | 'duel_step' | 'write_bet' | 'submit_timer' | 'recover_access'>(name: K, p_request: Writes[K]) {
+    'tournament_step' | 'score_team' | 'confirm_result' | 'duel_step' | 'write_bet' | 'submit_timer' |
+    'submit_count' | 'casino_step' | 'recover_access'>(name: K, p_request: Writes[K]) {
     await session()
     const { data, error } = await client.rpc(name, { p_request })
     if (error) throw new Error('Write outcome unavailable')
@@ -233,6 +237,8 @@ export function playerApi(url: string, key: string, tournament: string): PlayerA
     duel: request => write('duel_step', request),
     bet: request => write('write_bet', request),
     stop: request => write('submit_timer', request),
+    count: request => write('submit_count', request),
+    casino: request => write('casino_step', request),
     recover: request => write('recover_access', request),
     watch: channel.watch,
     watchAvatars: refresh => listen(client, `jingle:avatars:${tournament}`, refresh),

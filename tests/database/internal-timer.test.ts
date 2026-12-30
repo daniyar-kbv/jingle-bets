@@ -123,6 +123,14 @@ it('publishes one fixed 13-player schedule and keeps upcoming play skippable unt
   expect((await f.state()).control!.schedule).toEqual(drawn.schedule)
 })
 
+it('does not impose a playback wait on a timer introduction without a result in playback',async()=>{
+  const f=fixture()
+  // A cursor timestamp can be slightly ahead after the wall clock moves backward.
+  sql(`UPDATE jingle.tournaments SET stage_at=statement_timestamp()+interval '2 seconds' WHERE id='${f.room}';`)
+  ok(await f.draw())
+  expect((await f.broadcast()).current.scene).toBe('schedule')
+})
+
 it('cannot advance a schedule that was published and then skipped', async () => {
   const f=fixture()
   ok(await f.draw())
@@ -426,6 +434,30 @@ it('settles the series without a second award and introduces only Card Roulette'
   expect(await f.state()).toMatchObject({game:'card_roulette',status:'intro',duel_id:null})
   expect((await f.broadcast()).current).toEqual({scene:'intro',game:'card_roulette'})
 },15000)
+
+it('keeps Card Roulette unissued until timer correction playback reaches the restored intro',async()=>{
+  const f=fixture()
+  const groups=f.fixed()
+  for (const group of groups) {
+    ok(await f.step('availability',group,{available_ids:[],confirm_no_play:true}))
+    f.elapse(group)
+  }
+  const last=groups.at(-1)!
+  const result=(await f.state()).control!.undoable!.result_id
+  ok(await f.host('tournament_step',{action:'introduce',game_id:f.next}))
+  ok(await f.host('tournament_step',{action:'undo_result',result_id:result}))
+  ok(await f.step('availability',last,{available_ids:[],confirm_no_play:true}))
+  expect((await f.broadcast()).current).toMatchObject({scene:'result',outcome:'absent'})
+  expect(await f.host('tournament_step',{action:'issue_chips',game_id:f.next})).toEqual({ok:false,error:'wrong_phase'})
+  expect((await f.state()).control!.can_skip).toBe(false)
+  expect(await f.host('tournament_step',{action:'skip',game_id:f.next})).toEqual({ok:false,error:'wrong_phase'})
+  f.elapse(last)
+  expect((await f.broadcast()).current).toEqual({scene:'intro',game:'card_roulette'})
+  const corrected=(await f.state()).control!.undoable!.result_id
+  ok(await f.host('tournament_step',{action:'issue_chips',game_id:f.next}))
+  expect((await f.state()).control).toMatchObject({casino_stage:'issued',undoable:null})
+  expect(await f.host('tournament_step',{action:'undo_result',result_id:corrected})).toEqual({ok:false,error:'undo_closed'})
+})
 
 it('recovers exactly one existing identity under organizer approval and revokes the former session immediately', async () => {
   const f=fixture()

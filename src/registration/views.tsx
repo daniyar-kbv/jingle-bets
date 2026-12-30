@@ -6,6 +6,7 @@ import { avatars } from './avatars'
 import { useSnapshot } from './useSnapshot'
 import { gameNames, playbackDeadline, RumBroadcast, RumControls, type ScoreAction, type TournamentAction } from './rum-pong'
 import { SpectatorBet, Stopwatch, TimerBroadcast, TimerOrganizer, type BetAction, type DuelAction } from './internal-timer'
+import { CountInput, RouletteNextAction, RouletteSheet, type CasinoAction, type CountAction } from './card-roulette'
 import styles from './views.module.css'
 
 const messages: Record<Failure, string> = {
@@ -357,6 +358,19 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     void execute(()=>api.bet(request))
   }
 
+  function count(fields: CountAction) {
+    if (!value || disabled) return
+    const request={...fields,tournament_id:value.tournament_id,operation_id:crypto.randomUUID()}
+    void execute(()=>api.count(request))
+  }
+
+  function casino(fields: CasinoAction) {
+    if (!value || !control || disabled) return
+    const request={...fields,tournament_id:value.tournament_id,operation_id:crypto.randomUUID(),
+      control_version:control.control_version}
+    void execute(()=>api.casino(request))
+  }
+
   function recover(fields: RecoveryChoice) {
     if (!value || disabled) return
     const scope={tournament_id:value.tournament_id,operation_id:crypto.randomUUID()}
@@ -412,6 +426,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     {task?.kind === 'timer' && value && me && <Stopwatch key={`${value.tournament_id}:${me.id}:${task.duel_id}:${task.attempt_no}`}
       task={task} enabled={!disabled} online={status==='ready'} tournament={value.tournament_id} playerId={me.id}
       stop={api.stop} reconcile={reconnect}/>}
+    {task?.kind === 'count' && (task.editable
+      ? <CountInput key={`count:${me?.id}:${task.game_id}:${task.version}`} label="Ваш подсчёт" value={task.value}
+          disabled={disabled} onSubmit={total=>count({game_id:task.game_id,count_version:task.version,total})}/>
+      : <p>Ваш подсчёт · {task.value??'Ожидается'}</p>)}
     {personal?.screen === 'withdrawn' && <div className={styles.actions}><p>Вы вышли из турнира.</p>
       <button type="button" disabled={disabled} onClick={() => setHistory({ player: personal.me, source: 'personal' })}>История</button></div>}
     {personal?.screen === 'awards' && <p>Подводим итоги.</p>}
@@ -422,8 +440,12 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       view={value} disabled={disabled} act={duel}
       showSchedule={game_id=>tournamentCommand('step',{action:'show_schedule',game_id})}
       confirm={duel_id=>{if(value.game_id) confirm(value.game_id,duel_id)}} />}
+    {control && value?.game === 'card_roulette' && <RouletteSheet key={`roulette:${value.game_id}`}
+      view={value} disabled={disabled} act={casino}/>}
     {control && value && <RumControls key={`tournament-controls:${value.game_id ?? 'lobby'}`} view={value} disabled={disabled}
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
+      primaryAction={value.game==='card_roulette'&&<RouletteNextAction view={value} disabled={disabled}
+        issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
       step={fields => tournamentCommand('step', fields)} score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
   </main>
 }

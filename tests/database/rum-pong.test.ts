@@ -82,7 +82,8 @@ function fixture() {
   const total = () => Number(sql(`SELECT SUM(balance) FROM jingle.players WHERE tournament_id='${room}'`))
   const ledger = () => sql(`SELECT count(*) FROM jingle.players p WHERE p.tournament_id='${room}' AND
     p.balance <> (SELECT coalesce(sum(t.delta),0) FROM jingle.transactions t WHERE t.player_id=p.id)`)
-  const elapseOpening = () => sql(`UPDATE jingle.tournaments SET stage_at=stage_at-interval '6 seconds' WHERE id='${room}'`)
+  // Post-opening scenarios should have a margin past the six-second playback boundary.
+  const elapseOpening = () => sql(`UPDATE jingle.tournaments SET stage_at=stage_at-interval '8 seconds' WHERE id='${room}'`)
   const tokenHash = createHash('sha256').update(token).digest('hex')
   const channelName = 'jingle:tv:' + createHash('sha256').update(`jingle-tv:${tokenHash}`).digest('hex')
   return {room,games,state,screen,action,step,score,confirm,total,ledger,elapseOpening,channelName}

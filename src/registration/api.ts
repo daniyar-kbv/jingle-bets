@@ -15,6 +15,8 @@ export interface PlayerApi {
   duel(request: Writes['duel_step']): Promise<Reply<Ack>>
   bet(request: Writes['write_bet']): Promise<Reply<Ack>>
   stop(request: Writes['submit_timer']): Promise<Reply<Ack>>
+  count(request: Writes['submit_count']): Promise<Reply<Ack>>
+  casino(request: Writes['casino_step']): Promise<Reply<Ack>>
   recover(request: Writes['recover_access']): Promise<Reply<Ack>>
   watch: Watch
   watchAvatars(refresh: () => void): () => void

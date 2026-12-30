@@ -113,7 +113,9 @@ describe('isolated registration, ownership and history', () => {
     expect(sql("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'jingle'")).toBe('7')
     expect(sql("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'jingle'")).toBe('95')
     expect(sql("SELECT string_agg(proname, ',' ORDER BY proname) FROM pg_proc WHERE pronamespace = 'public'::regnamespace"))
-      .toBe('confirm_result,duel_step,edit_profile,get_history,get_state,get_tv,join_tournament,manage_player,recover_access,score_team,submit_timer,tournament_step,write_bet')
+      .toBe('casino_step,confirm_result,duel_step,edit_profile,get_history,get_state,get_tv,join_tournament,manage_player,recover_access,score_team,submit_count,submit_timer,tournament_step,write_bet')
+    expect(sql("SELECT has_function_privilege('anon','public.submit_count(jsonb)','execute') OR has_function_privilege('anon','public.casino_step(jsonb)','execute')"))
+      .toBe('f')
   })
 
   it('registers one organizer, gives one opening credit and reuses the original identity', async () => {

@@ -43,6 +43,8 @@ function phone(initial: MyView) {
     bet: vi.fn().mockResolvedValue(ack),
     stop: vi.fn().mockResolvedValue(ack),
     recover: vi.fn().mockResolvedValue(ack),
+    count: vi.fn().mockResolvedValue(ack),
+    casino: vi.fn().mockResolvedValue(ack),
     watch: (refresh, update) => {
       notify = refresh
       connection = update
@@ -71,6 +73,59 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it('submits a personal casino count of zero and asks the player to recount 63', async () => {
+    const {api}=phone({...lobby,phase:'running',game:'card_roulette',game_id:'casino',status:'playing',
+      personal:{screen:'playing',me:player,balance:80,task:{kind:'count',game_id:'casino',value:null,version:4,editable:true}}})
+    render(<Phone api={api}/>)
+    const input=await screen.findByRole('spinbutton',{name:'Ваш подсчёт'})
+    const send=screen.getByRole('button',{name:'Сохранить подсчёт'})
+    expect((send as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(input,{target:{value:'63'}})
+    expect(screen.getByText(/пересчитайте фишки/i)).toBeTruthy()
+    expect((send as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(input,{target:{value:'0'}})
+    fireEvent.click(send)
+    expect(api.count).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({game_id:'casino',count_version:4,total:0}))
+  })
+
+  it('keeps organizer counts private, shares the personal form and reviews unchecked zero totals', async () => {
+    const partner={...player,id:'partner',nickname:'Другой игрок'}
+    const {api}=phone({...lobby,phase:'running',game:'card_roulette',game_id:'casino',status:'playing',
+      personal:{screen:'playing',me:player,balance:80,task:{kind:'count',game_id:'casino',value:0,version:1,editable:true}},
+      control:{...control,casino_stage:'collecting',roster:[player,partner].map(face=>({...face,status:'active',visible_balance:80})),
+        count_sheet:[player,partner].map(face=>({player_id:face.id,opening:80,value:0,version:1,checked:false,corrected:false,early:false}))}})
+    render(<Phone api={api}/>)
+    expect((await screen.findByRole('spinbutton',{name:'Ваш подсчёт'}) as HTMLInputElement).value).toBe('0')
+    expect(screen.getByText(/Итого собрано · 0/)).toBeTruthy()
+    const review=screen.getByRole('button',{name:'Проверить ведомость'})
+    expect((review as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(review)
+    expect(api.casino).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({game_id:'casino',action:'review',control_version:5}))
+  })
+
+  it('shows issuance and the separate start control with the shared inventory warning', async () => {
+    const intro: MyView={...lobby,phase:'running',game:'card_roulette',game_id:'casino',status:'intro',
+      personal:{screen:'playing',me:player,balance:80,task:{kind:'wait'}},control:{...control,can_skip:true}}
+    const {api}=phone(intro)
+    api.state.mockResolvedValueOnce(intro).mockResolvedValue({...intro,status:'playing',
+      control:{...control,casino_stage:'issued',shortage:true,count_sheet:[]}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Выдать фишки'}))
+    expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'issue_chips',game_id:'casino'}))
+    expect(await screen.findByText(/не хватает фишек/i)).toBeTruthy()
+    expect(screen.getByRole('button',{name:'Начать Карточную рулетку'})).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Пропустить игру'})).toBeNull()
+  })
+
+  it('shows five physical draws and the roulette multipliers on TV', async () => {
+    const view:TVView={game:'card_roulette',at:new Date().toISOString(),rules_until:null,next:null,
+      current:{scene:'casino',game:'card_roulette',first_actor:null}}
+    render(<Television api={{state:async()=>view,watch:()=>()=>undefined}} />)
+    expect(await screen.findByRole('heading',{name:'Карточная рулетка'})).toBeTruthy()
+    expect(screen.getByText(/5 розыгрышей/)).toBeTruthy()
+    expect(screen.getByText(/цвет.*×2.*масть.*×4.*достоинство.*×13/i)).toBeTruthy()
+    expect(screen.queryAllByRole('button')).toEqual([])
+  })
   it('lets an unregistered visitor request recovery without replacing the existing profile', async () => {
     const {api}=phone({...joining,recovery:{players:[player],pending_player_id:null,organizer_registered:true}} as MyView)
     render(<Phone api={api}/>)
