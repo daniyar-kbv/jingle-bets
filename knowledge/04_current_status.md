@@ -1,6 +1,12 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the local Mac browser runs and hosted Supabase setup. Pages deployment, physical rehearsal and final acceptance remain open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. Physical rehearsal and final acceptance remain open.
+
+## Stage 7 Cloudflare Pages
+
+On 2026-12-31 Cloudflare Pages Free received the production build from [ad6d858](https://github.com/daniyar-kbv/jingle-bets/commit/ad6d858da432ce504bb3dda493bb8bd68f762f55) through Direct Upload. Future deployments require an explicit upload. The type check passed and a fresh build matched the hosted Supabase test build byte for byte. The 29-file archive contained only the static client, web artwork, fonts and licenses. The public client configuration points to the Stockholm project. The private role links and secret keys were excluded.
+
+On the stable Pages origin the built-in Mac browser loaded the registration screen with all 20 portraits, the logo and both PT Serif subsets. The test organizer recovered control, reloaded and retained one opening credit of 50. The TV lobby showed both synthetic participants and followed two name edits without manual refresh. Its registration link matched the test player URL with only the tournament parameter. No live tournament link was used. See the [initial hostname checks](staging-production-issues.md) for the separate deployment URL.
 
 ## Stage 7 hosted Supabase
 
