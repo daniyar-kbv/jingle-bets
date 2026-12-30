@@ -12,6 +12,8 @@ No application, migrations, deployment or release yet. Permissions, concurrency,
 
 ## Design
 
+All 20 avatar PNGs are ready for review. The 1024 × 1024 exports were checked at 248 and 52 pixels. The medallion interiors passed opacity checks after correction. Figma still uses the original eight portraits.
+
 The editable Figma UI kit is under owner review. It covers shared styles, phone controls, betting, organizer actions and TV examples on one canvas. The [festive ruby accent](03_decisions.md#2026-12-30---festive-ruby-accent) is approved. Inter stands in for system UI text. Typography, other colors and dimensions remain provisional. Device testing is pending.
 
 The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.

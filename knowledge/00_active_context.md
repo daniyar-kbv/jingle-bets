@@ -6,7 +6,7 @@ The architecture and [implementation sequence](07_implementation_plan.md) are ag
 
 ## Design
 
-Complete the [20 avatars](03_decisions.md#2026-12-30---avatar-collection) using the penguin, fox, bear and tiger as style references. Check the remaining 16 together at portrait and phone sizes before integrating the collection into Figma.
+Review the [20 portraits](03_decisions.md#2026-12-30---avatar-collection) together before updating the eight existing avatar components and adding the remaining twelve in Figma.
 
 Review the single-canvas UI kit against the [shared design principles](03_decisions.md#2026-12-30---shared-phone-and-tv-design-system). Compare PT Serif and Source Serif 4 in Cyrillic and review colors, sizes and action hierarchy before starting individual screens.
 
