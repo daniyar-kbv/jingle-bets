@@ -1,6 +1,6 @@
 # Database and RPC contract
 
-Approved 2026-12-30. The [decisions](03_decisions.md#2026-12-30---application-architecture) set the infrastructure boundary. Use the [TypeScript definitions](06_typescript_contracts.md) for exact payload shapes, the [rules](02_goals_and_requirements.md) for calculations and the [plan](07_implementation_plan.md) for acceptance cases and remaining gaps. This specification describes intended behavior before migrations.
+Approved 2026-12-30. The [decisions](03_decisions.md#2026-12-30---application-architecture) set the infrastructure boundary. Use the [TypeScript definitions](06_typescript_contracts.md) for exact payload shapes, the [rules](02_goals_and_requirements.md) for calculations and the [plan](07_implementation_plan.md) for acceptance cases and remaining gaps. See [current status](04_current_status.md#engineering) for migration and test coverage.
 
 ## State transitions
 
