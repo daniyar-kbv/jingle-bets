@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - [Stage 3](07_implementation_plan.md#3-internal-timer) is on main. [Stage 4](07_implementation_plan.md#4-card-roulette) passed local functional checks and awaits approval to publish the code. Visual design continues.
+**Active** - [Stage 4](07_implementation_plan.md#4-card-roulette) is on main. [Stage 5](07_implementation_plan.md#5-tournament-finish) is in local development. Visual design continues.
 
 ## Engineering
 
@@ -28,7 +28,7 @@ Local stage 3 tests covered repeated organizer recovery, player approval and rej
 
 The [event rules](02_goals_and_requirements.md#temporary-absence) assume contestants stay until their timer duel ends. A withdrawal during an active attempt leaves the duel waiting for a reading. In a local database check, restoring the player and restarting their attempt preserved the target and the other attempt. The duel reached review. A separate access transfer during play rejected a delayed stop from the old session and accepted the replacement once.
 
-Local stage 4 adds `submit_count` and `casino_step`. The production build passed with a Vite size warning for the 505 kB JavaScript bundle. All 32 application and 41 local database tests passed. Replaying migrations 001–019 reproduced seven tables, 95 fields, 15 public RPCs and the same function definitions. Tests covered private updates, competing edits, correction playback and a clock shift outside playback.
+The [stage 4 source](https://github.com/daniyar-kbv/jingle-bets/commit/28c1a43715f8b4df6e8e3ea59b7b2fa901c3b9de) on main adds `submit_count` and `casino_step`. The production build passed with a Vite size warning for the 505 kB JavaScript bundle. All 32 application and 41 local database tests passed. Replaying migrations 001–019 reproduced seven tables, 95 fields, 15 public RPCs and the same function definitions. Tests covered private updates, competing edits, correction playback and a clock shift outside playback.
 
 In the 13-player rehearsal, 1,210 chips remained on the ledger while the sheet showed 1,200. Confirmation and a retry posted a single change of -10. All balances matched their histories. An unchanged sheet produced no entries on confirmation, reversal or reconfirmation. Allocation checks covered 105 sets of 16 balances against the specified inventory. The physical set still needs a count.
 
