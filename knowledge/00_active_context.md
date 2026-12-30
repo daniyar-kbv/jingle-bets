@@ -2,7 +2,7 @@
 
 ## Engineering
 
-[Stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) is underway locally. Start with failing registration and recovery acceptance cases in the [local test environment](03_decisions.md#2026-12-30---test-environment-history-and-awards-recovery). Verify the six RPCs, role and tournament isolation, one-time credits, lobby and reconnect behavior before progressing. Use synthetic data only. See [status](04_current_status.md) for proof limits and [later dependencies](07_implementation_plan.md#dependencies-by-stage) for open cases.
+The [stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) implementation is local. Keep the unpublished application, tests and migrations together. Before external testing, resolve asset distribution and hosting access. Check the registration QR from a separate device on a reachable origin and verify the approved screens on target devices. The next planned feature is [Rum Pong](07_implementation_plan.md#2-rum-pong). Use synthetic data only. See [status](04_current_status.md) for proof limits and [later dependencies](07_implementation_plan.md#dependencies-by-stage) for open cases.
 
 ## Design
 

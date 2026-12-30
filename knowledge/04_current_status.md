@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - [stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) in local development alongside visual design.
+**Active** - [stage 1](07_implementation_plan.md#1-infrastructure-registration-and-lobby) tested locally. Visual design continues.
 
 ## Engineering
 
@@ -8,7 +8,11 @@ The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-1
 
 The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. Counts match seven tables, 94 fields, nine game codes, three reads and twelve writes. The [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) is an arithmetic example only.
 
-Application and database work is local. No deployment or release yet. Permissions, concurrency, runtime recovery, physical chip inventory, actual play times, device behavior, full rehearsal and owner acceptance remain unverified.
+The local, unpublished application includes anonymous registration, profiles, organizer actions, history, Realtime updates and the read-only TV lobby. The local schema has seven private tables and six public RPCs. Eight application tests and ten integration tests passed, and the production build compiled. The integration checks used isolated synthetic tournaments on local Supabase, including competing registrations, one-time credits, role checks, private history and notification scope.
+
+In the built-in browser, separate sessions registered, the TV roster updated without a reload and the controls locked during a local gateway outage. On recovery, the balance and open history refreshed together. At 1280 × 720, all 16 synthetic players and the QR code fit without scrolling, with 48 px TV padding. At 360 and 390 px, the profile grid retained all 20 avatar options and long labels wrapped without isolated final letters. These checks cover the functional stage 1 screens only.
+
+The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 
 ## Design
 
