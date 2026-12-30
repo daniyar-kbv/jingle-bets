@@ -45,7 +45,7 @@ Use `award_step` for disputed places, individual reveals and automatic publicati
 | 1 | Blackjack | Reuse casino settlement. Apply departure rules, credit a zero once and allow differences against the house. |
 | 2 | Memory | Draw the starter and handle Mini Memory. At 4-3-3 pay 80/20/20 and return 60 on a winning 20 bet. |
 | 3 | Air Hockey | A three-way cycle repeats the round with locked bets. Confirm one overall settlement. |
-| 4 | Bounce Pong | Align the application type with the shared field. Start with five cups per value. Test 28 and overshoots, the one-throw reply with cups left, immediate review on the last cup and undo across both endings. |
+| 4 | Bounce Pong | Align the application type with the shared field. Start with five cups per value. Test immediate review at 28 or above with cups left and on the last cup. Reject extra throws and undo the winning hit before confirmation. |
 | 5 | Minesweeper | Balance teams and exercise scouting, extra turns and mini play. Undo a reveal and a scout to restore the turn and requests. |
 | 6 | Texas Hold'em | Draw first action and reconcile early exits. Contributions 30/70/70 can pay 90/40/40 with no calculator posting. Collecting 450 plus 50 early matches 500 issued. Warn at 490. |
 

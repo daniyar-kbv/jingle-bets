@@ -72,7 +72,7 @@ export type GameStates = {
   air_hockey: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   blackjack: CasinoState
   // One shared field. Each value starts at five and can fall to zero.
-  bounce_pong: TeamPlay & { remaining: Cups; round: 'regular'; reply_due: boolean }
+  bounce_pong: TeamPlay & { remaining: Cups; round: 'regular' }
   memory: { schedule_shown: boolean; revealed_bet_ids: Id[] }
   holdem: CasinoState & { first_actor: Id }
 }
