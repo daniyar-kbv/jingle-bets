@@ -310,6 +310,12 @@ The larger TV standings names supersede the original 19 / 26 setting. Check Cyri
 
 The owner approved ruby `#A92330` for seasonal decoration on phones and TV. Use it sparingly on phones and pair it with gold on hanging TV ornaments. Keep the error color distinct and retain flat gold for key actions and selection.
 
+## 2026-12-30 - Logo and tournament chip
+
+The approved standalone logo replaces the cropped lobby header. Use the same gold lettering and twin bells with a ruby bow in the full and compact versions. The full version includes the Russian subtitle. The compact version omits it. Use the bells and bow alone for the small mark. Keep branches, hanging ornaments and the frame separate from the transparent logo artwork.
+
+Use the approved gold chip with emerald inlays and a central gold spade for tournament balances. Keep the vector source for scaling.
+
 ## 2026-12-30 - Avatar collection
 
 Offer 20 unique portraits so the last of 16 players still has five choices. Keep the emerald and gold medallions. Draw expressive, funny guests at an upscale New Year's casino party. Expressions, poses and accessories can depart from the lobby artwork.
