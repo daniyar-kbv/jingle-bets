@@ -1,10 +1,10 @@
 # Current status
 
-**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory, Air Hockey and Bounce Pong are on main. Minesweeper is in development. Visual design continues.
+**Active** - [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Stages 1–5, Blackjack, Memory, Air Hockey and Bounce Pong are on main. Minesweeper passed local functional checks and awaits approval for code publication. Visual design continues.
 
 ## Engineering
 
-The [Bounce Pong source](https://github.com/daniyar-kbv/jingle-bets/commit/c6f72d4087a05ea380565a3a5b5027054a91bd04) on main implements the [shared field and immediate win](02_goals_and_requirements.md#game-rules). The published code stores the previous score and draft for each Bounce Pong undo step. The new [Minesweeper types](06_typescript_contracts.md) for mine counts and undo frames await implementation on main.
+The [Bounce Pong source](https://github.com/daniyar-kbv/jingle-bets/commit/c6f72d4087a05ea380565a3a5b5027054a91bd04) on main implements the [shared field and immediate win](02_goals_and_requirements.md#game-rules). The published code stores the previous score and draft for each Bounce Pong undo step. The [Minesweeper types](06_typescript_contracts.md) for mine counts and undo frames match the local implementation. They are pending in the published application.
 
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 
@@ -77,6 +77,12 @@ In local Supabase, Bounce Pong continued at 25 to 26 and stopped at 28 to 26, 28
 For 13 players, the team balance difference matched the minimum over all 1,716 possible splits. Skipping Blackjack preserved the last Air Hockey duel as the standings baseline. In a separate run, reversing Bounce Pong during a locked Memory window refunded the stake and reopened an empty window with the same groups. All balances matched their ledgers after all six groups.
 
 In the built-in browser, the TV showed both eight-player teams and the shared counts at 1280 × 720. At 360 × 780 and 390 × 844, the organizer could see the score, all five throw buttons and undo above the rosters. Reloading restored the 25 to 0 score and the exhausted row. The TV rules overlay preserved the game. After confirmation at 28 to 0, eight awards took the total from 840 to 1,480. The TV showed the standings until manual advance to Memory.
+
+With Minesweeper, all 81 application tests and 109 database tests passed locally using two database test workers. The production build passed with a 531 kB chunk warning. Replaying migrations 001–029 in isolated schemas reproduced seven tables, 95 fields, 16 public RPCs and the same function bodies. The documented types passed strict TypeScript checking.
+
+Independent local RPC checks covered all 16 ordered outcome pairs at the end of regular play, in extra play and in Mini Minesweeper, including undo. A score of −14 beat −16. Impossible outcomes preserved the current turn and scouting state. An additional 13-player run continued from Roulette through Memory to the Hold'em introduction. Correcting Minesweeper after Hockey betting closed refunded the stake and reopened an empty window with the same groups. The final 3,070 chips matched the individual histories.
+
+In the built-in browser, 16 players completed 12 regular and four extra pairs of turns. Two matching defusals reset the mini boards and scores. Undo restored 5 to 3 and the last hidden mine. Reloading preserved the award exclusion. Undoing the exclusion and then the last reveal restored the turn. Eight awards of 40 brought the total from 800 to 1,120. At 360 and 390 px the phone showed complete counter labels. Both teams and the standings fit the 1280 × 720 TV viewport with long Cyrillic names.
 
 Implementation of the [organizer guides](02_goals_and_requirements.md#organizer-game-guides) is pending. The current organizer menu can show the active rules on TV. It has no private nine-game reader yet. Phone betting supports the collapsible outstanding list and pinned close action. Check the [stake controls](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) and overflow cues against the final designs.
 
