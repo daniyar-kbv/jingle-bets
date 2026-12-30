@@ -129,9 +129,16 @@ export function playbackDeadline(view: TVView) {
   return null
 }
 
-export function RumBroadcast({ scene, portrait }: { scene: TVScene; portrait: (face: Face) => ReactNode }) {
+export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: Game|null; portrait: (face: Face) => ReactNode }) {
   const rouletteRules = <><p>5 розыгрышей. Можно пропустить любой розыгрыш или поставить 10 фишек на один вариант.</p>
     <p>Цвет ×2 · Масть ×4 · Достоинство ×13. Возврат включает ставку.</p></>
+  const blackjackRules = <>
+    <p>5 раздач. Ставка 10 или 20 фишек. Любую раздачу можно пропустить.</p>
+    <p>Цель — приблизиться к 21 без перебора. Возьмите карту или остановитесь.</p>
+    <p>Дилер может играть свою руку отдельно от банка. Банк берёт карты, пока очков меньше 17.</p>
+    <p>Победа ×2 со ставкой. Ничья при равных очках — возврат ставки. Перебор — проигрыш.</p>
+  </>
+  const casinoResult=game==='blackjack'?'Блэкджек завершён':game==='card_roulette'?'Карточная рулетка завершена':'Расчёт фишек завершён'
   switch (scene.scene) {
     case 'opening': return <section className={styles.broadcast}>
       <h2>9 игр · 1 победитель</h2><p>Участников · {scene.count}</p><p>Стартовый баланс · 50 фишек</p>
@@ -145,9 +152,11 @@ export function RumBroadcast({ scene, portrait }: { scene: TVScene; portrait: (f
       {scene.game === 'internal_timer' && <p>На своём телефоне начните и остановите секундомер.
         Побеждает игрок, чьё время ближе всего к общей цели.</p>}
       {scene.game === 'card_roulette' && rouletteRules}
+      {scene.game === 'blackjack' && blackjackRules}
     </section>
     case 'casino': return <section className={styles.broadcast}><h2>{gameNames[scene.game]}</h2>
       {scene.game==='card_roulette'&&rouletteRules}
+      {scene.game==='blackjack'&&blackjackRules}
     </section>
     case 'teams': return <section className={styles.broadcast}>
       <h2>Ром понг</h2><p>Начинает {teamInText(scene.starts)}. Победа · {scene.award} фишек.</p>
@@ -161,7 +170,7 @@ export function RumBroadcast({ scene, portrait }: { scene: TVScene; portrait: (f
     </section>
     case 'result': return <section className={styles.broadcast}>
       <h2>{scene.outcome==='team'?outcomeName(scene.winning_team??'draw')
-        :scene.outcome==='casino'?'Карточная рулетка завершена'
+        :scene.outcome==='casino'?casinoResult
         :scene.winner?`Победитель · ${scene.winner.nickname}`:'Дуэль завершена без игры'}</h2>
       <ul className={styles.awards}>
         {scene.awards.map(({ player, delta }) => <li key={player.id}>{portrait(player)}<span>{player.nickname}</span><strong>+{delta}</strong></li>)}

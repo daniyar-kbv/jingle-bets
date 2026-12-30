@@ -6,7 +6,7 @@ import { avatars } from './avatars'
 import { useSnapshot } from './useSnapshot'
 import { gameNames, playbackDeadline, RumBroadcast, RumControls, type ScoreAction, type TournamentAction } from './rum-pong'
 import { SpectatorBet, Stopwatch, TimerBroadcast, TimerOrganizer, type BetAction, type DuelAction } from './internal-timer'
-import { CountInput, RouletteNextAction, RouletteSheet, type CasinoAction, type CountAction } from './card-roulette'
+import { CasinoNextAction, CasinoSheet, CountInput, type CasinoAction, type CountAction } from './casino'
 import { awardRevealMs, AwardsBroadcast, AwardsOrganizer, useAwardPublication, type AwardAction } from './awards'
 import styles from './views.module.css'
 
@@ -406,6 +406,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   }
 
   const running = value?.phase === 'running'
+  const casinoGame = value?.game === 'card_roulette' || value?.game === 'blackjack'
   const managedDuel = control?.duel_status === 'settled' ? control.next_duel_id : value?.duel_id ?? control?.next_duel_id
   const roster = control && value && <Roster key={embargo?'awards':'playing'} control={control} me={me?.id}
     phase={embargo?'awards':value.phase} disabled={disabled}
@@ -465,11 +466,11 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       view={value} disabled={disabled} act={duel}
       showSchedule={game_id=>tournamentCommand('step',{action:'show_schedule',game_id})}
       confirm={duel_id=>{if(value.game_id) confirm(value.game_id,duel_id)}} />}
-    {running && !embargo && control && value?.game === 'card_roulette' && <RouletteSheet key={`roulette:${value.game_id}`}
+    {running && !embargo && control && casinoGame && <CasinoSheet key={`casino:${value.game_id}`}
       view={value} disabled={disabled} act={casino}/>}
     {control && value && <RumControls key={`tournament-controls:${value.game_id ?? 'lobby'}`} view={value} disabled={disabled}
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
-      primaryAction={value.game==='card_roulette'&&<RouletteNextAction view={value} disabled={disabled}
+      primaryAction={casinoGame&&<CasinoNextAction view={value} disabled={disabled}
         issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
       step={fields => tournamentCommand('step', fields)} score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
   </main>
@@ -523,6 +524,6 @@ export function Television({ api }: { api: TvApi }) {
     {scene?.scene==='awards' && value && <AwardsBroadcast scene={scene} at={value.at} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>}
     {scene && scene.scene!=='awards' && !lobby && (['schedule','betting','locked','timer','timer_results'].includes(scene.scene)
       ?<TimerBroadcast scene={scene} portrait={member=><Avatar avatarKey={member.avatar_key}/>}/>
-      :<RumBroadcast scene={scene} portrait={member => <Avatar avatarKey={member.avatar_key} />} />)}
+      :<RumBroadcast scene={scene} game={value?.game??null} portrait={member => <Avatar avatarKey={member.avatar_key} />} />)}
   </main>
 }

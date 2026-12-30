@@ -27,7 +27,7 @@ export function CountInput({label,value,disabled,onSubmit}: {
 
 const amount=(value:number)=>value>0?`+${value}`:String(value)
 
-export function RouletteSheet({view,disabled,act}: {view:MyView; disabled:boolean; act:(fields:CasinoAction)=>void}) {
+export function CasinoSheet({view,disabled,act}: {view:MyView; disabled:boolean; act:(fields:CasinoAction)=>void}) {
   const [editing,setEditing]=useState<{id:string; action:'correct'|'collect_early'}|null>(null)
   const control=view.control
   const stage=control?.casino_stage
@@ -75,6 +75,9 @@ export function RouletteSheet({view,disabled,act}: {view:MyView; disabled:boolea
                 onClick={()=>setEditing({id:row.player_id,action:'collect_early'})}>Собрать досрочно</button>}
             </div>
             {editing?.id===row.player_id&&(editing.action==='correct'?collecting:early)&&<>
+              {view.game==='blackjack'&&editing.action==='collect_early'&&<p>
+                Если игрок ушёл, не закончив ход, больше не давайте ему карт. Завершите текущую раздачу, затем соберите фишки.
+              </p>}
               <CountInput key={row.version} label={`Подсчёт · ${name}`} value={row.value} disabled={disabled}
                 onSubmit={total=>{
                   act({...makeScope(row),action:editing.action,total})
@@ -89,17 +92,18 @@ export function RouletteSheet({view,disabled,act}: {view:MyView; disabled:boolea
   </section>
 }
 
-export function RouletteNextAction({view,disabled,issue,act,confirm}: {
+export function CasinoNextAction({view,disabled,issue,act,confirm}: {
   view:MyView; disabled:boolean; issue:(gameId:string)=>void; act:(fields:CasinoAction)=>void; confirm:(gameId:string)=>void
 }) {
   const game_id=view.game_id
   const control=view.control
-  if(!control||!game_id||view.game!=='card_roulette') return null
+  if(!control||!game_id||(view.game!=='card_roulette'&&view.game!=='blackjack')) return null
+  const startLabel=view.game==='blackjack'?'Начать Блэкджек':'Начать Карточную рулетку'
   if(view.status==='intro'&&control.can_skip) return <button className={styles.primary} type="button" disabled={disabled}
     onClick={()=>issue(game_id)}>Выдать фишки</button>
   switch(control.casino_stage) {
     case 'issued': return <button className={styles.primary} type="button" disabled={disabled}
-      onClick={()=>act({game_id,action:'play'})}>Начать Карточную рулетку</button>
+      onClick={()=>act({game_id,action:'play'})}>{startLabel}</button>
     case 'playing': return <button className={styles.primary} type="button" disabled={disabled}
       onClick={()=>act({game_id,action:'collect'})}>Открыть сбор фишек</button>
     case 'collecting': return <button className={styles.primary} type="button"

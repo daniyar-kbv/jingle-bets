@@ -74,6 +74,54 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it('offers Blackjack issuance and play through the shared casino controls', async () => {
+    const intro:MyView={...lobby,phase:'running',game:'blackjack',game_id:'blackjack',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_skip:true}}
+    const {api}=phone(intro)
+    api.state.mockResolvedValueOnce(intro).mockResolvedValue({...intro,status:'playing',control:{...control,casino_stage:'issued',
+      allocation:{[player.id]:{'10':3,'20':1}},count_sheet:[{player_id:player.id,opening:50,value:null,
+        checked:false,early:false,corrected:false,version:0}],roster:[{...player,status:'active',visible_balance:50}]}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Выдать фишки'}))
+    expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'issue_chips',game_id:'blackjack'}))
+    expect(await screen.findByText('10 × 3, 20 × 1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:'Начать Блэкджек'}))
+    expect(api.casino).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'play',game_id:'blackjack'}))
+  })
+
+  it('uses the shared count form for a Blackjack departure and tells the organizer to finish the hand first', async () => {
+    const leaving={...player,id:'leaving',nickname:'Выбывший игрок'}
+    const {api}=phone({...lobby,phase:'running',game:'blackjack',game_id:'blackjack',status:'playing',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,casino_stage:'playing',
+        roster:[{...leaving,status:'withdrawn',visible_balance:50}],count_sheet:[{player_id:leaving.id,opening:50,value:null,
+          checked:false,early:false,corrected:false,version:0}]}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Собрать досрочно · Выбывший игрок'}))
+    expect(screen.getByText(/ушёл, не закончив ход.*не давайте ему карт/i)).toBeTruthy()
+    expect(screen.getByText(/завершите текущую раздачу/i)).toBeTruthy()
+    fireEvent.change(screen.getByRole('spinbutton',{name:'Подсчёт · Выбывший игрок'}),{target:{value:'40'}})
+    fireEvent.click(screen.getByRole('button',{name:'Сохранить подсчёт'}))
+    expect(api.casino).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'collect_early',game_id:'blackjack',total:40}))
+  })
+
+  it('shows physical Blackjack rules and names the Blackjack settlement on the TV', async () => {
+    const active:TVView={game:'blackjack',at:new Date().toISOString(),rules_until:null,next:null,
+      current:{scene:'casino',game:'blackjack',first_actor:null}}
+    const read=vi.fn().mockResolvedValue(active)
+    let refresh=()=>{}
+    render(<Television api={{state:read,watch:notify=>{refresh=notify;return ()=>undefined}}}/>)
+    expect(await screen.findByText(/5 раздач.*10 или 20.*пропустить/i)).toBeTruthy()
+    expect(screen.getByText(/21 без перебора.*возьмите карту или остановитесь/i)).toBeTruthy()
+    expect(screen.getByText(/дилер.*отдельно от банка/i)).toBeTruthy()
+    expect(screen.getByText(/×2.*ничья.*возврат ставки/i)).toBeTruthy()
+    expect(screen.queryAllByRole('button')).toEqual([])
+    read.mockResolvedValue({...active,current:{scene:'result',outcome:'casino',winning_team:null,winner:null,awards:[],bets:[]}})
+    await act(async()=>refresh())
+    expect(screen.getByRole('heading',{name:'Блэкджек завершён'})).toBeTruthy()
+    read.mockResolvedValue({...active,game:'card_roulette',current:{scene:'result',outcome:'casino',winning_team:null,winner:null,awards:[],bets:[]}})
+    await act(async()=>refresh())
+    expect(screen.getByRole('heading',{name:'Карточная рулетка завершена'})).toBeTruthy()
+  })
   it('requires explicit confirmation to finish and can cancel the warning', async () => {
     const {api}=phone({...lobby,phase:'running',game:'card_roulette',game_id:'casino',status:'completed',
       personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},control:{...control,can_finish:true}})

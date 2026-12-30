@@ -97,7 +97,7 @@ function tvScene(scene: unknown): scene is TVScene {
     case 'timer': return Array.isArray(scene.contestants) && scene.contestants.every(face) && integer(scene.target_s)
     case 'timer_results': return Array.isArray(scene.readings) && scene.readings.every(row=>record(row)&&face(row.player)
       && integer(row.elapsed_cs) && integer(row.error_cs))
-    case 'casino': return scene.game==='card_roulette' && scene.first_actor===null
+    case 'casino': return (scene.game==='card_roulette'||scene.game==='blackjack') && scene.first_actor===null
     case 'result': return ['team','played','forfeit','absent','casino'].includes(String(scene.outcome))
       && (scene.winning_team === null || ['A','B'].includes(String(scene.winning_team)))
       && Array.isArray(scene.awards) && scene.awards.every(a => record(a) && face(a.player) && integer(a.delta))
