@@ -69,7 +69,7 @@ All columns are NOT NULL unless marked ?. All tables have `id uuid primary key d
 
 - `game_id uuid`, `code text` matching the parent duel game, `queue_position integer` (>0), `assigned_ids uuid[]` (2 or 3 distinct players), `available_ids uuid[]` (subset).
 - `status text = queued`, `window_no integer = 0`, `attempt_no integer = 0`, `started_at timestamptz?`.
-- `before_betting jsonb = {}` (contestant balances), `state jsonb?`, `undo_stack jsonb = []`, `draft jsonb?`, `result jsonb?`.
+- `before_betting jsonb = {}` (contestant balances at opening), `state jsonb?`, `undo_stack jsonb = []`, `draft jsonb?`, `result jsonb?`. When a trio becomes a pair before play, remove the absentee from `before_betting`. Preserve the remaining keys through a forfeit and its correction to retain the effective multiplier.
 - Unique (game_id, queue_position). Append postponed groups to max + 1. Exactly one appearance per assigned player across that game's initial draw. One active group per tournament via a partial unique index on betting_open, locked, playing or review.
 - The first opening increments window_no to 1. Use `duels.attempt_no` as the last number issued. Start at 1 for every contender in `state.attempts`. Increment the counter once per technical restart and replace only the affected player's number. On a tiebreak increment once and assign the new number to every remaining contender. Neither action changes the betting window. Use the original effective group size for payouts through tiebreaks. A trio reduced by absence to two before play pays as a pair.
 
