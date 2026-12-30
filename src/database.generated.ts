@@ -1,0 +1,19 @@
+// Public schema from: supabase gen types typescript --schema public
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  public: {
+    Tables: Record<never, never>
+    Views: Record<never, never>
+    Functions: {
+      edit_profile: { Args: { p_request: Json }; Returns: Json }
+      get_history: { Args: { p_player_id: string; p_tournament_id: string }; Returns: Json }
+      get_state: { Args: { p_tournament_id: string }; Returns: Json }
+      get_tv: { Args: { p_tournament_id: string; p_tv_invite: string }; Returns: Json }
+      join_tournament: { Args: { p_request: Json }; Returns: Json }
+      manage_player: { Args: { p_request: Json }; Returns: Json }
+    }
+    Enums: Record<never, never>
+    CompositeTypes: Record<never, never>
+  }
+}
