@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - [Stage 4](07_implementation_plan.md#4-card-roulette) is on main. [Stage 5](07_implementation_plan.md#5-tournament-finish) is in local development. Visual design continues.
+**Active** - [Stage 4](07_implementation_plan.md#4-card-roulette) is on main. [Stage 5](07_implementation_plan.md#5-tournament-finish) passed local functional checks and awaits approval to publish the code. Visual design continues.
 
 ## Engineering
 
@@ -33,6 +33,12 @@ The [stage 4 source](https://github.com/daniyar-kbv/jingle-bets/commit/28c1a4371
 In the 13-player rehearsal, 1,210 chips remained on the ledger while the sheet showed 1,200. Confirmation and a retry posted a single change of -10. All balances matched their histories. An unchanged sheet produced no entries on confirmation, reversal or reconfirmation. Allocation checks covered 105 sets of 16 balances against the specified inventory. The physical set still needs a count.
 
 In the built-in browser, a four-player run included one 10-chip entry credit and one early collection of 40. The form rejected 63. A player submitted 60 and the organizer corrected it to 65. The balance stayed at 80 until confirmation. A missing amount blocked review. Entering zero allowed review with all boxes clear. The TV showed only the rules during collection. After advancing to the Minesweeper introduction, reversing the result restored the player's 80. Correcting the count to 70 and confirming again brought the total to 160 including the withdrawn player's 40. The TV showed the revised standings and returned to the introduction automatically.
+
+Local stage 5 adds `finish`, `reopen` and `award_step`. All 41 application tests and 55 local database tests passed. The production build passed with a 512 kB bundle warning. Replaying migrations 001–022 reproduced seven tables, 95 fields and 16 public RPCs. Tests covered one to three occupied places, lost responses, organizer recovery and the privacy of a simulated final Hold'em settlement. Repeat the last check with the actual poker flow in stage 6.
+
+The 13-player rehearsal continued from 1,200 chips. Three players tied on 130. With a 50 cm target, only 49.8 and 50.2 advanced to a retry. The player who measured 50.3 returned to compete for second and won it. Both players on 110 shared fourth. All 13 personal results matched the TV table. Reopening before the ceremony and retrying publication left the ledger unchanged.
+
+In the built-in browser, starting awards hid an open history. The organizer confirmed each measurement and triggered each place. Reloading during the first-place reveal and podium preserved the timeline. The TV showed the podium after 10 seconds and the table after 25 seconds. In a separate one-place run the organizer closed the tab. The TV stayed on the podium until the organizer reopened the tab after the deadline. Publication then completed without another tap. A withdrawn player could inspect their own history and received no place.
 
 The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 

@@ -82,5 +82,5 @@ Resolve these before implementing the affected paths. The [approved types](06_ty
 
 - **1.** Final visual acceptance depends on approved layouts and cleared artwork. The [history checks](03_decisions.md#2026-12-30---test-environment-history-and-awards-recovery) use synthetic postings. Repeat them with actual bet commands in stage 3, interleaving two players and checking that unrelated entries, hidden edits and cancellations leave no gaps in visible numbering.
 - **3.** Verify the [individual attempt contract](05_database_and_rpc.md#duels) with delayed submissions, joint disclosure and an explicit tiebreak start.
-- **5.** Reload during podium playback and again after its deadline. Verify the original step start is preserved and publication completes once. Verify that neither TV scene can disclose unrevealed places, including indirectly through final poker deltas.
+- **5–6.** Keep the [awards recovery checks](04_current_status.md#engineering) when adding the last game. Repeat the simulated Hold'em privacy checks with actual settlement. Check both TV scenes, personal results, balance changes and history before and after the ceremony.
 - **7.** External provisioning, hosting, device rehearsal, independent visual acceptance and release each need their own evidence.

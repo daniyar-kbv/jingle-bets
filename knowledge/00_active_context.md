@@ -2,7 +2,7 @@
 
 ## Engineering
 
-[Card Roulette](07_implementation_plan.md#4-card-roulette) completes the first block on main. [Tournament finish](07_implementation_plan.md#5-tournament-finish) is in local development. Verify reopening, disputed places, private results and automatic publication on recovery. Keep the functional screens provisional pending design approval. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices. See [later dependencies](07_implementation_plan.md#dependencies-by-stage).
+[Card Roulette](07_implementation_plan.md#4-card-roulette) completes the first block on main. [Tournament finish](07_implementation_plan.md#5-tournament-finish) passed [local checks](04_current_status.md#engineering). Publication of the code awaits approval. [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) starts with Blackjack and reuses casino settlement. Keep the functional screens provisional pending design approval. External testing needs a reachable origin, approved asset distribution and a four-hour rehearsal on physical devices. See [later dependencies](07_implementation_plan.md#dependencies-by-stage).
 
 ## Design
 
