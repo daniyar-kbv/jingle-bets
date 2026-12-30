@@ -1,12 +1,12 @@
 # Current status
 
-**Active** - [Stage 4](07_implementation_plan.md#4-card-roulette) is on main. [Stage 5](07_implementation_plan.md#5-tournament-finish) passed local functional checks and awaits approval to publish the code. Visual design continues.
+**Active** - [Stage 5](07_implementation_plan.md#5-tournament-finish) is on main. [Stage 6](07_implementation_plan.md#6-remaining-games-in-development-order) is in progress. Blackjack passed local checks and awaits approval to publish the code. Visual design continues.
 
 ## Engineering
 
 The [rules](02_goals_and_requirements.md), [architecture](03_decisions.md#2026-12-30---application-architecture), [database and RPC specification](05_database_and_rpc.md), [TypeScript definitions](06_typescript_contracts.md) and [implementation plan](07_implementation_plan.md) cover all nine games. [Open contract and test dependencies](07_implementation_plan.md#dependencies-by-stage) remain scoped to their stages.
 
-The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. The revised recovery contract specifies seven tables, 95 fields, nine game codes, three reads and thirteen writes. Published stages 1 and 2 use the original 94 fields. Local tests now cover the [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) through settlement of Card Roulette.
+The documented type blocks passed TypeScript 5.9.3 strict checking with positive and negative examples. The revised recovery contract specifies seven tables, 95 fields, nine game codes, three reads and thirteen writes. Published stages 1 and 2 use the original 94 fields. Local tests now cover the [13-player rehearsal](07_implementation_plan.md#thirteen-player-rehearsal) through Card Roulette and a separate continuation to Blackjack with Minesweeper and Air Hockey skipped.
 
 The [stage 1 source](https://github.com/daniyar-kbv/jingle-bets/commit/1743e5bf170a89166ebc02935fc4a727c000396e) on main includes anonymous registration, profiles, organizer actions, history, Realtime updates and the read-only TV lobby. At this revision the local schema has seven private tables and six public RPCs. Eight application tests and ten integration tests passed, and the production build compiled. The integration checks used isolated synthetic tournaments on local Supabase, including competing registrations, one-time credits, role checks, private history and notification scope.
 
@@ -34,11 +34,17 @@ In the 13-player rehearsal, 1,210 chips remained on the ledger while the sheet s
 
 In the built-in browser, a four-player run included one 10-chip entry credit and one early collection of 40. The form rejected 63. A player submitted 60 and the organizer corrected it to 65. The balance stayed at 80 until confirmation. A missing amount blocked review. Entering zero allowed review with all boxes clear. The TV showed only the rules during collection. After advancing to the Minesweeper introduction, reversing the result restored the player's 80. Correcting the count to 70 and confirming again brought the total to 160 including the withdrawn player's 40. The TV showed the revised standings and returned to the introduction automatically.
 
-Local stage 5 adds `finish`, `reopen` and `award_step`. All 41 application tests and 55 local database tests passed. The production build passed with a 512 kB bundle warning. Replaying migrations 001–022 reproduced seven tables, 95 fields and 16 public RPCs. Tests covered one to three occupied places, lost responses, organizer recovery and the privacy of a simulated final Hold'em settlement. Repeat the last check with the actual poker flow in stage 6.
+The [stage 5 source](https://github.com/daniyar-kbv/jingle-bets/commit/3a8ab640807d3f9a334355348d2c742c0f652919) on main adds `finish`, `reopen` and `award_step`. All 41 application tests and 55 local database tests passed. The production build passed with a 512 kB bundle warning. Replaying migrations 001–022 reproduced seven tables, 95 fields and 16 public RPCs. Tests covered one to three occupied places, lost responses, organizer recovery and the privacy of a simulated final Hold'em settlement. Repeat the last check with the actual poker flow in stage 6.
 
 The 13-player rehearsal continued from 1,200 chips. Three players tied on 130. With a 50 cm target, only 49.8 and 50.2 advanced to a retry. The player who measured 50.3 returned to compete for second and won it. Both players on 110 shared fourth. All 13 personal results matched the TV table. Reopening before the ceremony and retrying publication left the ledger unchanged.
 
 In the built-in browser, starting awards hid an open history. The organizer confirmed each measurement and triggered each place. Reloading during the first-place reveal and podium preserved the timeline. The TV showed the podium after 10 seconds and the table after 25 seconds. In a separate one-place run the organizer closed the tab. The TV stayed on the podium until the organizer reopened the tab after the deadline. Publication then completed without another tap. A withdrawn player could inspect their own history and received no place.
+
+Local Blackjack reuses Card Roulette issuance, private counts and settlement. All 44 application tests and 60 database tests passed. The production build passed with a 513 kB bundle warning. Replaying migrations 001–023 reproduced seven tables, 95 fields, 16 public RPCs and matching function bodies. Tests covered early collection, restoration, competing confirmations and TV playback after correcting either casino.
+
+In the 13-player run, Blackjack took the total from 1,200 to 1,220. Retrying left it unchanged. Reversal restored 1,200 and a corrected count brought it to 1,210. Card Roulette remained intact and every balance matched its ledger.
+
+In the built-in browser, three active players received 130 chips including one 10-chip credit at zero. The form rejected 63. Closing counts of 70, 50 and 0 stayed off the TV until confirmation. The organizer gained 20 and the withdrawn player kept 40. Reversing and confirming again from the Bounce Pong introduction preserved the single Blackjack credit. The TV announced Blackjack, showed the standings and returned to Bounce Pong.
 
 The development server uses local portraits. The build excludes the original artwork. A loopback registration link cannot establish cross-device scanning. Final illustrations, motion, sound, physical QR scanning, iPhone Safari, Android Chrome, HDMI viewing distance, final visual acceptance, deployment, full rehearsal and owner acceptance remain unverified. No implementation release or hosted data changes.
 

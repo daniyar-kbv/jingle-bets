@@ -145,7 +145,7 @@ On approval or organizer recovery, change only the existing player's auth bindin
 
 Build views from allowed fields. Give ordinary players no control block. Hide open stakes, edits, cancellations and derived balance changes from other users, including organizer reports. TV shows pre-bet balances and the confirmed count until close. Counts are private to submitter and organizer. Withdrawn players retain their own settled history outside awards. Suppress personal history and balances during awards. Keep unpublished rankings in administrative controls only.
 
-Use public stage time for TV playback. A temporary rules overlay does not reset it. Both current and next scenes must be safe to show now. Return an empty revealed list before the first reveal. Never preload a hidden place.
+Use public stage time for TV playback. A temporary rules overlay does not reset it. Both current and next scenes must be safe to show now. Return an empty revealed list before the first reveal. Never preload a hidden place. During a casino result scene, `TVView.game` identifies the settled game even if the organizer has already advanced. After the corrected result and standings, resume the saved introduction if it is still active.
 
 After commit, Realtime sends audience-specific refresh hints only. No shared private sequence, timestamps, raw rows or individual timer progress. Read the scoped view on subscription, return to foreground and reconnect. Serialize reads per view with one pending refresh flag so older responses cannot overwrite newer state. Follow the [disconnect rules](02_goals_and_requirements.md#connection-and-recovery). Retry an uncertain operation with its original ID and payload only. Reconcile before another financial action.
 
