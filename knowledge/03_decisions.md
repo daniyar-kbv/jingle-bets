@@ -493,6 +493,7 @@ Use 4, 8, 12, 16, 20, 24, 32 and 48 px for spacing. The 48 px step uses `size/s4
 | --- | --- |
 | Phone and TV edges | 16 px at 360 px, 20 px at 390 px and 48 px on each side of the TV frame |
 | Profile, player choices, bet calculation and accepted ticket | 12 px inside each component. A pair has 4 px around both choices and 8 px between them. |
+| Balance and history button inside the profile | 8 px vertically and 12 px horizontally. Size the button to its content. The 50-chip example measures 130 × 61 px. Allow the full name and edit label to wrap while keeping the chevron separate. |
 | Loading, error, waiting and success | 12 px inside each message |
 | Participant rows | 12 px horizontally and 8 px vertically. Start at 64 px high and grow for wrapped names. |
 | Name and number fields | 16 px from the outer edge to the text, including the border in normal and error states |
