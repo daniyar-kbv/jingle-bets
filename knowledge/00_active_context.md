@@ -8,4 +8,4 @@ All nine games and the [phone and TV interface](04_current_status.md#ui-integrat
 
 ## Design
 
-The [approved kit](03_decisions.md#2026-12-31---final-ui-kit) and [component updates](03_decisions.md#2026-12-31---component-direction) govern phone and TV. The next integration includes SF Pro, SF Symbols, revised controls and TV rank movement. Compare revised screens against the latest approved examples and return them for independent review.
+The [approved kit](03_decisions.md#2026-12-31---final-ui-kit) and [component updates](03_decisions.md#2026-12-31---component-direction) govern phone and TV. The [updated interface](04_current_status.md#ui-integration) passed independent browser review on main. Verify the revised controls and Cyrillic text in iPhone Safari before device sign-off. The hosted client still uses the earlier design.

@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. The latest timer change is local to the test stack and main. Final acceptance remains open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. The timer and interface updates on main have not been deployed. Final acceptance remains open.
 
 ## Stage 7 Cloudflare Pages
 
@@ -149,6 +149,12 @@ In the built-in browser, collecting 490 against 500 triggered a warning. Correct
 
 ## UI integration
 
+The [revised phone and TV interface](https://github.com/daniyar-kbv/jingle-bets/commit/70a7ae3de8015d10e5976ca22459d51e9d3da42d) uses native system text, seven SF Symbol exports and the existing PT Serif Bold headings. All 159 application tests passed. The local production build included the logo, 20 portraits, chip, ornaments, icons and both PT Serif subsets. Vite warned about a 578 kB JavaScript chunk. No database or RPC changes were needed.
+
+Independent browser checks at 360 × 780 and 390 × 780 confirmed that the final participant's menu opens within the list and receives the tap. The history and availability controls clear the pinned action. When Realtime delivered a stake or cancellation ahead of a delayed response, one indicator remained visible and input stayed blocked. The ledger recorded exactly −20 and +20. Five additional component checks verified the final progress wording during registration, betting, editing a bet, cancellation and retry.
+
+Independent visual review closed all reported issues for the inspected screens. At 1280 × 720, all 16 team members were visible after the entrance animation. The standings showed only nonzero movement next to each place. The review covered browser captures. The [earlier device run](#stage-7-device-checks) used the hosted client.
+
 The [integrated application](https://github.com/daniyar-kbv/jingle-bets/commit/0338d327f7639d2cc162fd531973c76dc78db1dd) uses the approved components across registration, recovery, lobby, participant management, betting, all nine games, history, standings and awards. At that revision all 120 application tests and the local production build passed. Vite warned about a 565 kB JavaScript chunk and Lucide module directives. The UI change left the database and API contracts unchanged.
 
 The production build includes the 20 portraits, shared logo, chip and five decorations from [sanitized artwork](../assets/sanitized/ui/logo.png), both PT Serif Bold subsets and distribution licenses. The built-in browser loaded all 20 portraits from the build. Three web copies omit an incorrect PNG gamma tag that washed out their colors.
@@ -169,7 +175,7 @@ The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game
 
 The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The initial approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. The first [integrated version](#ui-integration) is available. Independent screenshot review accepted all nine reported corrections.
 
-The revised Figma canvas contains 111 components including 15 SF Symbols, with eight SF Pro styles and five PT Serif Bold styles. The updated static examples cover registration, adaptive lobby rows, the separate participant menu, four confirmation states, the combined duel, request feedback, an accepted timer reading and the 16-row TV table. Runtime interaction checks still require the integrated application. The deployed interface still uses system UI text and Lucide. The [new component direction](03_decisions.md#2026-12-31---component-direction) and revised TV rank placement await integration and separate acceptance.
+The revised Figma canvas contains 111 components including 15 SF Symbols, with eight SF Pro styles and five PT Serif Bold styles. The updated static examples cover registration, adaptive lobby rows, the separate participant menu, four confirmation states, the combined duel, request feedback, an accepted timer reading and the 16-row TV table. The [component updates](03_decisions.md#2026-12-31---component-direction) are integrated on main. The deployed version still uses Lucide.
 
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
