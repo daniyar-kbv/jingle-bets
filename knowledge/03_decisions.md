@@ -469,7 +469,7 @@ Apply the Apple-inspired component style while retaining the Jingle Bets identit
 
 These refinements supersede the original lobby row actions and uniform styling of personal bets. Keep [role permissions and confirmation rules](02_goals_and_requirements.md#organizer-interface) unchanged.
 
-- Use 16 px margins and 328 px content at 360 px, and 20 px margins and 350 px content at 390 px. Lobby rows start at 64 px and grow to fit the full name and balance. Keep row history independent of the overflow menu. Give the chevron-marked edit area and balance separate targets of at least 44 × 44 px.
+- Use 16 px margins and 328 px content at 360 px, and 20 px margins and 350 px content at 390 px. Lobby rows start at 64 px and grow to fit the full name and balance. Keep row history independent of the overflow menu. Give the chevron-marked edit area and balance separate targets of at least 44 × 44 px. Hide the tournament start action and dismiss any pending start confirmation while the profile editor is open. Restore the start action after cancellation or successful saving.
 - Put the outstanding count on the right of “Кто ещё не поставил”. Hide the entire disclosure when no bets are outstanding. Show the confirmed and eligible counts only on the pinned close action.
 - In both two- and four-option stake selectors, show the SF checkmark beside the selected amount on a tonal background. Allow the three [bet summary labels](02_goals_and_requirements.md#participant-interface) to wrap to two lines at the approved size.
 - Use the same confirmation layout for removal, result reversal, skipping and finishing. For success that would otherwise be unclear, use a compact inline checkmark with a message, including for an accepted stopwatch reading. Avoid a modal or a second success notice when the ticket already confirms acceptance.
@@ -497,7 +497,7 @@ Use 4, 8, 12, 16, 20, 24, 32 and 48 px for spacing. The 48 px step uses `size/s4
 | Profile layout | Allow at least 166 px for the avatar and name group. In the lobby, place “Изменить профиль” with its inline chevron on a single line below the avatar and name. Keep 8 px between the group and the history button. |
 | Balance and history button | Allow 8 px vertically and 12 px horizontally. Keep the amount on one line. If the widest word in the name or the edit action needs more space, move the whole button to the left of the next row. Wrap exceptionally long words only after using the available width. |
 | Loading, error, waiting and success | 12 px inside each message |
-| Participant rows | 12 px horizontally and 8 px vertically. Start at 64 px high and grow for wrapped names. |
+| Participant rows | 12 px horizontally and 8 px vertically. Start at 64 px high and grow for wrapped names. Let the full lobby list shrink below a tall profile. Scroll the removal action into view when the expanded row is taller than the list. |
 | Name and number fields | 16 px from the outer edge to the text, including the border in normal and error states |
 | Text buttons and confirmations | Leave at least 16 px on each side of the actual label and any spinner. Use 8 px between actions and 16 px inside the panel. If the two 48 px actions cannot fit side by side, move the complete second button to the next row. |
 
