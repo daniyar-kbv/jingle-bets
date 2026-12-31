@@ -163,7 +163,7 @@ Keep the Russian titles in the [program](02_goals_and_requirements.md), includin
 
 The optional poker tool uses contributions, folds and manually ranked hands, including ties. It distributes physical chips without entering cards or changing digital balances.
 
-Internal Timer draws whole seconds from 10 to 60 inclusive. The organizer starts play without readiness confirmations. Compare attempts to hundredths and reveal all results together on the TV after everyone in the attempt has stopped. The target policy across groups and handling of missing attempts remain open.
+The original Internal Timer range was superseded by the [shorter target range](#2026-12-31---shorter-timer-targets). The organizer starts play without readiness confirmations. Compare attempts to hundredths and reveal all results together on the TV after everyone in the attempt has stopped. See the [current rules](02_goals_and_requirements.md#connection-and-recovery) for missing attempts.
 
 ## 2026-12-29 - Timer scope and TV broadcast
 
@@ -231,18 +231,18 @@ Use the original concept A for the palette, logo, animal portraits, medallions, 
 
 ## 2026-12-29 - Lobby reference and interface design standard
 
-The owner approved the emerald 16-player lobby with a 4 by 4 roster and serif labels as a visual reference. Apply Apple HIG across every screen, including that lobby. Revisit the visual hierarchy, spacing, emphasis, color and accessibility of all views. The reference establishes the brand direction. The updated lobby and open-bet studies are still proposals.
+The owner approved the emerald 16-player lobby with a 4 by 4 roster and serif labels as a visual reference. Apply Apple HIG across every screen, including that lobby. Revisit the visual hierarchy, spacing, emphasis, color and control layout of all views. The reference establishes the brand direction. See the [approved kit](#2026-12-31---final-ui-kit) and later component decisions.
 
 ## 2026-12-30 - Shared phone and TV design system
 
 Keep the approved lobby identity. Use these principles across the [interface](02_goals_and_requirements.md#visual-direction).
 
-1. Use serif lettering for branding and titles, including TV roster names. Use system UI typography for functional text and controls.
+1. Use serif lettering for branding and titles, including TV roster names. Use SF Pro for functional text and controls.
 2. Reserve textured gold for decorative artwork. Use flat gold for key actions and selection, with a noncolor selection cue.
 3. Use the most decoration for the lobby, opening and awards, moderate decoration for TV play and results, and minimal decoration on phones.
 4. Use soft iOS-style corners on phones and Art Deco geometry on TV.
 5. Prefer matte surfaces. Limit glass effects to floating controls and keep TV content opaque.
-6. Use Lucide for functional icons and custom illustrations for brand assets. Verify licensing before distribution.
+6. Use [SF Symbols](#2026-12-31---functional-type-and-icons) for functional icons and custom illustrations for brand assets. Verify licensing before distribution.
 7. Keep personal and organizer controls on one screen. Separate the pinned bottom organizer action from personal actions such as submitting a bet.
 8. Allow vertical scrolling on phones when needed. Keep the primary action accessible without obscuring content.
 9. Fit every TV state in one frame without scrolling. Adapt composition to density and keep the full standings visible.
@@ -251,7 +251,7 @@ The approved grid, palette and typography baseline are recorded below. Screen co
 
 ## 2026-12-30 - Grid and component dimensions
 
-Use a 4 px spacing step and corner radii of 0, 8, 12 and 16 px. Keep 20 and 24 px available for spacing.
+These dimensions and the earlier border treatments describe the first integration. Follow the [updated component direction](#2026-12-31---component-direction) for revised components. Keep the 4 px spacing step.
 
 On phones use four columns with 16 px side margins and 16 px gutters. For a pair, place two upright player cards side by side with the avatar above the name. Match their heights and allow names to wrap. At widths of 360 and 390 px, each card is 156 and 171 px wide respectively. For a trio, stack three full-width horizontal cards. Show two or four stake segments in one row according to the game block.
 
@@ -290,11 +290,11 @@ On phones, size each pair to the taller player card and let the stake controls m
 | Positive status | `#82E2AC` |
 | Error and negative status | `#FF938A` |
 
-Use the lighter border on the empty numeric field, ordinary secondary button and unselected player card. Give unselected stake segments a 1 px inside stroke using the same control border so their edges remain visible against the dark background. Keep control borders and disabled text as separate roles even though they share a value. Preserve the dark decorative dividers, gold selection with a checkmark and distinct error treatment.
+The original kit uses the lighter border on the empty numeric field, ordinary secondary button and unselected player card. The original unselected stake segments have a 1 px inside stroke. Follow the [component update](#2026-12-31---component-direction) for current edge treatments. Keep control borders and disabled text as separate roles even though they share a value. Preserve the dark decorative dividers, gold selection with a checkmark and distinct error treatment.
 
 ## 2026-12-30 - Typography baseline
 
-The owner approved the following sizes and line heights in design pixels. Use the platform system UI font for functional text. Inter represents it in Figma. Keep the illustrated wordmark intact.
+The owner approved the following sizes and line heights in design pixels. The [functional type update](#2026-12-31---functional-type-and-icons) supersedes the Inter reference in Figma. Keep the illustrated wordmark intact.
 
 | Role | Typeface and weight | Size / line height |
 | --- | --- | --- |
@@ -336,7 +336,7 @@ The owner approved the complete set of 20 corrected 1024 × 1024 PNGs for the ph
 
 ## 2026-12-30 - Application architecture
 
-Build one React, TypeScript and Vite application at the repository root. Use CSS Modules, CSS variables, transitions and keyframes, Lucide React, React Context and hooks. Deploy to Cloudflare Pages Free on its standard pages.dev domain. Use Supabase Free with PostgreSQL, Anonymous Auth, Realtime and PostgreSQL functions called through RPC. No separate backend, Edge Functions, Redux or extra infrastructure services. This keeps setup small for one event.
+Build one React, TypeScript and Vite application at the repository root. Use CSS Modules, CSS variables, transitions and keyframes, [functional icons](#2026-12-31---functional-type-and-icons), React Context and hooks. Deploy to Cloudflare Pages Free on its standard pages.dev domain. Use Supabase Free with PostgreSQL, Anonymous Auth, Realtime and PostgreSQL functions called through RPC. No separate backend, Edge Functions, Redux or extra infrastructure services. This keeps setup small for one event.
 
 Provision independent test and live tournaments privately in advance. Keep the program, scoring constants, UI copy and artwork in the app. PostgreSQL owns critical mutations and authoritative validation. TypeScript handles other game logic and presentation. Realtime signals permitted changes and clients reread authorized views. The [database and RPC contract](05_database_and_rpc.md) and [TypeScript definitions](06_typescript_contracts.md) separate storage, domain, views and transport. Keep balances and their signed ledger entries atomic.
 
@@ -436,4 +436,26 @@ Draw the first position once at chip issue. Use separate piles of committed chip
 
 ## 2026-12-31 - Production interface assets
 
-Bundle PT Serif Bold for Cyrillic and Latin with `@fontsource/pt-serif` 6.0.0. Keep controls in the system font and use Lucide React icons. The approved artwork may ship as web derivatives. Keep original artwork, working links, credentials and private records out of version control.
+Bundle PT Serif Bold for Cyrillic and Latin with `@fontsource/pt-serif` 6.0.0. The first build used the system font for controls and Lucide React icons. The approved artwork may ship as web derivatives. Keep original artwork, working links, credentials and private records out of version control.
+
+## 2026-12-31 - Functional type and icons
+
+Use SF Pro Regular (400) and Semibold (600) for functional text and SF Symbols for controls. This supersedes the Inter design reference and Lucide choice. Prefer the native system font on Apple devices and verify the actual Cyrillic rendering. Retain PT Serif Bold for branded headings and TV names, the illustrated identity and the existing layout system. Verify the updated assets in the application separately from Figma.
+
+## 2026-12-31 - Feedback and action hierarchy
+
+Follow the [loading and retry rules](02_goals_and_requirements.md#connection-and-recovery). Keep registration portraits free of captions. Pin the organizer's lock action with the confirmed and eligible counts, separate from personal bets. It remains available at zero confirmations. Allow paired cards to grow together as text wraps. Place a short legend for chips, chip change and rank beside the TV standings heading.
+
+## 2026-12-31 - Scenario coverage
+
+Reuse verified scenarios when their dependencies are unchanged. The [rehearsal](07_implementation_plan.md#7-readiness-rehearsal) has no minimum duration. The four-hour session requirement remains in force. Exclude Android and dedicated accessibility testing from acceptance. Retain normal touch, legibility and layout checks. The physical chip inventory and HDMI distance check are outside this rehearsal.
+
+## 2026-12-31 - Shorter timer targets
+
+Limit new Internal Timer draws to 10–30 whole seconds inclusive to shorten each duel. Choose a different target on a tied replay. A technical restart keeps the target. Keep measuring after 30 seconds and compute the actual absolute error. Acknowledge a submitted reading without disclosing progress or implying other players are still timing.
+
+## 2026-12-31 - Component direction
+
+Apply the Apple-inspired component style while retaining the Jingle Bets identity. Use circular portraits without surrounding cards, with a gold selection ring and a checkmark. Group lobby rows. Separate personal betting from organizer actions. Use blur and a soft shadow without an outer border on pinned panels. Extend this treatment to loading, errors, waiting and TV scenes. Use the latest approved component measurements in place of earlier fixed borders, sizes and radii.
+
+In TV standings, put nonzero rank movement immediately to the right of the place number. Leave unchanged ranks unmarked. Keep the balance and chip change together on the right.

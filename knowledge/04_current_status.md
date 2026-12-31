@@ -1,22 +1,32 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. Physical rehearsal and final acceptance remain open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. The latest timer change is local to the test stack and main. Final acceptance remains open.
 
 ## Stage 7 Cloudflare Pages
 
-On 2026-12-31 Cloudflare Pages Free received the production build from [ad6d858](https://github.com/daniyar-kbv/jingle-bets/commit/ad6d858da432ce504bb3dda493bb8bd68f762f55) through Direct Upload. Future deployments require an explicit upload. The type check passed and a fresh build matched the hosted Supabase test build byte for byte. The 29-file archive contained only the static client, web artwork, fonts and licenses. The public client configuration points to the Stockholm project. The private role links and secret keys were excluded.
+On 2026-12-31 Cloudflare Pages Free received the [loading and recovery update](https://github.com/daniyar-kbv/jingle-bets/commit/97f320197139b0a4bace9282e8d20d0ff4939cd4) after the portrait-only registration change. The stable site served the expected JS and CSS for the test organizer and TV. The production build and 123 focused tests passed. Independent review accepted first-load and reconnect feedback, visible retry actions at the end of a full roster, avatar states, the lock action at 0/14, 8/14 and 14/14, and the 16-player standings legend. Paired cards grew without clipping wrapped text.
+
+The initial upload used the production build from [ad6d858](https://github.com/daniyar-kbv/jingle-bets/commit/ad6d858da432ce504bb3dda493bb8bd68f762f55) through Direct Upload. Future deployments require an explicit upload. The type check passed and a fresh build matched the hosted Supabase test build byte for byte. The 29-file archive contained only the static client, web artwork, fonts and licenses. The public client configuration points to the Stockholm project. The private role links and secret keys were excluded.
 
 On the stable Pages origin the built-in Mac browser loaded the registration screen with all 20 portraits, the logo and both PT Serif subsets. The test organizer recovered control, reloaded and retained one opening credit of 50. The TV lobby showed both synthetic participants and followed two name edits without manual refresh. Its registration link matched the test player URL with only the tournament parameter. No live tournament link was used. See the [initial hostname checks](staging-production-issues.md) for the separate deployment URL.
+
+## Stage 7 device checks
+
+On the stable origin at 97f3201, the owner scanned the test QR with an iPhone and returned to the existing profile with 50 chips. In regular Safari on iOS 27.2.1, the keyboard, Cyrillic draft, last avatar and cancel action were reachable during profile editing. Cancelling left the profile unchanged.
+
+The hosted test tournament started with three participants. After switching from Wi-Fi to 4G, a simulated Rum Pong win updated the phone from 50 to 90 without reloading. History showed +50 and +40 exactly once. After Wi-Fi was restored and the Safari process restarted, the same profile, balance and entries returned. The next game appeared automatically. In a reduced pair the iPhone and Mac recorded separate stops, with no first reading visible on TV or to the organizer before the second stop. Standings ended at 130, 90 and 50. The phone incorrectly continued to report that measurements were pending during review. See the [local correction](#stage-7-follow-up-checks).
+
+Four-hour continuity, physical chip inventory and HDMI viewing distance were excluded from this rehearsal. The device run used only the test tournament.
 
 ## Stage 7 hosted Supabase
 
 On 2026-12-31 a new Free project received migrations 001–031 from [a2bc019](https://github.com/daniyar-kbv/jingle-bets/commit/a2bc019494498130da94dcac101693bfcfbeac74) in one SQL Editor transaction. Each migration was checked against its source digest after removing outer transaction wrappers and recorded as one SQL batch in migration history. The dashboard showed migration 031. The database check found seven private tables, 95 fields, 16 authenticated RPCs and only `get_tv` executable by the unauthenticated role. Anonymous sign-in is enabled. Realtime allows private channels only.
 
-Both tournaments started in the lobby with nine pending games each. The live tournament remained empty with no ledger entries. The test lobby contains a synthetic organizer and player with one entry of 50 chips each. Use the private organizer link to recover control on the Pages origin. Keep the role links out of Git.
+Both tournaments started in the lobby with nine pending games each. The live tournament remained empty with no ledger entries. The initial test lobby contained two synthetic profiles with one entry of 50 chips each. The [device run](#stage-7-device-checks) subsequently advanced the test tournament. Use the private organizer link to recover control on the Pages origin. Keep the role links out of Git.
 
 The locally served production build connected to the hosted test tournament from three separate Mac browser origins. Only the organizer saw tournament controls. TV showed the roster, the registration link carried only the tournament parameter and an invalid TV invitation was rejected. After reloading all clients, both identities and balances persisted. A player rename reached the organizer and TV without manual refresh.
 
-A rolled-back 16-player database fixture checked the timer transition from pair five to six. The domain function rejected an advance at 4,999 ms, opened one window at 5,000 ms and rejected a duplicate. Both lobbies and ledger counts were unchanged after rollback. The intermittent browser symptom below still needs a real-time UI recheck. Reloading did not test a network outage or four-hour session continuity.
+A rolled-back 16-player database fixture checked the timer transition from pair five to six. The domain function rejected an advance at 4,999 ms, opened one window at 5,000 ms and rejected a duplicate. Both lobbies and ledger counts were unchanged after rollback. The browser recheck is recorded below.
 
 ## Stage 7 local browser checks
 
@@ -32,9 +42,20 @@ For 13 players the first trio was postponed to put a pair first. Reversing the c
 
 A separate four-player run covered tab reopening, anonymous identity, rejection and approval of recovery, revocation of the former player and organizer sessions, QR link scope, live updates, private bets and a postponement refund. No physical QR scan was performed.
 
-**Open observation.** In the 16-player timer series, one attempt to advance from pair five to six produced an action unavailable message. The next click opened the expected window. Balances and final histories reconciled. The symptom did not recur in the remaining timer, Hockey or Memory transitions. Recheck at the end of result playback and record the visible timing and active group if it recurs. The cause remains unknown.
+**Playback observation.** In the 16-player timer series, one attempt to advance from pair five to six produced an action unavailable message. The next click opened the expected window. Balances and final histories reconciled. The symptom did not recur in the remaining timer, Hockey or Memory transitions. In a focused 16-player recheck, the first click at about 5.51 seconds opened pair six correctly. The cause remains unknown.
 
-This browser-only check did not replay the migration chain, inspect the raw ledger, rerun command-line suites or verify real network loss, a full browser restart, four-hour continuity, iPhone Safari or HDMI viewing distance. No hosted changes were made.
+## Stage 7 follow-up checks
+
+The Mac browser used isolated local Supabase fixtures and controlled network failures. These targeted scenarios supplement the full runs above.
+
+- A lost bet reply triggered two requests and one debit of 20. A stop made offline was accepted once on the original attempt and discarded on a replaced attempt. The fifth pair settled with a group balance of 980 matching the ledger. A late player received 50 once, joined betting without changing the lineup and retained the original ticket when a disconnected edit arrived after closing. Showing and hiding public TV rules preserved the duel.
+- Correcting Hockey refunded a disclosed Memory ticket, restored the original trio and opened an empty window. A simulated two-player Mini finish retained a 3× payout for the original trio. Early finish and reopening after the last Memory group preserved 590 across five players. A separate ranking example followed 50 → 60 → 80 and sixth → fifth → third. TV showed +20 and ↑2. The phone hid the rank.
+- With two active players the TV held the podium while the organizer was disconnected. Reconnection published once. An independent local SDK run with one active player excluded three higher withdrawn balances, locked reopening at first place and preserved all nine ledger entries totaling 280 through post-finish player and organizer recovery. The old sessions lost access. This last sequence was checked through RPCs and Realtime.
+- Ten local SDK participants exercised hidden and revealed refunds across Roulette, Hockey and Memory. The Hold'em check reconciled 59 ledger rows, one credit, an early collection, zero versus missing input, refusal of 63 and the sequence 1,015 → 1,005 → 1,015 → 1,015.
+
+**Cold Realtime observation.** A fresh local Supabase installation at 97f3201 applied migrations 001–031 in order, with seven tables, 95 fields and the expected grants on 16 RPCs. In the first run 114/115 database tests passed. A private restart notification was recorded just before the replication slot existed. After the slot became active all 115 passed. The same test missed a notification on first use of the existing stack. A connected client may miss the first update during startup. Returning to the foreground or reconnecting fetches a fresh view. In a separate local transport check a restart before subscription produced no delivery. The single read on subscription retrieved attempt two with the original target. This does not establish automatic recovery from a missed event after connection. No hosted failure was observed.
+
+**Timer update.** [6a2a927](https://github.com/daniyar-kbv/jingle-bets/commit/6a2a9273e30c7bc875107edf9b50e6bd14d35e03) adds migration 032 and corrects the phone acknowledgement. The production build, 111 registration and phone tests, and 22 local timer database tests passed following the Realtime recheck. Seeded draws covered every target from 10 to 30, replay exclusions and older out-of-range targets. A technical restart preserved the shared target. With a target of 30 seconds the Mac browser accepted 31.46, hid the reading until both stops and displayed an error of 1.46. Independent review accepted the single-line acknowledgement at 360 and 390 px. An independent clean installation recorded all 32 migrations and retained the same schema counts and exposed RPCs. The private draw function was unreachable through the public API and neither client role had schema access. Both new range tests passed there. Hosted Supabase and Pages have not received this update.
 
 ## Engineering
 
@@ -58,7 +79,7 @@ The [stage 3 source](https://github.com/daniyar-kbv/jingle-bets/commit/bfd0d46a4
 
 In the built-in browser, a synthetic pair revealed both readings together. Restarting only the organizer's attempt after disclosure kept the target and the other player's reading, hid both times and changed the winner after the replacement arrived. The winner received 40 once. One organizer panel remained through opening, postponing and starting a duel. These are functional checks of provisional screens.
 
-In-memory tests on local Supabase preserved each role and a single entry credit across four client recreations and explicit session refreshes. In the built-in browser, both identities and an undecided request survived reopening tabs. After 90 minutes, both sessions refreshed. The organizer retained control through the ordinary tournament link in the original browser profile. The player retained 90 chips from one entry credit and one award. Advancing to the next duel updated both screens. A four-hour session and full browser restarts on physical devices remain unverified.
+In-memory tests on local Supabase preserved each role and a single entry credit across four client recreations and explicit session refreshes. In the built-in browser, both identities and an undecided request survived reopening tabs. After 90 minutes, both sessions refreshed. The organizer retained control through the ordinary tournament link in the original browser profile. The player retained 90 chips from one entry credit and one award. Advancing to the next duel updated both screens. See the later [iPhone restart check](#stage-7-device-checks).
 
 Local stage 3 tests covered repeated organizer recovery, player approval and rejection, withdrawal status and simulated awards and finished phases. After approval, the former session lost its open history and balance without a reload. Component tests simulated lost stop requests and replies. The phone reconciles before retrying once with the same operation ID. A further failure offers a manual retry. Changing player, duel or attempt discards the pending measurement.
 
@@ -142,11 +163,13 @@ The [TV and casino update](https://github.com/daniyar-kbv/jingle-bets/commit/4cf
 
 The three casinos now show the total to issue and each player's amount. This replaces the denomination breakdown. At 360 and 390 px the totals matched all 16 rows, including a 39,900-chip example. All 131 application tests, 43 local duel database tests and the production build passed. Migration 031 was applied directly to the synthetic local stack. Its CLI migration history still ends at 026. Apply the ordered migrations to a fresh environment before serving the new client.
 
-The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds are still missing. Public rules are available on TV. Larger text and motion checks, physical QR scanning, iPhone Safari, HDMI viewing beyond five metres, a four-hour rehearsal and owner acceptance remain open. The build used local synthetic data. No deployment or hosted data changes.
+The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds are still missing. Public rules are available on TV.
 
 ## Design
 
 The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. The first [integrated version](#ui-integration) is available. Independent screenshot review accepted all nine reported corrections.
+
+The updated Figma kit uses eight SF Pro styles, five PT Serif Bold styles and 14 vector SF Symbols. The deployed interface still uses system UI text and Lucide. The [new component direction](03_decisions.md#2026-12-31---component-direction) and revised TV rank placement await integration and separate acceptance.
 
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
@@ -158,14 +181,14 @@ The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) sectio
 
 The owner approved the [organizer guide components](03_decisions.md#2026-12-31---organizer-game-guides). The 360 px sheet shows Air Hockey. The 390 px expanded view previews Bounce Pong while the TV action still names Air Hockey. The nine-game selector distinguishes the current game from the reading selection. Gesture handling, draft preservation and private versus public content still need runtime checks.
 
-The owner approved the [Bounce Pong](03_decisions.md#2026-12-31---shared-bounce-pong-field) components. The phone and TV examples show the same shared field at 25–20 with no five-point cups left. A three-point hit takes the organizer directly to result review at 28–20. The TV example still needs a viewing-distance check.
+The owner approved the [Bounce Pong](03_decisions.md#2026-12-31---shared-bounce-pong-field) components. The phone and TV examples show the same shared field at 25–20 with no five-point cups left. A three-point hit takes the organizer directly to result review at 28–20. Distance testing is outside the current scope.
 
-The owner approved the [TV pair and trio components](02_goals_and_requirements.md#bets-and-results) in the UI kit. The Air Hockey pair shows only the confirmed count during betting and groups 14 bets by pick after closing. The trio shows 13 locked bets, two results and the next pairing. A replacement strip keeps all three results visible before a replay at one win each. These examples fit the 1184 × 624 TV content area. Test all bets on one contestant and long names in the running application. Check readability on a 65-inch TV from more than five metres away.
+The owner approved the [TV pair and trio components](02_goals_and_requirements.md#bets-and-results) in the UI kit. The Air Hockey pair shows only the confirmed count during betting and groups 14 bets by pick after closing. The trio shows 13 locked bets, two results and the next pairing. A replacement strip keeps all three results visible before a replay at one win each. These examples fit the 1184 × 624 TV content area. See the [application checks](#ui-integration) for all bets on one contestant and long names.
 
 Figma previews at 328 and 358 px of usable width showed long player names, betting summaries, organizer controls, multiline information cards and list rows without clipping or overlap. Edit and cancel fit on one line. The chip field kept the same width across states at 228, 328 and 358 px. The error for 123 wrapped below the field.
 
 The organizer component has expand and collapse transitions. With 14 outstanding names, the scroll area shows five at a time and keeps the close button outside it. With all bets in, the count has no toggle. Starting play is a separate state. Prototype playback remains unverified.
 
-The [standings check](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) covered long Cyrillic nicknames, a four-digit balance and rank changes of 15 in both directions. All 16 rows fit with 48 px outer margins in Figma. Repeat this check in the application.
+The [standings check](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) covered long Cyrillic nicknames, a four-digit balance and rank changes of 15 in both directions. All 16 rows fit with 48 px outer margins in Figma. See the [runtime checks](#ui-integration) for tested data.
 
 The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.

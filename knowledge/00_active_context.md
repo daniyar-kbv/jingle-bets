@@ -2,10 +2,10 @@
 
 ## Engineering
 
-[Stage 7](07_implementation_plan.md#7-readiness-rehearsal) is active. The [local Mac browser runs](04_current_status.md#stage-7-local-browser-checks), [hosted Supabase setup](04_current_status.md#stage-7-hosted-supabase) and [Pages deployment](04_current_status.md#stage-7-cloudflare-pages) are complete. Use the stable Pages origin for the [device rehearsal](07_implementation_plan.md#7-readiness-rehearsal) on the test tournament. Recheck the intermittent timer transition from pair five to six at the end of playback. Keep the live lobby empty pending owner authorization.
+[Stage 7](07_implementation_plan.md#7-readiness-rehearsal) is active. The [Mac scenarios](04_current_status.md#stage-7-local-browser-checks) and [iPhone checks](04_current_status.md#stage-7-device-checks) cover the main tournament flow. Keep the hosted test run separate from the live lobby. Review the [cold Realtime observation](04_current_status.md#stage-7-follow-up-checks) before final acceptance.
 
-All nine games and the [phone and TV interface](04_current_status.md#ui-integration) are on main. Keep the [shared regressions](07_implementation_plan.md#shared-regression-cases) covered. The [private organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds remain separate work. External testing needs a reachable origin and a four-hour rehearsal with iPhone Safari and a laptop driving the TV.
+All nine games and the [phone and TV interface](04_current_status.md#ui-integration) are on main. Keep the [shared regressions](07_implementation_plan.md#shared-regression-cases) covered. The [private organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds remain separate work. The [timer change](04_current_status.md#stage-7-follow-up-checks) on main requires migration 032 and a client update. The hosted environment still uses migration 031 and client 97f3201. Each hosted change requires explicit authorization.
 
 ## Design
 
-The owner approved the [final phone and TV UI kit](03_decisions.md#2026-12-31---final-ui-kit). Independent screenshot review accepted all nine [visual corrections](04_current_status.md#ui-integration) and the simplified casino issue sheet. The hosted TV client uses migration 031. Physical device checks, viewing distance and final owner acceptance remain open.
+The [approved kit](03_decisions.md#2026-12-31---final-ui-kit) and [component updates](03_decisions.md#2026-12-31---component-direction) govern phone and TV. The next integration includes SF Pro, SF Symbols, revised controls and TV rank movement. Compare revised screens against the latest approved examples and return them for independent review.
