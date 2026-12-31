@@ -251,7 +251,7 @@ The approved grid, palette and typography baseline are recorded below. Screen co
 
 ## 2026-12-30 - Grid and component dimensions
 
-These dimensions and the earlier border treatments describe the first integration. Follow the [updated component direction](#2026-12-31---component-direction) for revised components. Keep the 4 px spacing step.
+These dimensions and the earlier border treatments describe the first integration. Follow the [updated component direction](#2026-12-31---component-direction) for revised components. Use the [current spacing scale](#2026-12-31---component-spacing).
 
 The [updated phone scenarios](#2026-12-31---component-direction) supersede the original 16 px phone margins and fixed pair widths. Preserve equal-height pairs, full-width stacked trios, wrapped names and a single row of two or four stake segments. The following dimensions describe the original kit only.
 
@@ -484,3 +484,18 @@ The full-width fade replaces the rounded translucent panel behind pinned actions
 While content scrolls beneath an action, start the fade 38 px above the button and continue to the bottom edge, including the safe area. Increase the blur from 0 to 10 px over the first 52% of the fade. A mask may blend the blurred and original content. Use `#031D14` with opacity 0%, 24%, 90%, 99% and 100% at positions 0%, 14%, 29%, 45% and 100% respectively.
 
 At the end of the list, leave the last row clear with 20–24 px between it and the button. The fade must pass taps and scroll gestures through to the content. Keep the operating system's home indicator outside the artwork.
+
+## 2026-12-31 - Component spacing
+
+Use 4, 8, 12, 16, 20, 24, 32 and 48 px for spacing. The 48 px step uses `size/s48`. Reserve 44 and 56 px for element dimensions. Preserve the [type sizes](#2026-12-30---typography-baseline), optical adjustments around symbols and segments, control heights and minimum 44 × 44 px touch targets.
+
+| Surface | Spacing |
+| --- | --- |
+| Phone and TV edges | 16 px at 360 px, 20 px at 390 px and 48 px on each side of the TV frame |
+| Profile, player choices, bet calculation and accepted ticket | 12 px inside each component. A pair has 4 px around both choices and 8 px between them. |
+| Loading, error, waiting and success | 12 px inside each message |
+| Participant rows | 12 px horizontally and 8 px vertically. Start at 64 px high and grow for wrapped names. |
+| Name and number fields | 16 px from the outer edge to the text, including the border in normal and error states |
+| Buttons and confirmations | 16 px horizontal button padding, 8 px between buttons and 16 px inside confirmation panels |
+
+Keep the [last row above the pinned action](#2026-12-31---pinned-phone-actions) clear at both phone widths.
