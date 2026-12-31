@@ -81,6 +81,17 @@
 .phone[data-running="true"] { padding-block-start: max(16px, env(safe-area-inset-top)); gap: 16px; }
 .phone[data-running="true"] > .phoneLogo { width: min(168px, 100%); }
 .gameTitle { font: 700 24px/32px var(--serif); }
+.guideGameHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+.guideGameHeader .gameTitle { font: 700 32px/40px var(--serif); }
 .phone :is(label, strong, h2, p, button, li, summary) { overflow-wrap: anywhere; }
 .phone[data-screen="join"] { padding-block-start: max(36px, env(safe-area-inset-top)); }
 .phone[data-screen="lobby"] > .phoneLogo { width: min(188px, 100%); }
@@ -459,6 +470,8 @@
 }
 .betHeading { grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 8px; }
 .betHeading h1 { grid-column: 1 / -1; color: var(--ivory); overflow-wrap: anywhere; }
+.betHeading[data-with-guide] h1 { grid-column: 1; }
+.betHeading[data-with-guide] > button { justify-self: end; }
 .betHeading p { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--positive); }
 .betHeading p::before { background: var(--positive); }
 .betHeading > span { width: 28px; }

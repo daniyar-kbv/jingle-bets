@@ -1,0 +1,149 @@
+.book, .iconButton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+.book { border-color: var(--control-border); }
+.iconButton { border: 0; }
+.book:active, .iconButton:active { background: var(--selected-surface); }
+
+.dialog {
+  --guide-inset: 16px;
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 640px);
+  max-width: none;
+  height: min(620px, calc(100dvh - max(20px, env(safe-area-inset-top))));
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--ivory);
+}
+.dialog[data-expanded] { height: 100dvh; border-radius: 0; }
+@media (min-width: 376px) {
+  .dialog[data-expanded] { --guide-inset: 20px; }
+}
+.dialog[data-selecting] { height: min(520px, calc(100dvh - 20px)); border-radius: 24px 24px 0 0; }
+.dialog::backdrop { background: rgb(0 0 0 / 52%); }
+.sheet, .selector { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.sheet[hidden] { display: none; }
+.toolbar, .selector > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 60px;
+  padding: 0 var(--guide-inset);
+  touch-action: none;
+}
+.toolbar { position: relative; padding-block-start: 8px; }
+.dialog[data-expanded] .toolbar, .dialog[data-expanded] .selector > header {
+  padding-block-start: env(safe-area-inset-top);
+}
+.toolbar > span:not(.handle), .broadcast > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-weight: 600;
+}
+.handle {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  translate: -50%;
+  width: 32px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--secondary-text);
+}
+.summary {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 8px var(--guide-inset) 16px;
+}
+.choose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: start;
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.rules {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px var(--guide-inset) 32px;
+  background: var(--background);
+}
+.rules > section { display: grid; gap: 4px; }
+.broadcast {
+  position: relative;
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 16px var(--guide-inset) max(16px, env(safe-area-inset-bottom));
+  background: var(--background);
+}
+.broadcast::before {
+  content: '';
+  position: absolute;
+  inset: -24px 0 auto;
+  height: 24px;
+  background: linear-gradient(transparent, var(--background));
+  pointer-events: none;
+}
+.broadcast > button { border: 0; }
+.broadcast small { color: var(--secondary-text); font: 400 15px/22px var(--ui-font); }
+.selector > header { justify-content: space-between; }
+.selector > ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px var(--guide-inset) max(16px, env(safe-area-inset-bottom));
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.selector li > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  text-align: start;
+  background: transparent;
+  font-weight: 400;
+}
+.selector li > button[aria-pressed="true"] { background: var(--selected-surface); font-weight: 600; }
+.selector li small, .selector li > button > span:first-child {
+  flex: none;
+  color: var(--secondary-text);
+  font: 600 14px/20px var(--ui-font);
+}
+.selector li small, .selector li > button > [data-symbol] { margin-inline-start: auto; }

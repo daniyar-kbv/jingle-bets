@@ -102,7 +102,8 @@ function BetFigures({amount,multiplier,preview}: {amount:number;multiplier:numbe
   </>
 }
 
-export function SpectatorBet({task,balance,title,disabled,write,portrait,pending,secondaryAction}:{
+export function SpectatorBet({task,balance,title,guideButton,disabled,write,portrait,pending,secondaryAction}:{
+  guideButton?:ReactNode
   pending?: BetAction['action']
   secondaryAction?:boolean
   task:Extract<MyTask,{kind:'bet'}>; balance:number; title:string; disabled:boolean
@@ -119,8 +120,8 @@ export function SpectatorBet({task,balance,title,disabled,write,portrait,pending
   const multiplier=task.ticket?.multiplier??(task.choices.length===3?3:2)
   const request={duel_id:task.duel_id,window_no:task.window_no,bet_version:task.version}
   return <section className={task.editable?styles.betPanel:undefined} aria-label="Ставка на дуэль">
-    {task.editable && <header className={styles.betHeading}>
-      <h1>{title}</h1><p>Ставки открыты</p><Logo variant="mark" decorative/>
+    {task.editable && <header className={styles.betHeading} data-with-guide={guideButton?true:undefined}>
+      <h1>{title}</h1>{guideButton}<p>Ставки открыты</p><Logo variant="mark" decorative/>
     </header>}
     {(pending==='set'&&!showEditor||pending==='cancel'&&!showTicketActions) && <RequestStatus/>}
     {task.ticket && <div className={styles.betTicket} data-locked={task.ticket.status==='locked'||undefined}>

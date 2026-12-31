@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import type { Control, Face, GameStates, MyTask, MyView, TVView } from '../src/contracts'
 import type { Connection, PlayerApi } from '../src/registration/api'
@@ -80,6 +80,115 @@ async function stopFromPhone(api: PlayerApi) {
   fireEvent.click(await screen.findByRole('button',{name:'СТАРТ'}))
   fireEvent.click(screen.getByRole('button',{name:'СТОП'}))
 }
+
+describe('organizer game guides', ()=>{
+  beforeEach(()=>{
+    Object.defineProperties(HTMLDialogElement.prototype,{
+      showModal:{ configurable:true,value(this:HTMLDialogElement){this.open=true} },
+      close:{ configurable:true,value(this:HTMLDialogElement){this.open=false} },
+    })
+  })
+  afterEach(()=>{
+    cleanup()
+    Reflect.deleteProperty(HTMLDialogElement.prototype,'showModal')
+    Reflect.deleteProperty(HTMLDialogElement.prototype,'close')
+  })
+  const choices=[player,{id:'other',nickname:'Белый волк',avatar_key:'wolf'}]
+  const round:MyView={...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+    control:{...control,duel_status:'betting_open',response:{confirmed:0,eligible:2,outstanding:[]}},
+    personal:{screen:'playing',me:player,balance:50,task:{kind:'bet',duel_id:'duel',window_no:1,
+      version:0,editable:true,choices,ticket:null,stakes:[10,20]}},
+  }
+  const guide=()=>screen.getByRole('dialog',{name:'Справочник организатора'})
+  const open=async()=>fireEvent.click(await screen.findByRole('button',{name:'Справочник организатора'}))
+  const gameChoice=(game:string)=>within(guide()).getByRole('button',{name:new RegExp(game)})
+
+  it('previews all guides without changing the current TV action or an unsent bet',async()=>{
+    const {api}=phone(round)
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:'Белый волк'}))
+    fireEvent.click(screen.getByRole('button',{name:'20'}))
+    const stake=screen.getByRole('button',{name:'Поставить 20 фишек'})
+    await open()
+    expect(within(guide()).getByRole('button',{name:'Выбрать игру: Внутренний таймер'})).toBeTruthy()
+    fireEvent.click(within(guide()).getByRole('button',{name:'Развернуть справочник'}))
+    fireEvent.click(within(guide()).getByRole('button',{name:'Выбрать игру: Внутренний таймер'}))
+    expect(within(guide()).getByRole('list',{name:'Программа'}).children).toHaveLength(9)
+    expect(gameChoice('Внутренний таймер').getAttribute('aria-current')).toBe('true')
+    fireEvent.click(gameChoice('Сапёр'))
+    expect(within(guide()).getByText(/рукой.*ряд, столбец или квадрат 2 × 2/)).toBeTruthy()
+    expect(within(guide()).getByText('На ТВ — Внутренний таймер')).toBeTruthy()
+    expect(api.step).not.toHaveBeenCalled()
+    expect(api.bet).not.toHaveBeenCalled()
+    fireEvent.click(within(guide()).getByRole('button',{name:'Показать правила на ТВ'}))
+    expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'show_rules',control_version:5}))
+    expect(api.step.mock.calls[0][0]).not.toHaveProperty('game_id')
+    fireEvent.click(within(guide()).getByRole('button',{name:'Закрыть справочник'}))
+    expect(screen.getByRole('button',{name:'Поставить 20 фишек'})).toBe(stake)
+  })
+
+  it.each(['role','reset'] as const)('removes an open guide after losing access through %s',async reason=>{
+    const client=phone({...round,reset_generation:0})
+    render(<Phone api={client.api}/>)
+    await open()
+    expect(guide()).toBeTruthy()
+    client.api.state.mockResolvedValue(reason==='role'?{...round,control:null,reset_generation:0}:{...joining,reset_generation:1})
+    await act(async()=>client.refresh())
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByRole('button',{name:'Справочник организатора'})).toBeNull()
+    expect(client.api.step).not.toHaveBeenCalled()
+  })
+
+  it('keeps the stopwatch mounted and never sends a stop from the guide',async()=>{
+    const {api}=phone({...timerView(),control})
+    render(<Phone api={api}/>)
+    const start=await screen.findByRole('button',{name:'СТАРТ'})
+    await open()
+    fireEvent.keyDown(guide(),{key:'Escape'})
+    expect(screen.getByRole('button',{name:'СТАРТ'})).toBe(start)
+    fireEvent.click(start)
+    expect(screen.getByRole('button',{name:'СТОП'})).toBeTruthy()
+    expect(api.stop).not.toHaveBeenCalled()
+  })
+
+  it('opens from the introduction and supports a deliberate downward touch gesture on the header',async()=>{
+    const {api}=phone({...round,status:'intro',control:{...control,can_skip:true},
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}}})
+    render(<Phone api={api}/>)
+    await open()
+    const header=within(guide()).getByText('Только организатору')
+    fireEvent.pointerDown(header,{pointerType:'touch',pointerId:1,clientX:100,clientY:40})
+    fireEvent.pointerUp(header,{pointerType:'touch',pointerId:1,clientX:104,clientY:61})
+    expect(guide()).toBeTruthy()
+    fireEvent.pointerDown(header,{pointerType:'touch',pointerId:1,clientX:100,clientY:40})
+    fireEvent.pointerUp(header,{pointerType:'touch',pointerId:1,clientX:104,clientY:129})
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(api.step).not.toHaveBeenCalled()
+  })
+
+  it('restores the viewport when native dialog focus scrolls the game page',async()=>{
+    vi.stubGlobal('scrollY',80)
+    const scroll=vi.spyOn(window,'scrollTo').mockImplementation(()=>{
+      vi.stubGlobal('scrollY',80)
+    })
+    const modal=vi.spyOn(HTMLDialogElement.prototype,'showModal').mockImplementation(function(this:HTMLDialogElement){
+      this.open=true
+      vi.stubGlobal('scrollY',0)
+    })
+    try {
+      const {api}=phone(round)
+      render(<Phone api={api}/>)
+      await open()
+      expect(scroll).toHaveBeenCalledWith({left:0,top:80,behavior:'instant'})
+      expect(window.scrollY).toBe(80)
+    } finally {
+      cleanup()
+      modal.mockRestore()
+      scroll.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+})
 
 describe('registration and lobby', () => {
   it('returns to the top once when a mounted phone sees the next tournament generation', async()=>{
@@ -834,6 +943,7 @@ describe('registration and lobby', () => {
     const intro:TVView={game:'minesweeper',at:new Date().toISOString(),rules_until:null,next:null,current:{scene:'intro',game:'minesweeper'}}
     render(<Television api={{state:async()=>intro,watch:()=>()=>undefined}}/>)
     expect(await screen.findByText(/16 стаканов.*4 мины/i)).toBeTruthy()
+    expect(screen.getByText(/рукой.*ряд, столбец или квадрат 2 × 2.*без координат/i)).toBeTruthy()
     expect(screen.getByText(/12 ходов/i)).toBeTruthy()
     expect(screen.getByText(/Мини-сапёр.*4 стакана.*одной мине/i)).toBeTruthy()
     expect(screen.getByText(/40 фишек/i)).toBeTruthy()

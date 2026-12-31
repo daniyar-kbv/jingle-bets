@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } f
 import { Symbol } from './symbol'
 import { Confirmation } from './confirmation'
 import { QRCodeSVG } from 'qrcode.react'
-import type { Ack, Control, Face, Failure, HistoryItem, MyView, Reply, TVScene, Writes } from '../contracts'
+import type { Ack, Control, Face, Failure, Game, HistoryItem, MyView, Reply, TVScene, Writes } from '../contracts'
 import { RejectedRead, type PlayerApi, type TvApi } from './api'
 import { avatars } from './avatars'
 import { Chip, HangingBall, Logo, Ornament, portraitUrl } from './branding'
@@ -15,6 +15,7 @@ import { CasinoNextAction, CasinoSheet, CountInput, type CasinoAction, type Coun
 import { awardRevealMs, AwardsBroadcast, AwardsOrganizer, useAwardPublication, type AwardAction } from './awards'
 import { revealPanel } from './reveal-panel'
 import { RequestProgress, RequestStatus, type RequestAction } from './request-progress'
+import { OrganizerGuide, OrganizerGuideButton } from './organizer-guide'
 import styles from './views.module.css'
 
 const messages: Record<Failure, string> = {
@@ -329,6 +330,7 @@ function PhoneRun({api,hostInvite,snapshot,showOrganizerLink}: {
   const [editing, setEditing] = useState(false)
   const [removal, setRemoval] = useState<{ id: string; trigger: HTMLButtonElement | null } | null>(null)
   const [history, setHistory] = useState<{ player: Face; source: 'personal' | 'roster' } | null>(null)
+  const [guideFor, setGuideFor] = useState<Game|null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<RequestAction>()
@@ -497,6 +499,12 @@ function PhoneRun({api,hostInvite,snapshot,showOrganizerLink}: {
   }
 
   const running = value?.phase === 'running'
+  const guideGame = running && control && !embargo && value.game
+    && ['intro','playing','review'].includes(value.status??'') ? value.game : null
+  const guideButton = guideGame && <OrganizerGuideButton open={()=>setGuideFor(guideGame)}/>
+  useEffect(()=>{
+    if(guideFor!==null&&guideFor!==guideGame) setGuideFor(null)
+  },[guideFor,guideGame])
   const casinoGame = value?.game === 'card_roulette' || value?.game === 'blackjack' || value?.game === 'holdem'
   const duelGame = value?.game === 'internal_timer' || value?.game === 'memory' || value?.game === 'air_hockey'
   const closingBetWindow = running && !embargo && duelGame && control?.duel_status==='betting_open' && value?.duel_id && value.game_id
@@ -566,13 +574,17 @@ function PhoneRun({api,hostInvite,snapshot,showOrganizerLink}: {
       <section className={styles.lobbyStatus} aria-labelledby="lobby-title"><h2 id="lobby-title">Лобби</h2><p>Ожидаем начала турнира.</p></section>
     </>}
     {personal?.screen === 'pending' && <p className={styles.connectionMessage} role="status"><Symbol name="clock" size={20}/>Заявка ожидает подтверждения организатора.</p>}
-    {personal?.screen === 'playing' && !openBetForm && <p className={styles.gameTitle}>
+    {guideGame && !openBetForm && <header className={styles.guideGameHeader}>
+      <p className={styles.gameTitle}>{gameNames[guideGame]}</p>{guideButton}
+    </header>}
+    {!guideGame && personal?.screen === 'playing' && !openBetForm && <p className={styles.gameTitle}>
       {value?.game ? gameNames[value.game] : 'Ожидаем следующего действия организатора.'}
     </p>}
     {task?.kind === 'duel' && <p>Соперники · {task.opponents.map(person=>person.nickname).join(', ')}</p>}
     {betTask && balance !== undefined &&
       <SpectatorBet key={`${betTask.duel_id}:${betTask.window_no}:${betTask.version}`} task={betTask} balance={balance}
         title={value?.game ? gameNames[value.game] : 'Ставка на дуэль'}
+      guideButton={guideButton}
         secondaryAction={!!closingBetWindow}
         pending={progress==='set'||progress==='cancel'?progress:undefined}
         disabled={disabled} write={bet} portrait={person=><Avatar avatarKey={person.avatar_key}/>}/>}
@@ -619,6 +631,9 @@ function PhoneRun({api,hostInvite,snapshot,showOrganizerLink}: {
       step={(fields,version) => tournamentCommand('step', fields, version)}
       score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
     <span ref={actionEnd} className={styles.actionEnd} aria-hidden="true"/>
+    {guideGame && guideFor===guideGame && <OrganizerGuide key={guideGame} current={guideGame}
+      close={()=>setGuideFor(null)} showRules={()=>tournamentCommand('step',{action:'show_rules'})}
+      canShowRules={!disabled&&(value?.status!=='intro'||control?.can_skip===true)}/>}
   </main>
 }
 
