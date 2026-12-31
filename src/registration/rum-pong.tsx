@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { Face, Game, MyView, Seat, TeamOutcome, TVScene, TVView, Writes } from '../contracts'
 import styles from './views.module.css'
 import { MemoryRules } from './memory'
@@ -24,13 +24,13 @@ const outcomeName = (winner: TeamOutcome['winner']) => winner === 'draw' ? 'Ни
 type Payload<T> = T extends object ? Omit<T, 'tournament_id' | 'operation_id' | 'control_version'> : never
 export type TournamentAction = Payload<Writes['tournament_step']>
 export type ScoreAction = Payload<Writes['score_team']>
-type Confirmable = { label: string; action: TournamentAction; title?: string; message: string }
+type Confirmable = { label: string; action: TournamentAction; title?: string; message: string; controlVersion?: number }
 
 export function RumControls({ view, disabled, step, score, confirm, participants, primaryAction, actionConfirmation, profileEditing }: {
   view: MyView
   disabled: boolean
   profileEditing: boolean
-  step: (fields: TournamentAction) => void
+  step: (fields: TournamentAction, confirmedVersion?: number) => void
   score: (fields: ScoreAction) => void
   confirm: (gameId: string) => void
   participants?: ReactNode
@@ -38,9 +38,18 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   actionConfirmation?: ReactNode
 }) {
   const [confirmation, setConfirmation] = useState<Confirmable | null>(null)
+  const [resetChanged, setResetChanged] = useState(false)
   const [editingExclusions, setEditingExclusions] = useState(false)
   const control = view.control
+  const staleReset = confirmation?.controlVersion !== undefined && confirmation.controlVersion !== control?.control_version
+  const replacedConfirmation = Boolean(actionConfirmation && confirmation)
+  useEffect(() => {
+    if (staleReset || replacedConfirmation) setConfirmation(null)
+    if (staleReset) setResetChanged(true)
+  }, [replacedConfirmation, staleReset])
   if (!control) return null
+  const activeConfirmation = staleReset ? null : confirmation
+  const resetKind = !profileEditing && !actionConfirmation && control.reset_kind
   const gameId = view.game_id
   const draft = control.draft?.type === 'team' ? control.draft : null
   const roster = new Map(control.roster.map(person => [person.id, person.nickname]))
@@ -110,7 +119,7 @@ export function RumControls({ view, disabled, step, score, confirm, participants
         onClick={() => score({ game_id: gameId, action: 'undo_step' })}>Отменить последнее действие</button>}
       {liveScoring&&assignments}
     </section>}
-    {(participants || showRules || intro || undoable || control.can_finish) && <details>
+    {(participants || showRules || intro || undoable || control.can_finish || resetKind) && <details>
       <summary>{pending ? `Действия турнира · Заявки: ${pending}` : 'Действия турнира'}<Symbol name="chevron" size={14}/></summary>
       <div className={styles.actions}>
         {showRules && <button type="button" disabled={disabled} onClick={() =>
@@ -129,13 +138,24 @@ export function RumControls({ view, disabled, step, score, confirm, participants
           label: 'Завершить турнир', action: {action:'finish'},
           title:'Завершить турнир?', message:'Начнётся награждение по текущим балансам. Вернуться к игре можно только до начала объявления первого занятого места.',
         })}>Завершить турнир</button>}
+        {resetKind && activeConfirmation?.action.action!=='reset' && <button className={styles.danger} type="button"
+          disabled={disabled} onClick={() => {
+            setResetChanged(false)
+            setConfirmation({
+              label:'Сбросить турнир', action:{action:'reset'}, controlVersion:control.control_version,
+              title:`Сбросить ${resetKind==='test'?'тестовый':'основной'} турнир?`,
+              message:'Все профили, заявки, ставки и результаты будут удалены. Начнётся новая регистрация в пустом лобби. Ссылки останутся прежними.',
+            })
+          }}>Сбросить турнир</button>}
+        {resetChanged && <p role="alert">Данные обновились. Откройте подтверждение сброса заново.</p>}
       </div>
       {participants}
     </details>}
     <footer className={styles.gameActions}>
-      {actionConfirmation || (confirmation ? <Confirmation title={confirmation.title} message={confirmation.message} label={confirmation.label} disabled={disabled}
-        danger={confirmation.action.action!=='start'} confirm={() => {
-          step(confirmation.action)
+      {actionConfirmation || (activeConfirmation ? <Confirmation title={activeConfirmation.title}
+        message={activeConfirmation.message} label={activeConfirmation.label} disabled={disabled}
+        danger={activeConfirmation.action.action!=='start'} focusCancel={activeConfirmation.action.action==='reset'} confirm={() => {
+          step(activeConfirmation.action, activeConfirmation.controlVersion)
           setConfirmation(null)
         }} cancel={()=>setConfirmation(null)}/> : <>
         {start && <button className={styles.primary} type="button" disabled={disabled} onClick={() => setConfirmation({

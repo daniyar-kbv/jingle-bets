@@ -297,7 +297,34 @@ function History({ player, api, view, close }: { player: Face; api: PlayerApi; v
 }
 
 export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string }) {
-  const { value, status, error, refresh, reconnect } = useSnapshot(api.state, api.watch)
+  const snapshot = useSnapshot(api.state, api.watch)
+  const generation = snapshot.value?.reset_generation ?? 0
+  const hasSnapshot = snapshot.value !== null
+  const seenGeneration = useRef<number|null>(null)
+  const [organizerGeneration, setOrganizerGeneration] = useState<number|null>(null)
+  const organizer = snapshot.value?.control != null
+  useEffect(() => {
+    if (organizer) setOrganizerGeneration(generation)
+  }, [generation, organizer])
+  useLayoutEffect(() => {
+    if (!hasSnapshot) return
+    if (seenGeneration.current !== null && generation > seenGeneration.current && window.scrollY !== 0) {
+      window.scrollTo({top:0,behavior:'instant'})
+    }
+    seenGeneration.current = generation
+  }, [generation, hasSnapshot])
+  const showOrganizerLink = !hostInvite && organizerGeneration !== null && generation > organizerGeneration
+  return <PhoneRun key={generation} api={api} hostInvite={hostInvite} snapshot={snapshot}
+    showOrganizerLink={showOrganizerLink}/>
+}
+
+function PhoneRun({api,hostInvite,snapshot,showOrganizerLink}: {
+  api: PlayerApi
+  hostInvite?: string
+  snapshot: ReturnType<typeof useSnapshot<MyView>>
+  showOrganizerLink: boolean
+}) {
+  const { value, status, error, refresh, reconnect } = snapshot
   const profileName = useId()
   const [editing, setEditing] = useState(false)
   const [removal, setRemoval] = useState<{ id: string; trigger: HTMLButtonElement | null } | null>(null)
@@ -382,7 +409,8 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
 
   function profile(fields: { nickname: string; avatar_key: string }) {
     if (!value || disabled) return
-    const base = { tournament_id: value.tournament_id, operation_id: crypto.randomUUID(), ...fields }
+    const base = { tournament_id: value.tournament_id, operation_id: crypto.randomUUID(),
+      ...(value.reset_generation===undefined?{}:{reset_generation:value.reset_generation}), ...fields }
     if (personal?.screen === 'lobby') {
       const request = { ...base, profile_version: personal.profile_version }
       void execute(() => api.edit(request), {after: () => setEditing(false), feedback:'edit'})
@@ -401,10 +429,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     void execute(() => api.manage(request))
   }
 
-  function tournamentCommand(method: 'step' | 'score', fields: TournamentAction | ScoreAction) {
+  function tournamentCommand(method: 'step' | 'score', fields: TournamentAction | ScoreAction, confirmedVersion?: number) {
     if (!value || !control || disabled) return
     const scope = {
-      tournament_id: value.tournament_id, operation_id: crypto.randomUUID(), control_version: control.control_version,
+      tournament_id: value.tournament_id, operation_id: crypto.randomUUID(), control_version: confirmedVersion ?? control.control_version,
     }
     if (method === 'step') {
       const request = { ...scope, ...fields as TournamentAction }
@@ -457,7 +485,8 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
 
   function recover(fields: RecoveryChoice) {
     if (!value || disabled) return
-    const scope={tournament_id:value.tournament_id,operation_id:crypto.randomUUID()}
+    const scope={tournament_id:value.tournament_id,operation_id:crypto.randomUUID(),
+      ...(value.reset_generation===undefined?{}:{reset_generation:value.reset_generation})}
     if ('request_id' in fields) {
       if (!control) return
       const request={...scope,...fields,control_version:control.control_version}
@@ -510,6 +539,9 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
           <Symbol name="warning" size={20}/>{messages[failure]}</p>}
       {detachedProgress && <RequestStatus/>}
     </aside>}
+    {joinForm && showOrganizerLink && <p className={styles.connectionMessage} role="status">
+      Для регистрации организатора откройте турнир по ссылке организатора.
+    </p>}
     {joinForm && <ProfileForm taken={personal.taken_avatars} saving={progress==='join'} disabled={disabled}
       late={value.phase === 'running'} onSubmit={profile} />}
     {personal?.screen === 'join' && value?.phase === 'finished' && <p>Регистрация закрыта.</p>}
@@ -584,7 +616,8 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
         : running && !embargo && duelGame ? <div ref={setDuelActionSlot} data-duel-action-slot/>
         : casinoGame&&<CasinoNextAction view={value} disabled={disabled}
             issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
-      step={fields => tournamentCommand('step', fields)} score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
+      step={(fields,version) => tournamentCommand('step', fields, version)}
+      score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
     <span ref={actionEnd} className={styles.actionEnd} aria-hidden="true"/>
   </main>
 }

@@ -111,7 +111,7 @@ describe('isolated registration, ownership and history', () => {
 
   it('keeps seven private tables and exposes only the RPCs for the implemented stages', () => {
     expect(sql("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'jingle'")).toBe('7')
-    expect(sql("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'jingle'")).toBe('95')
+    expect(sql("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'jingle'")).toBe('96')
     expect(sql("SELECT string_agg(proname, ',' ORDER BY proname) FROM pg_proc WHERE pronamespace = 'public'::regnamespace"))
       .toBe('award_step,casino_step,confirm_result,duel_step,edit_profile,get_history,get_state,get_tv,join_tournament,manage_player,recover_access,score_team,submit_count,submit_timer,tournament_step,write_bet')
     expect(sql("SELECT has_function_privilege('anon','public.award_step(jsonb)','execute')")).toBe('f')

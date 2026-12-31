@@ -82,6 +82,129 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it('returns to the top once when a mounted phone sees the next tournament generation', async()=>{
+    const scroll=vi.spyOn(window,'scrollTo').mockImplementation(()=>undefined)
+    vi.stubGlobal('scrollY',240)
+    try {
+      const initial={...lobby,reset_generation:4}
+      const {api,refresh}=phone(initial)
+      render(<Phone api={api}/>)
+      await screen.findByRole('group',{name:'Ваш профиль'})
+      expect(scroll).not.toHaveBeenCalled()
+      api.state.mockResolvedValue({...joining,reset_generation:5})
+      await act(async()=>refresh())
+      expect(await screen.findByRole('textbox',{name:'Имя игрока'})).toHaveProperty('value','')
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({top:0,behavior:'instant'})
+      await act(async()=>refresh())
+      expect(scroll).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+      scroll.mockRestore()
+    }
+  })
+
+  it.each(['test','live'] as const)('asks the organizer to confirm a %s reset and replaces the pinned start action', async kind=>{
+    const initial={...lobby,reset_generation:0,control:{...control,reset_kind:kind}}
+    const client=phone(initial)
+    render(<Phone api={client.api}/>)
+    const start=await screen.findByRole('button',{name:'Начать турнир'})
+    fireEvent.click(screen.getByText('Действия турнира'))
+    fireEvent.click(screen.getByRole('button',{name:'Сбросить турнир'}))
+    const confirmation=screen.getByRole('group',{name:'Подтверждение'})
+    expect(confirmation.textContent).toContain(kind==='test'?'тестовый':'основной')
+    expect(confirmation.textContent).toMatch(/удален|удалён/)
+    expect(start.isConnected).toBe(false)
+    expect(client.api.step).not.toHaveBeenCalled()
+    fireEvent.click(within(confirmation).getByRole('button',{name:'Отмена'}))
+    expect(screen.getByRole('button',{name:'Начать турнир'})).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:'Сбросить турнир'}))
+    const reset=screen.getByRole('group',{name:'Подтверждение'})
+    client.api.state.mockResolvedValue({...joining,reset_generation:1} as MyView)
+    fireEvent.click(within(reset).getByRole('button',{name:'Сбросить турнир'}))
+    expect(await screen.findByText(/по ссылке организатора/)).toBeTruthy()
+    expect(client.api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'reset',control_version:5}))
+    expect(client.api.join).not.toHaveBeenCalled()
+  })
+
+  it('invalidates a reset confirmation when the confirmed control version changes', async()=>{
+    const initial={...lobby,reset_generation:0,control:{...control,reset_kind:'test' as const}}
+    const client=phone(initial)
+    render(<Phone api={client.api}/>)
+    fireEvent.click(await screen.findByText('Действия турнира'))
+    fireEvent.click(screen.getByRole('button',{name:'Сбросить турнир'}))
+    const submit=within(screen.getByRole('group',{name:'Подтверждение'})).getByRole('button',{name:'Сбросить турнир'})
+    client.api.state.mockResolvedValue({...initial,control:{...initial.control,control_version:6}})
+    await act(async()=>client.refresh())
+    expect(screen.queryByRole('group',{name:'Подтверждение'})).toBeNull()
+    fireEvent.click(submit)
+    expect(client.api.step).not.toHaveBeenCalled()
+  })
+
+  it.each(['removal','reset'] as const)('discards competing confirmations when %s was opened first', async first=>{
+    const other={id:'other',nickname:'Валентина Александровна',avatar_key:'fox',status:'active' as const,visible_balance:50}
+    const initial={...lobby,reset_generation:0,control:{...control,reset_kind:'test' as const,roster:[other]}}
+    const {api}=phone(initial)
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByText('Действия турнира'))
+    const reset=()=>screen.getByRole('button',{name:'Сбросить турнир'})
+    const remove=()=>{
+      fireEvent.click(screen.getByRole('button',{name:`Действия · ${other.nickname}`}))
+      fireEvent.click(screen.getByRole('button',{name:'Удалить регистрацию'}))
+    }
+    if(first==='removal') {
+      remove()
+      expect(screen.queryByRole('button',{name:'Сбросить турнир'})).toBeNull()
+    } else {
+      fireEvent.click(reset())
+      remove()
+      expect(screen.queryByRole('button',{name:'Сбросить турнир'})).toBeNull()
+    }
+    fireEvent.click(within(screen.getByRole('group',{name:'Подтверждение'})).getByRole('button',{name:'Отмена'}))
+    expect(screen.queryByRole('group',{name:'Подтверждение'})).toBeNull()
+    expect(api.step).not.toHaveBeenCalled()
+    expect(api.manage).not.toHaveBeenCalled()
+  })
+
+  it.each(['committed','undelivered'] as const)('reconciles an uncertain %s reset using the run boundary', async outcome=>{
+    const initial={...lobby,reset_generation:0,control:{...control,reset_kind:'test' as const}}
+    const empty={...joining,reset_generation:1}
+    const {api}=phone(initial)
+    api.step.mockImplementationOnce(async()=>{
+      if(outcome==='committed') api.state.mockResolvedValue(empty)
+      throw new Error('No reply')
+    })
+    render(<Phone api={api} hostInvite="synthetic-host-invite"/>)
+    fireEvent.click(await screen.findByText('Действия турнира'))
+    fireEvent.click(screen.getByRole('button',{name:'Сбросить турнир'}))
+    fireEvent.click(within(screen.getByRole('group',{name:'Подтверждение'})).getByRole('button',{name:'Сбросить турнир'}))
+    if(outcome==='undelivered') {
+      const retry=await screen.findByRole('button',{name:'Повторить запрос'})
+      api.state.mockResolvedValue(empty)
+      fireEvent.click(retry)
+      expect(api.step.mock.calls[1]).toEqual(api.step.mock.calls[0])
+    }
+    expect((await screen.findByRole('textbox',{name:'Имя игрока'}))).toHaveProperty('value','')
+    expect(screen.queryByRole('button',{name:'Повторить запрос'})).toBeNull()
+    expect(api.step).toHaveBeenCalledTimes(outcome==='committed'?1:2)
+    expect(api.join).not.toHaveBeenCalled()
+  })
+
+  it('clears unfinished registration and drops an old failed write when the run changes', async()=>{
+    const client=phone({...joining,reset_generation:0} as MyView)
+    let reject!:(error:Error)=>void
+    client.api.join.mockImplementationOnce(()=>new Promise((_resolve,fail)=>{reject=fail}))
+    render(<Phone api={client.api}/>)
+    fireEvent.change(await screen.findByRole('textbox',{name:'Имя игрока'}),{target:{value:'Старый черновик'}})
+    fireEvent.click(screen.getByRole('radio',{name:'Медведь'}))
+    fireEvent.click(screen.getByRole('button',{name:'Вступить'}))
+    client.api.state.mockResolvedValue({...joining,reset_generation:1} as MyView)
+    await act(async()=>client.refresh())
+    await act(async()=>reject(new Error('connection closed')))
+    expect(screen.getByRole('textbox',{name:'Имя игрока'})).toHaveProperty('value','')
+    expect(screen.queryByRole('button',{name:'Повторить запрос'})).toBeNull()
+    expect(client.api.join).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({reset_generation:0}))
+  })
+
   it('reduces the pinned action fade only at the end of the phone page',async()=>{
     const observe=vi.fn()
     const disconnect=vi.fn()

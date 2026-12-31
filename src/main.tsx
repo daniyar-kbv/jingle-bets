@@ -4,6 +4,7 @@ import '@fontsource/pt-serif/latin-700.css'
 import { playerApi, tvApi } from './registration/transport'
 import { Phone, Television } from './registration/views'
 import { Logo } from './registration/branding'
+import { watchInviteNavigation } from './registration/invite-navigation'
 import styles from './registration/views.module.css'
 
 function entryNotice(text: string, error = false) {
@@ -36,4 +37,5 @@ function application() {
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing app root')
+watchInviteNavigation()
 createRoot(root).render(application())

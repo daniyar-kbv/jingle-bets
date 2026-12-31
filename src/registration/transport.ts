@@ -72,11 +72,13 @@ function minesState(value: unknown) {
 function phoneView(value: unknown): value is MyView {
   if (!record(value) || typeof value.tournament_id !== 'string' || !phases.has(value.phase)
       || !record(value.personal)) return false
+  if (value.reset_generation !== undefined && !nonnegative(value.reset_generation)) return false
   const { personal, control } = value
   if (value.recovery !== undefined && (!record(value.recovery) || !Array.isArray(value.recovery.players)
       || !value.recovery.players.every(face) || typeof value.recovery.organizer_registered !== 'boolean'
       || (value.recovery.pending_player_id !== null && typeof value.recovery.pending_player_id !== 'string'))) return false
   if (control !== null && (!record(control) || !integer(control.control_version) || !Array.isArray(control.roster)
+      || (control.reset_kind !== undefined && control.reset_kind !== 'test' && control.reset_kind !== 'live')
       || !control.roster.every(member => face(member) && statuses.has(member.status)
         && (member.visible_balance === null || integer(member.visible_balance)))
       || (control.scoring!==null && ((value.game==='bounce_pong' && !bounceState(control.scoring))
