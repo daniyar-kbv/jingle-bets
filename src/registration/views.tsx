@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, CircleAlert, Clock, Info, LockKeyhole, WifiOff } from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { Symbol } from './symbol'
+import { Confirmation } from './confirmation'
 import { QRCodeSVG } from 'qrcode.react'
 import type { Ack, Control, Face, Failure, HistoryItem, MyView, Reply, TVScene, Writes } from '../contracts'
 import { RejectedRead, type PlayerApi, type TvApi } from './api'
@@ -12,6 +13,8 @@ import { MemoryBroadcast } from './memory'
 import { AirHockeyBroadcast } from './air-hockey'
 import { CasinoNextAction, CasinoSheet, CountInput, type CasinoAction, type CountAction } from './casino'
 import { awardRevealMs, AwardsBroadcast, AwardsOrganizer, useAwardPublication, type AwardAction } from './awards'
+import { revealPanel } from './reveal-panel'
+import { RequestProgress, RequestStatus, type RequestAction } from './request-progress'
 import styles from './views.module.css'
 
 const messages: Record<Failure, string> = {
@@ -47,7 +50,6 @@ type Movement = Writes['manage_player']['action']
 type RosterPlayer = Control['roster'][number]
 type Operation = () => Promise<Reply<Ack>>
 type PendingOperation = { run:Operation; firstReveal:boolean }
-type Progress = 'profile' | 'retry' | BetAction['action']
 type RecoveryChoice =
   | {action:'request';player_id:string}
   | {action:'host';host_invite:string}
@@ -84,6 +86,7 @@ function ProfileForm({
   }
 
   return <form className={styles.profile} onSubmit={submit}>
+    {!editing && <h2 className={styles.registrationTitle}>Вступить в игру</h2>}
     <label>
       Имя игрока
       <input name="nickname" autoComplete="off" value={nickname} required
@@ -98,8 +101,8 @@ function ProfileForm({
               disabled={unavailable(key)} onChange={() => setChosen(key)} />
             <span>
               <Avatar avatarKey={key} />
-              {unavailable(key) ? <LockKeyhole aria-hidden="true" size={20} className={styles.occupiedMark}/>
-                : chosen === key && <Check aria-hidden="true" size={20} className={styles.selectionMark}/>}
+              {unavailable(key) ? <Symbol name="lock" size={20} className={styles.occupiedMark}/>
+                : chosen === key && <Symbol name="checkmark" size={20} className={styles.selectionMark}/>}
             </span>
           </label>
         ))}
@@ -107,7 +110,7 @@ function ProfileForm({
     </fieldset>
     <div className={styles.actions}>
       <button className={styles.primary} aria-live="polite" disabled={disabled || !nickname.trim() || !chosen || unavailable(chosen)}>
-        {saving ? (editing ? 'Сохраняем…' : 'Отправляем…') : editing ? 'Сохранить' : late ? 'Отправить заявку' : 'Вступить'}
+        {saving ? <RequestProgress action={editing?'edit':'join'}/> : editing ? 'Сохранить' : late ? 'Отправить заявку' : 'Вступить'}
       </button>
       {onCancel && <button type="button" onClick={onCancel}>Отмена</button>}
     </div>
@@ -120,20 +123,24 @@ function ConnectionNotice({ status, error, retry, hasData }: {
   error: unknown
   retry: () => void
 }) {
-  if (status === 'loading') return <p className={styles.connectionMessage} role="status"><Info aria-hidden="true" size={20}/>Загрузка…</p>
+  if (status === 'loading') return <p className={styles.connectionMessage} role="status"><span data-spinner aria-hidden="true"/>Загрузка…</p>
   if (status === 'ready') return null
   if (error instanceof RejectedRead) return <p className={styles.connectionMessage} role="alert">
-    <CircleAlert aria-hidden="true" size={20}/>{messages[error.code]}
+    <Symbol name="warning" size={20}/>{messages[error.code]}
   </p>
   return <div className={`${styles.notice} ${styles.connectionCard}`}>
-    <p role="status"><WifiOff aria-hidden="true" size={20}/>
+    <p role="status"><Symbol name="wifiSlash" size={20}/>
       {hasData ? 'Нет связи. Данные могут устареть.' : 'Не удалось загрузить турнир.'}</p>
     <button type="button" onClick={retry}>Обновить</button>
   </div>
 }
 
+function revealRosterRow(row: HTMLLIElement | null) {
+  row?.scrollIntoView?.({block:'nearest'})
+}
+
 function Roster({
-  control, me, phase, disabled, manage, inspect, recover,
+  control, me, phase, disabled, manage, inspect, recover, requestRemoval,
 }: {
   control: Control
   me: string | undefined
@@ -142,20 +149,42 @@ function Roster({
   manage: (member: RosterPlayer, action: Movement) => void
   inspect: (member: Face) => void
   recover: (choice: RecoveryChoice) => void
+  requestRemoval: (id: string, trigger: HTMLButtonElement | null) => void
 }) {
-  const [confirmation, setConfirmation] = useState<{ member: RosterPlayer; action: Movement } | null>(null)
-  const current = control.roster.find(member => member.id === confirmation?.member.id)
+  const [withdrawal, setWithdrawal] = useState<string | null>(null)
+  const [menu, setMenu] = useState<string|null>(null)
+  const menuTrigger = useRef<HTMLButtonElement | null>(null)
+  const current = control.roster.find(member => member.id === withdrawal)
   const requests = new Map(control.recovery_requests?.map(r=>[r.player_id,r.request_id]))
-  return <section className={styles.rosterPanel} aria-labelledby="roster-heading">
-    <h2 id="roster-heading">Участники</h2>
-    <ul className={styles.roster} role="list" aria-labelledby="roster-heading">
+  return <section className={styles.rosterPanel} data-lobby={phase==='lobby'||undefined} aria-labelledby="roster-heading">
+    <header className={styles.rosterHeading}><h2 id="roster-heading">Участники</h2><span>{control.roster.length}</span></header>
+    <ul className={styles.roster} role="list" aria-labelledby="roster-heading" tabIndex={phase==='lobby'?0:undefined}>
       {control.roster.map(member => (
-        <li key={member.id}>
+        <li key={member.id} ref={phase==='lobby'&&menu===member.id?revealRosterRow:undefined}>
+          {phase==='lobby'&&member.status==='active' ? <>
+            <button className={styles.rosterHistory} type="button" disabled={disabled}
+              aria-label={`История · ${member.nickname}`} onClick={()=>inspect(member)}>
+              <Avatar avatarKey={member.avatar_key}/>
+              <span><strong>{member.nickname}</strong>
+                {member.visible_balance!==null&&<small>{member.visible_balance} фишек</small>}
+              </span>
+              <Symbol name="chevron" size={14}/>
+            </button>
+            {member.id!==me&&<>
+              <button className={styles.rosterMenu} type="button" disabled={disabled}
+                aria-label={`Действия · ${member.nickname}`} aria-expanded={menu===member.id}
+                onClick={event=>{menuTrigger.current=event.currentTarget;setMenu(menu===member.id?null:member.id)}}><Symbol name="ellipsis"/></button>
+              {menu===member.id&&<div className={styles.rosterRemove}>
+                <strong>{member.nickname}</strong><button className={styles.danger} type="button" disabled={disabled}
+                  onClick={()=>{setMenu(null);requestRemoval(member.id,menuTrigger.current)}}>Удалить регистрацию<Symbol name="chevron" size={14}/></button>
+              </div>}
+            </>}
+          </> : <>
           <div className={styles.identity}>
             <Avatar avatarKey={member.avatar_key} />
             <span><strong>{member.nickname}</strong><small>
               {member.status === 'pending' ? 'Ожидает подтверждения'
-                : member.status === 'withdrawn' ? 'Вышел из турнира' : 'Участвует'}
+                  : member.status === 'withdrawn' ? 'Вышел из турнира' : 'Участвует'}
               {member.visible_balance !== null && ` · ${member.visible_balance} фишек`}
             </small></span>
           </div>
@@ -166,17 +195,14 @@ function Roster({
             </>}
             {member.status !== 'pending' && <button type="button" disabled={disabled || phase === 'awards'}
               onClick={() => inspect(member)}>История</button>}
-            {member.status === 'active' && phase === 'lobby' && member.id !== me &&
-              <button type="button" className={styles.danger} disabled={disabled} onClick={() => setConfirmation({ member, action: 'remove' })}>
-                Удалить
-              </button>}
             {member.status === 'active' && phase === 'running' &&
-              <button type="button" disabled={disabled} onClick={() => setConfirmation({ member, action: 'withdraw' })}>
+              <button type="button" disabled={disabled} onClick={() => setWithdrawal(member.id)}>
                 Отметить уход
               </button>}
             {member.status === 'withdrawn' && phase === 'running' &&
               <button type="button" disabled={disabled} onClick={() => manage(member, 'restore')}>Вернуть</button>}
           </div>
+          </>}
           {requests.has(member.id) && <div className={styles.actions}>
             <span>Запрос на восстановление доступа</span>
             <button type="button" disabled={disabled} onClick={()=>recover({action:'approve',request_id:requests.get(member.id)!})}>
@@ -189,16 +215,11 @@ function Roster({
         </li>
       ))}
     </ul>
-    {confirmation && current?.status === 'active' && <div className={styles.notice} role="group" aria-label="Подтверждение">
-      <p>{confirmation.action === 'remove' ? 'Удалить регистрацию' : 'Отметить уход игрока'} {current.nickname}?</p>
-      <div className={styles.actions}>
-        <button type="button" className={styles.danger} disabled={disabled} onClick={() => {
-          manage(current, confirmation.action)
-          setConfirmation(null)
-        }}>Подтвердить</button>
-        <button type="button" onClick={() => setConfirmation(null)}>Отмена</button>
-      </div>
-    </div>}
+    {phase==='running' && current?.status === 'active' && <Confirmation
+      title={`Отметить уход игрока ${current.nickname}?`}
+      message="Игрок будет отмечен как выбывший."
+      label="Подтвердить" disabled={disabled} danger
+      confirm={()=>{manage(current,'withdraw');setWithdrawal(null)}} cancel={()=>setWithdrawal(null)}/>}
   </section>
 }
 
@@ -210,7 +231,7 @@ function AccessRecovery({options,hostInvite,disabled,submit}:{
   if (hostInvite && options.organizer_registered) return <button type="button" className={styles.primary}
     disabled={disabled} onClick={()=>submit({action:'host',host_invite:hostInvite})}>Восстановить управление</button>
   if (options.pending_player_id) return <p className={styles.connectionMessage} role="status">
-    <Clock size={20} aria-hidden="true"/>Запрос на восстановление ожидает решения организатора.
+    <Symbol name="clock" size={20}/>Запрос на восстановление ожидает решения организатора.
   </p>
   if (!choosing) return <button type="button" className={styles.secondary} disabled={disabled}
     onClick={()=>setChoosing(true)}>Я уже участвую</button>
@@ -234,6 +255,8 @@ function AccessRecovery({options,hostInvite,disabled,submit}:{
 function History({ player, api, view, close }: { player: Face; api: PlayerApi; view: MyView; close: () => void }) {
   const [entries, setEntries] = useState<HistoryItem[] | null>(null)
   const [error, setError] = useState('')
+  const panel = useRef<HTMLElement | null>(null)
+  const revealed = useRef(false)
   useEffect(() => {
     let current = true
     setEntries(null)
@@ -246,19 +269,24 @@ function History({ player, api, view, close }: { player: Face; api: PlayerApi; v
     )
     return () => { current = false }
   }, [api, player.id, view])
-  return <section className={styles.historyPanel} aria-labelledby="history-heading">
-    <div className={styles.actions}>
+  useLayoutEffect(()=>{
+    if((entries===null&&!error)||!panel.current||revealed.current) return
+    revealPanel(panel.current)
+    revealed.current=true
+  },[entries,error])
+  return <section ref={panel} className={styles.historyPanel} aria-labelledby="history-heading">
+    <div className={styles.historyHeading}>
       <h2 id="history-heading">История · {player.nickname}</h2>
-      <button type="button" autoFocus onClick={close}>Закрыть историю</button>
+      <button type="button" className={styles.secondary} autoFocus onClick={close}>Закрыть историю</button>
     </div>
-    {error && <p role="alert">{error}</p>}
-    {!error && entries === null && <p role="status">Загрузка истории…</p>}
+    {error && <p role="alert" className={styles.connectionMessage}><Symbol name="warning" size={20}/>{error}</p>}
+    {!error && entries === null && <p role="status" className={styles.connectionMessage}><span data-spinner aria-hidden="true"/>Загрузка истории…</p>}
     {entries?.length === 0 && <p>Операций пока нет.</p>}
     {!!entries?.length && <ol className={styles.history} role="list" aria-label="Операции с фишками">
       {entries.map(entry => <li key={entry.seq}>
         <span>{reasons[entry.reason]}</span>
-        <strong data-positive={entry.delta>0||undefined}>{entry.delta > 0 ? '+' : ''}{entry.delta}</strong>
-        <small>Баланс · {entry.balance_after} фишек</small>
+        <strong data-direction={Math.sign(entry.delta)}>{entry.delta > 0 ? '+' : ''}{entry.delta}</strong>
+        <span><span className={styles.srOnly}>Баланс · {entry.balance_after} фишек</span><strong aria-hidden="true">{entry.balance_after}</strong></span>
       </li>)}
     </ol>}
   </section>
@@ -266,11 +294,13 @@ function History({ player, api, view, close }: { player: Face; api: PlayerApi; v
 
 export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string }) {
   const { value, status, error, refresh, reconnect } = useSnapshot(api.state, api.watch)
+  const profileName = useId()
   const [editing, setEditing] = useState(false)
+  const [removal, setRemoval] = useState<{ id: string; trigger: HTMLButtonElement | null } | null>(null)
   const [history, setHistory] = useState<{ player: Face; source: 'personal' | 'roster' } | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState<Progress>()
+  const [progress, setProgress] = useState<RequestAction>()
   const [uncertain, setUncertain] = useState<PendingOperation | null>(null)
   const issuing = useRef(false)
   const personal = value?.personal
@@ -310,7 +340,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   }, [control, refresh, status, value])
 
   async function execute(operation: Operation, {after, firstReveal=false, feedback}: {
-    after?: () => void; firstReveal?: boolean; feedback?: Progress
+    after?: () => void; firstReveal?: boolean; feedback?: RequestAction
   } = {}) {
     if (issuing.current || status !== 'ready' || !navigator.onLine) return
     issuing.current = true
@@ -339,10 +369,10 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     const base = { tournament_id: value.tournament_id, operation_id: crypto.randomUUID(), ...fields }
     if (personal?.screen === 'lobby') {
       const request = { ...base, profile_version: personal.profile_version }
-      void execute(() => api.edit(request), {after: () => setEditing(false), feedback:'profile'})
+      void execute(() => api.edit(request), {after: () => setEditing(false), feedback:'edit'})
     } else {
       const request = { ...base, ...(hostInvite ? { host_invite: hostInvite } : {}) }
-      void execute(() => api.join(request), {feedback:'profile'})
+      void execute(() => api.join(request), {feedback:'join'})
     }
   }
 
@@ -428,55 +458,74 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     ? {game_id:value.game_id,duel_id:value.duel_id} : null
   const [duelActionSlot, setDuelActionSlot] = useState<HTMLDivElement|null>(null)
   const managedDuel = control?.duel_status === 'settled' ? control.next_duel_id : value?.duel_id ?? control?.next_duel_id
+  const removable = value?.phase==='lobby' && removal && removal.id!==me?.id
+    ? control?.roster.find(member=>member.id===removal.id && member.status==='active') : null
+  useEffect(()=>{
+    if(removal && !removable) setRemoval(null)
+  },[removal,removable])
   const roster = control && value && <Roster key={embargo?'awards':'playing'} control={control} me={me?.id}
     phase={embargo?'awards':value.phase} disabled={disabled}
-    manage={manage} inspect={player => setHistory({ player, source: 'roster' })} recover={recover} />
+    manage={manage} inspect={player => setHistory({ player, source: 'roster' })} recover={recover}
+    requestRemoval={(id,trigger)=>setRemoval({id,trigger})} />
   const historyView = history && value && status === 'ready' && !embargo && value.phase !== 'awards'
     && (control || history.player.id === me?.id)
     && <History key={history.player.id} player={history.player} api={api} view={value} close={() => setHistory(null)} />
   const historyInMenu = running && history?.source === 'roster'
-  const openBetForm = task?.kind === 'bet' && task.editable && balance !== undefined
+  const betTask = task?.kind === 'bet' && balance !== undefined ? task : null
+  const openBetForm = !!betTask?.editable
+  const joinForm = personal?.screen==='join' && value && (value.phase==='lobby'||value.phase==='running')
+    && !(hostInvite&&value.recovery?.organizer_registered) && !value.recovery?.pending_player_id
+  const editForm = personal?.screen==='lobby' && editing
+  const localProgress = {join:joinForm,edit:editForm,set:betTask,cancel:betTask,retry:status==='ready'&&retry}
+  const detachedProgress = busy && !!progress && !localProgress[progress]
 
-  return <main className={styles.phone} data-running={running||undefined} data-close-bets={closingBetWindow ? 'true' : undefined}>
+  return <main className={styles.phone} data-running={running||undefined} data-screen={personal?.screen} data-close-bets={closingBetWindow ? 'true' : undefined}>
     {!openBetForm && <h1 className={styles.phoneLogo}><Logo variant="compact"/></h1>}
-    {(status !== 'ready' || failure || retry) && <aside className={styles.feedback} aria-label="Состояние турнира">
+    {(status !== 'ready' || failure || retry || detachedProgress) && <aside className={styles.feedback} aria-label="Состояние турнира">
       {status !== 'ready'
         ? <ConnectionNotice status={status} error={error} hasData={!!value} retry={() => { void reconnect() }}/>
         : retry ? <div className={styles.connectionCard}>
-          <p role="status"><CircleAlert aria-hidden="true" size={20}/>Ответ не получен.</p>
+          <p role="status"><Symbol name="warning" size={20}/>Ответ не получен.</p>
           <button type="button" disabled={busy} aria-live="polite"
             onClick={() => { void execute(retry.run, {after:() => setEditing(false), firstReveal:retry.firstReveal, feedback:'retry'}) }}>
-            {progress==='retry' ? 'Повторяем…' : 'Повторить запрос'}</button>
+            {progress==='retry' ? <RequestProgress action="retry"/> : 'Повторить запрос'}</button>
         </div> : failure && <p role="alert" className={styles.connectionMessage}>
-          <CircleAlert aria-hidden="true" size={20}/>{messages[failure]}</p>}
+          <Symbol name="warning" size={20}/>{messages[failure]}</p>}
+      {detachedProgress && <RequestStatus/>}
     </aside>}
-    {personal?.screen === 'join' && value && (value.phase === 'lobby' || value.phase === 'running')
-      && !(hostInvite && value.recovery?.organizer_registered) && !value.recovery?.pending_player_id &&
-      <ProfileForm taken={personal.taken_avatars} saving={progress==='profile'} disabled={disabled} late={value.phase === 'running'} onSubmit={profile} />}
+    {joinForm && <ProfileForm taken={personal.taken_avatars} saving={progress==='join'} disabled={disabled}
+      late={value.phase === 'running'} onSubmit={profile} />}
     {personal?.screen === 'join' && value?.phase === 'finished' && <p>Регистрация закрыта.</p>}
     {value?.recovery && <AccessRecovery options={value.recovery} hostInvite={hostInvite} disabled={disabled} submit={recover}/>}
-    {me && <div className={`${styles.identity} ${styles.personalIdentity}`}>
-      <Avatar avatarKey={me.avatar_key} /><strong>{me.nickname}</strong>
+    {me && <div className={`${styles.identity} ${styles.personalIdentity}`} role="group" aria-label="Ваш профиль">
+      <Avatar avatarKey={me.avatar_key} />
+      <div className={styles.profileIdentity}>
+        {personal?.screen==='lobby'&&!editing ? <button className={styles.editProfile} type="button" disabled={disabled}
+          aria-label="Изменить профиль" aria-describedby={profileName} onClick={() => setEditing(true)}>
+          <span><strong id={profileName}>{me.nickname}</strong>Изменить профиль</span>
+          <Symbol name="chevron" size={12}/>
+        </button> : <strong>{me.nickname}</strong>}
+      </div>
       {balance !== undefined && <button type="button" className={styles.balance} disabled={disabled}
         onClick={() => setHistory({ player: me, source: 'personal' })}>
-        <Chip className={styles.balanceChip}/>
-        {balance} фишек<span className={styles.srOnly}> · История</span>
+        <span><Chip className={styles.balanceChip}/>{balance} фишек</span>
+        <span className={styles.srOnly}> · </span><small>История</small>
       </button>}
     </div>}
     {personal?.screen === 'lobby' && <>
-      {editing ? <ProfileForm editing me={personal.me} taken={personal.taken_avatars} saving={progress==='profile'}
-        onSubmit={profile} disabled={disabled} onCancel={() => setEditing(false)} />
-        : <button type="button" disabled={disabled} onClick={() => setEditing(true)}>Изменить профиль</button>}
-      <p>Ожидаем начала турнира.</p>
+      {editForm && <ProfileForm editing me={personal.me} taken={personal.taken_avatars} saving={progress==='edit'}
+        onSubmit={profile} disabled={disabled} onCancel={() => setEditing(false)} />}
+      <section className={styles.lobbyStatus} aria-labelledby="lobby-title"><h2 id="lobby-title">Лобби</h2><p>Ожидаем начала турнира.</p></section>
     </>}
-    {personal?.screen === 'pending' && <p>Заявка ожидает подтверждения организатора.</p>}
+    {personal?.screen === 'pending' && <p className={styles.connectionMessage} role="status"><Symbol name="clock" size={20}/>Заявка ожидает подтверждения организатора.</p>}
     {personal?.screen === 'playing' && !openBetForm && <p className={styles.gameTitle}>
       {value?.game ? gameNames[value.game] : 'Ожидаем следующего действия организатора.'}
     </p>}
     {task?.kind === 'duel' && <p>Соперники · {task.opponents.map(person=>person.nickname).join(', ')}</p>}
-    {task?.kind === 'bet' && balance !== undefined &&
-      <SpectatorBet key={`${task.duel_id}:${task.window_no}:${task.version}`} task={task} balance={balance}
+    {betTask && balance !== undefined &&
+      <SpectatorBet key={`${betTask.duel_id}:${betTask.window_no}:${betTask.version}`} task={betTask} balance={balance}
         title={value?.game ? gameNames[value.game] : 'Ставка на дуэль'}
+        secondaryAction={!!closingBetWindow}
         pending={progress==='set'||progress==='cancel'?progress:undefined}
         disabled={disabled} write={bet} portrait={person=><Avatar avatarKey={person.avatar_key}/>}/>}
     {task?.kind === 'timer' && value && me && <Stopwatch key={`${value.tournament_id}:${me.id}:${task.duel_id}:${task.attempt_no}`}
@@ -488,7 +537,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       : <p>Ваш подсчёт · {task.value??'Ожидается'}</p>)}
     {personal?.screen === 'withdrawn' && <div className={styles.actions}><p>Вы вышли из турнира.</p>
       <button type="button" disabled={disabled} onClick={() => setHistory({ player: personal.me, source: 'personal' })}>История</button></div>}
-    {personal?.screen === 'awards' && <p>Подводим итоги.</p>}
+    {personal?.screen === 'awards' && <p className={styles.connectionMessage} role="status"><Symbol name="clock" size={20}/>Подводим итоги.</p>}
     {personal?.screen === 'finished' && <p>Итоговое место · {personal.rank}</p>}
     {embargo && control && value && <AwardsOrganizer view={value} disabled={disabled} act={award}
       reopen={()=>tournamentCommand('step',{action:'reopen'})}/>}
@@ -502,10 +551,17 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       view={value} disabled={disabled} act={casino}/>}
     {control && value && <RumControls key={`tournament-controls:${value.game_id ?? 'lobby'}`} view={value} disabled={disabled}
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
+      actionConfirmation={removable && <Confirmation title="Удалить регистрацию?"
+        message={`${removable.nickname} исчезнет из списка участников, а аватар снова станет доступен.`}
+        label="Удалить" disabled={disabled} danger focusCancel
+        confirm={()=>{manage(removable,'remove');setRemoval(null)}} cancel={()=>{
+          setRemoval(null)
+          requestAnimationFrame(()=>removal?.trigger?.focus())
+        }}/>}
       primaryAction={closingBetWindow
         ? <button className={`${styles.primary} ${styles.closeBets}`} type="button" disabled={disabled}
             onClick={()=>duel({...closingBetWindow,action:'close_bets'})}>
-            <LockKeyhole aria-hidden="true" size={20}/>
+            <Symbol name="lock" size={20}/>
             <span>Закрыть ставки{control.response && <> · {control.response.confirmed}/{control.response.eligible}</>}</span>
           </button>
         : running && !embargo && duelGame ? <div ref={setDuelActionSlot} data-duel-action-slot/>

@@ -6,7 +6,8 @@ import { AirHockeyRules } from './air-hockey'
 import { BouncePongRules, BouncePongScoreboard, BouncePongThrow } from './bounce-pong'
 import { MinesweeperRules, MinesweeperScoreboard, MinesweeperTurn } from './minesweeper'
 import { HoldemRules } from './holdem'
-import { Check } from 'lucide-react'
+import { Symbol } from './symbol'
+import { Confirmation } from './confirmation'
 import { Ornament } from './branding'
 import { FestiveHeader } from './festive-header'
 import layout from './scoreboards.module.css'
@@ -23,9 +24,9 @@ const outcomeName = (winner: TeamOutcome['winner']) => winner === 'draw' ? 'Ни
 type Payload<T> = T extends object ? Omit<T, 'tournament_id' | 'operation_id' | 'control_version'> : never
 export type TournamentAction = Payload<Writes['tournament_step']>
 export type ScoreAction = Payload<Writes['score_team']>
-type Confirmable = { label: string; action: TournamentAction; message: string }
+type Confirmable = { label: string; action: TournamentAction; title?: string; message: string }
 
-export function RumControls({ view, disabled, step, score, confirm, participants, primaryAction }: {
+export function RumControls({ view, disabled, step, score, confirm, participants, primaryAction, actionConfirmation }: {
   view: MyView
   disabled: boolean
   step: (fields: TournamentAction) => void
@@ -33,6 +34,7 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   confirm: (gameId: string) => void
   participants?: ReactNode
   primaryAction?: ReactNode
+  actionConfirmation?: ReactNode
 }) {
   const [confirmation, setConfirmation] = useState<Confirmable | null>(null)
   const [editingExclusions, setEditingExclusions] = useState(false)
@@ -79,13 +81,13 @@ export function RumControls({ view, disabled, step, score, confirm, participants
         <legend>Результат игры</legend>
         {(['A', 'B', 'draw'] as const).map(winner => <button key={winner} type="button"
           aria-pressed={draft?.winner === winner} onClick={() => score({ game_id: gameId, action: 'rum_result', winner })}>
-          {draft?.winner===winner&&<Check size={18} aria-hidden/>}
+          {draft?.winner===winner&&<Symbol name="checkmark" size={18}/>}
           {winner === 'draw' ? 'Ничья' : teamName(winner)}
         </button>)}
       </fieldset>}
       {draft && <>
         <div className={layout.outcome}>
-          <strong><Check size={20} aria-hidden/>{outcomeName(draft.winner)}.</strong>
+          <strong><Symbol name="checkmark" size={20}/>{outcomeName(draft.winner)}.</strong>
           {bounce&&<><p>28 очков — победный порог. Без ответного броска.</p>
             <p>80 фишек каждому участвовавшему игроку победившей команды.</p></>}
         </div>
@@ -108,36 +110,33 @@ export function RumControls({ view, disabled, step, score, confirm, participants
       {liveScoring&&assignments}
     </section>}
     {(participants || showRules || intro || undoable || control.can_finish) && <details>
-      <summary>{pending ? `Действия турнира · Заявки: ${pending}` : 'Действия турнира'}</summary>
+      <summary>{pending ? `Действия турнира · Заявки: ${pending}` : 'Действия турнира'}<Symbol name="chevron" size={14}/></summary>
       <div className={styles.actions}>
         {showRules && <button type="button" disabled={disabled} onClick={() =>
           step({ action: control.rules_until ? 'hide_rules' : 'show_rules' })}>
           {control.rules_until ? 'Закрыть правила на ТВ' : 'Правила на ТВ'}
         </button>}
         {intro && gameId && <button type="button" disabled={disabled} onClick={() => setConfirmation({
-          label: 'Подтвердить пропуск', action: { action: 'skip', game_id: gameId },
-          message: 'Пропустить игру? Начислений за неё не будет.',
+          label: 'Пропустить игру', action: { action: 'skip', game_id: gameId },
+          title:'Пропустить игру?', message: 'Начислений за эту игру не будет. Турнир продолжится по программе.',
         })}>Пропустить игру</button>}
         {undoable && <button type="button" disabled={disabled} onClick={() => setConfirmation({
-          label: 'Подтвердить отмену', action: { action: 'undo_result', result_id: undoable.result_id },
-          message: 'Отменить начисления за последний результат и вернуть его на проверку?',
+          label: 'Отменить результат', action: { action: 'undo_result', result_id: undoable.result_id },
+          title:'Отменить результат?', message:'Последний результат вернётся на проверку. Начисления и выплаты будут отменены. Ставки на следующую дуэль, если они есть, вернутся игрокам.',
         })}>Исправить результат</button>}
         {control.can_finish && <button type="button" disabled={disabled} onClick={() => setConfirmation({
-          label: 'Подтвердить завершение', action: {action:'finish'},
-          message: 'Завершить турнир и начать награждение? После объявления первого занятого места продолжить игры уже нельзя.',
+          label: 'Завершить турнир', action: {action:'finish'},
+          title:'Завершить турнир?', message:'Начнётся награждение по текущим балансам. Вернуться к игре можно только до начала объявления первого занятого места.',
         })}>Завершить турнир</button>}
       </div>
       {participants}
     </details>}
     <footer className={styles.gameActions}>
-      {confirmation ? <div role="group" aria-label="Подтверждение">
-        <p>{confirmation.message}</p>
-        <button type="button" disabled={disabled} onClick={() => {
+      {actionConfirmation || (confirmation ? <Confirmation title={confirmation.title} message={confirmation.message} label={confirmation.label} disabled={disabled}
+        danger={confirmation.action.action!=='start'} confirm={() => {
           step(confirmation.action)
           setConfirmation(null)
-        }}>{confirmation.label}</button>
-        <button type="button" onClick={() => setConfirmation(null)}>Отмена</button>
-      </div> : <>
+        }} cancel={()=>setConfirmation(null)}/> : <>
         {start && <button className={styles.primary} type="button" disabled={disabled} onClick={() => setConfirmation({
           label: 'Подтвердить старт', action: { action: 'start' },
           message: 'Начать турнир? После старта новые участники вступают по заявке.',
@@ -149,7 +148,7 @@ export function RumControls({ view, disabled, step, score, confirm, participants
           onClick={() => confirm(gameId)}>Подтвердить результат</button>}
         {next && <button className={styles.primary} type="button" disabled={disabled}
           onClick={() => step({ action: 'introduce', game_id: next })}>Следующая игра</button>}
-      </>}
+      </>)}
     </footer>
   </>
 }
@@ -238,19 +237,20 @@ export function RumBroadcast({ scene, game, portrait }: { scene: TVScene; game: 
       return <section className={layout.ranking}>
         <header className={layout.rankingHeader}>
           <h2>Турнирная таблица</h2>
-          <p>Фишки · Изменение · Место</p>
+          <p>Место · Фишки · Изменение баланса</p>
         </header>
         <div className={layout.columns}>
-          {[scene.rows.slice(0, split), scene.rows.slice(split)].map((rows, index) => <ol key={index} start={index * split + 1}>
+          {[scene.rows.slice(0, split), scene.rows.slice(split)].map((rows, index) => <ol role="list" key={index} start={index * split + 1}>
             {rows.map(row => <li key={row.id}>
-              <span aria-label={`Место ${row.rank}`}>{String(row.rank).padStart(2,'0')}</span>{portrait(row)}
+              <span aria-label={`Место ${row.rank}`}>{String(row.rank).padStart(2,'0')}</span>
+              {row.rank_gain ? <span data-direction={Math.sign(row.rank_gain)}
+                aria-label={`Изменение места ${row.rank_gain>0?'+':''}${row.rank_gain}`}>
+                {`${row.rank_gain > 0 ? '↑' : '↓'}${Math.abs(row.rank_gain)}`}
+              </span> : <span aria-hidden="true"/>}
+              <span className={layout.rankPortrait}>{portrait(row)}</span>
               <span className={layout.name}>{row.nickname}</span>
               <strong aria-label={`Баланс ${row.balance}`}>{row.balance}</strong>
               <span data-direction={Math.sign(row.delta)} aria-label={`Изменение баланса ${row.delta}`}>{row.delta > 0 ? '+' : ''}{row.delta}</span>
-              {row.rank_gain!==null&&<span data-direction={Math.sign(row.rank_gain)}
-                aria-label={`Изменение места ${row.rank_gain>0?'+':''}${row.rank_gain}`}>
-                {row.rank_gain ? `${row.rank_gain > 0 ? '↑' : '↓'}${Math.abs(row.rank_gain)}` : '0'}
-              </span>}
             </li>)}
           </ol>)}
         </div>

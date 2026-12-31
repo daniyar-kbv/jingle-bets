@@ -62,7 +62,7 @@ describe('primary organizer actions',()=>{
       response:{confirmed,eligible:14,outstanding:[]}}))
     const close=await screen.findByRole('button',{name:`Закрыть ставки · ${confirmed}/14`})
     assertPinned(close,container)
-    expect(close.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    expect(close.querySelector('[data-symbol][aria-hidden="true"]')).toBeTruthy()
     fireEvent.click(close)
     expect(api.duel).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'close_bets'}))
     expect(api.bet).not.toHaveBeenCalled()

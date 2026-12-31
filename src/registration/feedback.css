@@ -1,0 +1,16 @@
+[data-spinner] {
+  display: inline-block;
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  background: conic-gradient(from 10deg, currentColor, transparent, currentColor);
+  mask-image: radial-gradient(transparent 38%, #000 41%, #000 68%, transparent 71%),
+    repeating-conic-gradient(#000 0deg 10deg, transparent 10deg 30deg);
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-spinner] { animation: feedback-spin .9s steps(12) infinite; }
+}
+
+@keyframes feedback-spin { to { transform: rotate(360deg); } }

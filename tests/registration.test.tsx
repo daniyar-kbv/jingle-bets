@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import type { Control, Face, GameStates, MyView, TVView } from '../src/contracts'
+import type { Control, Face, GameStates, MyTask, MyView, TVView } from '../src/contracts'
 import type { Connection, PlayerApi } from '../src/registration/api'
 import { Phone, Television } from '../src/registration/views'
 import { tvApi } from '../src/registration/transport'
@@ -82,6 +82,94 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
+  it('groups the editable lobby profile without merging profile and history actions', async()=>{
+    const {api}=phone({...lobby,control:{...control,roster:[{...player,status:'active',visible_balance:50}]}})
+    render(<Phone api={api}/>)
+    const profile=await screen.findByRole('group',{name:'Ваш профиль'})
+    const edit=within(profile).getByRole('button',{name:'Изменить профиль',description:player.nickname})
+    const history=within(profile).getByRole('button',{name:/50 фишек.*История/})
+    expect(history.contains(edit)).toBe(false)
+    fireEvent.click(edit)
+    expect(screen.getByRole('textbox',{name:'Имя игрока'})).toBeTruthy()
+    expect(api.history).not.toHaveBeenCalled()
+  })
+
+  it('brings the entire last lobby row into view when its removal menu opens',async()=>{
+    const members=Array.from({length:16},(_,index)=>({
+      ...player,id:index===0?player.id:`member-${index}`,nickname:index===15?'Александра Константиновна Снежная':`Участник ${index+1}`,
+      status:'active' as const,visible_balance:50,
+    }))
+    const scrollIntoView=vi.fn()
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'scrollIntoView')
+    Object.defineProperty(HTMLElement.prototype,'scrollIntoView',{configurable:true,value:scrollIntoView})
+    try {
+      const {api}=phone({...lobby,control:{...control,roster:members}})
+      render(<Phone api={api}/>)
+      const list=await screen.findByRole('list',{name:'Участники'})
+      const row=within(list).getAllByRole('listitem').at(-1)!
+      const trigger=within(row).getByRole('button',{name:`Действия · ${members[15].nickname}`})
+      expect(scrollIntoView).not.toHaveBeenCalled()
+      trigger.focus()
+      fireEvent.click(trigger)
+      expect(within(row).getByRole('button',{name:'Удалить регистрацию'})).toBeTruthy()
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({block:'nearest'})
+      expect(scrollIntoView.mock.contexts[0]).toBe(row)
+      fireEvent.click(trigger)
+      expect(within(row).queryByRole('button',{name:'Удалить регистрацию'})).toBeNull()
+      expect(document.activeElement).toBe(trigger)
+      expect(api.manage).not.toHaveBeenCalled()
+    } finally {
+      if(descriptor) Object.defineProperty(HTMLElement.prototype,'scrollIntoView',descriptor)
+      else Reflect.deleteProperty(HTMLElement.prototype,'scrollIntoView')
+    }
+  })
+
+  it('keeps a lobby row history separate from its removal menu and confirmation', async()=>{
+    const other={...player,id:'other',nickname:'Александра Снежная'}
+    const members=[player,other].map(face=>({...face,status:'active' as const,visible_balance:50}))
+    const {api}=phone({...lobby,control:{...control,roster:members}})
+    render(<Phone api={api}/>)
+    const menu=await screen.findByRole('button',{name:`Действия · ${other.nickname}`})
+    expect(screen.queryByRole('button',{name:`Действия · ${player.nickname}`})).toBeNull()
+    fireEvent.click(menu)
+    expect(api.history).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button',{name:'Удалить регистрацию'}))
+    expect(api.manage).not.toHaveBeenCalled()
+    const confirmation=screen.getByRole('group',{name:'Подтверждение'})
+    expect(within(confirmation).getByText(`${other.nickname} исчезнет из списка участников, а аватар снова станет доступен.`)).toBeTruthy()
+    expect(within(confirmation).getByRole('button',{name:'Удалить'}).closest('footer')).toBeTruthy()
+    expect(screen.queryByRole('button',{name:'Начать турнир'})).toBeNull()
+    fireEvent.click(within(confirmation).getByRole('button',{name:'Отмена'}))
+    expect(screen.getByRole('button',{name:'Начать турнир'})).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:`История · ${other.nickname}`}))
+    await waitFor(()=>expect(api.history).toHaveBeenCalledExactlyOnceWith(other.id))
+  })
+
+  it('invalidates an open registration removal when the lobby ends',async()=>{
+    const other={...player,id:'other',nickname:'Александра Снежная',status:'active',visible_balance:50} as const
+    const initial:MyView={...lobby,control:{...control,roster:[other]}}
+    const {api,refresh}=phone(initial)
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:`Действия · ${other.nickname}`}))
+    fireEvent.click(screen.getByRole('button',{name:'Удалить регистрацию'}))
+    expect(screen.getByText('Удалить регистрацию?')).toBeTruthy()
+    api.state.mockResolvedValue({...initial,phase:'running',game:'rum_pong',game_id:'game',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}}})
+    await act(async()=>refresh())
+    expect(screen.queryByText('Удалить регистрацию?')).toBeNull()
+    expect(api.manage).not.toHaveBeenCalled()
+  })
+
+  it('provides a labelled registration heading and a waiting spinner while loading',async()=>{
+    const {api}=phone(joining)
+    let receive!:(view:MyView)=>void
+    api.state.mockReturnValueOnce(new Promise(resolve=>{receive=resolve}))
+    render(<Phone api={api}/>)
+    const loading=await screen.findByRole('status')
+    expect(loading.querySelector('[aria-hidden="true"][data-spinner]')).toBeTruthy()
+    await act(async()=>receive(joining))
+    expect(screen.getByRole('heading',{name:'Вступить в игру'})).toBeTruthy()
+  })
   it.each(['phone','TV'])('distinguishes an initial outage from a stale snapshot on %s and recovers',async surface=>{
     const first = new Error('offline')
     const ready:TVView = {at:new Date().toISOString(),game:null,rules_until:null,next:null,
@@ -149,21 +237,142 @@ describe('registration and lobby', () => {
         editable:true,ticket:null,choices,stakes:[10,20]}}})
     let loseReply!: () => void
     api.bet.mockReturnValueOnce(new Promise((_,reject)=>{ loseReply=()=>reject(new Error('connection lost')) }))
+    let completeRetry!:(reply:typeof ack)=>void
+    api.bet.mockReturnValueOnce(new Promise(resolve=>{completeRetry=resolve}))
     render(<Phone api={api}/>)
     fireEvent.click(await screen.findByRole('button',{name:'Второй'}))
     fireEvent.click(screen.getByRole('button',{name:'20'}))
-    const submit = screen.getByRole('button',{name:/Подтвердить ставку/})
+    const submit = screen.getByRole('button',{name:/Поставить 20 фишек/})
     fireEvent.click(submit)
     fireEvent.click(submit)
     expect(api.bet).toHaveBeenCalledTimes(1)
     expect(await screen.findByRole('button',{name:'Отправляем…'})).toBe(submit)
     await act(async()=>loseReply())
-    expect(submit.textContent).toContain('Подтвердить ставку')
+    expect(submit.textContent).toContain('Поставить 20 фишек')
     const retry=screen.getByRole('button',{name:'Повторить запрос'})
     expect(retry.closest('aside')).toBeTruthy()
     fireEvent.click(retry)
+    expect(retry.querySelector('[data-spinner]')).toBeNull()
+    expect((await screen.findByRole('button',{name:'Повторяем…'})).querySelector('[data-spinner][aria-hidden=true]')).toBeTruthy()
+    let showRefreshed!:(view:MyView)=>void
+    const settled=await api.state()
+    api.state.mockReturnValueOnce(new Promise(resolve=>{showRefreshed=resolve}))
+    await act(async()=>completeRetry(ack))
+    expect(screen.getByRole('status').textContent).toBe('Обновляем данные…')
+    expect(screen.queryByText('Повторяем…')).toBeNull()
+    expect(submit).toHaveProperty('disabled',true)
+    await act(async()=>showRefreshed(settled))
     await waitFor(()=>expect(submit).toHaveProperty('disabled',false))
     expect(api.bet.mock.calls[1]).toEqual(api.bet.mock.calls[0])
+  })
+
+  it.each(['place','edit','cancel','close'] as const)('keeps one bet progress indicator through an early Realtime update and a slow final read (%s)',async action=>{
+    const opponent={...player,id:'opponent',nickname:'Второй игрок'}
+    const hadTicket=action==='edit'||action==='cancel'
+    const ticket={pick_id:opponent.id,stake:10,version:1,multiplier:2,status:'open'} as const
+    const starting:Extract<MyTask,{kind:'bet'}>={kind:'bet',duel_id:'duel',window_no:1,version:hadTicket?1:0,editable:true,
+      choices:[player,opponent],stakes:[10,20],ticket:hadTicket?ticket:null}
+    const initial:MyView={...lobby,phase:'running',game:'memory',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:hadTicket?40:50,task:starting}}
+    const next:MyView={...initial,personal:{screen:'playing',me:player,balance:action==='cancel'?50:30,
+      task:action==='close'?{kind:'wait'}:{...starting,version:starting.version+1,
+        ticket:action==='cancel'?null:{...ticket,stake:20,version:starting.version+1}}}}
+    const {api,refresh}=phone(initial)
+    let accept!:(acknowledged:typeof ack)=>void
+    let completeRead!:(view:MyView)=>void
+    api.bet.mockReturnValueOnce(new Promise(resolve=>{accept=resolve}))
+    const {container}=render(<Phone api={api}/>)
+    const region=await screen.findByRole('region',{name:'Ставка на дуэль'})
+    if(action==='edit') fireEvent.click(within(region).getByRole('button',{name:'Изменить'}))
+    if(action==='place'||action==='close') fireEvent.click(within(region).getByRole('button',{name:opponent.nickname}))
+    if(action!=='cancel') fireEvent.click(within(region).getByRole('button',{name:'20'}))
+    const button=within(region).getByRole('button',{name:action==='cancel'?'Отменить ставку'
+      :action==='edit'?'Подтвердить изменение':'Поставить 20 фишек'})
+    const label=action==='cancel'?'Отменяем…':'Отправляем…'
+    const balanceName=new RegExp(`^${action==='cancel'?50:30} фишек`)
+    const spinners=()=>container.querySelectorAll('[data-spinner]')
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(button)
+      act(()=>vi.advanceTimersByTime(299))
+      expect(spinners()).toHaveLength(0)
+      act(()=>vi.advanceTimersByTime(1))
+      expect(screen.getByRole('button',{name:label})).toBe(button)
+      expect(spinners()).toHaveLength(1)
+      api.state.mockResolvedValue(next)
+      await act(async()=>refresh())
+      expect(screen.getByRole('button',{name:balanceName})).toHaveProperty('disabled',true)
+      if(action==='place'||action==='edit') expect(screen.getByText('20 фишек')).toBeTruthy()
+      else expect(screen.queryByText('Ставка принята')).toBeNull()
+      expect(screen.getByRole('status').textContent).toBe('Обновляем данные…')
+      expect(screen.queryByText(label,{exact:true})).toBeNull()
+      expect(spinners()).toHaveLength(1)
+      api.state.mockReturnValueOnce(new Promise(resolve=>{completeRead=resolve}))
+      await act(async()=>accept(ack))
+      expect(screen.getByRole('status').textContent).toBe('Обновляем данные…')
+      expect(spinners()).toHaveLength(1)
+      await act(async()=>completeRead(next))
+      expect(spinners()).toHaveLength(0)
+      expect(screen.getByRole('button',{name:balanceName})).toHaveProperty('disabled',false)
+      expect(api.bet).toHaveBeenCalledTimes(1)
+    } finally { vi.useRealTimers() }
+  })
+
+  it.each(['join','edit'] as const)('keeps one profile progress indicator through a new snapshot and the final read (%s)',async action=>{
+    const {api,refresh}=phone(action==='join'?joining:lobby)
+    const updated:MyView={...lobby,personal:{screen:'lobby',balance:50,taken_avatars:['bear'],profile_version:1,
+      me:{...player,nickname:'Пихта'}}}
+    let accept!:(acknowledged:typeof ack)=>void
+    let completeRead!:(view:MyView)=>void
+    api[action].mockReturnValueOnce(new Promise(resolve=>{accept=resolve}))
+    const {container}=render(<Phone api={api}/>)
+    if(action==='edit') fireEvent.click(await screen.findByRole('button',{name:'Изменить профиль'}))
+    else fireEvent.click(await screen.findByRole('radio',{name:'Медведь'}))
+    fireEvent.change(screen.getByRole('textbox',{name:'Имя игрока'}),{target:{value:'Пихта'}})
+    const button=screen.getByRole('button',{name:action==='edit'?'Сохранить':'Вступить'})
+    const label=action==='edit'?'Сохраняем…':'Отправляем…'
+    const spinners=()=>container.querySelectorAll('[data-spinner]')
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(button)
+      act(()=>vi.advanceTimersByTime(300))
+      expect(screen.getByRole('button',{name:label})).toBe(button)
+      api.state.mockResolvedValue(updated)
+      await act(async()=>refresh())
+      expect(within(screen.getByRole('group',{name:'Ваш профиль'})).getByText('Пихта')).toBeTruthy()
+      expect(spinners()).toHaveLength(1)
+      if(action==='join') expect(screen.getByRole('status').textContent).toBe('Обновляем данные…')
+      else expect(screen.getByRole('button',{name:label})).toBe(button)
+      api.state.mockReturnValueOnce(new Promise(resolve=>{completeRead=resolve}))
+      await act(async()=>accept(ack))
+      expect(screen.getByRole('status').textContent).toBe('Обновляем данные…')
+      expect(screen.queryByText(label,{exact:true})).toBeNull()
+      expect(spinners()).toHaveLength(1)
+      expect(screen.getByRole('button',{name:'Изменить профиль'})).toHaveProperty('disabled',true)
+      await act(async()=>completeRead(updated))
+      expect(spinners()).toHaveLength(0)
+      expect(screen.getByRole('button',{name:'Изменить профиль'})).toHaveProperty('disabled',false)
+    } finally { vi.useRealTimers() }
+  })
+
+  it('shows the cancellation spinner only for a pending request and removes the accepted ticket on acknowledgement',async()=>{
+    const task={kind:'bet',duel_id:'duel',window_no:1,version:1,editable:true,choices:[player,{...player,id:'opponent'}],
+      stakes:[10,20],ticket:{pick_id:'opponent',stake:10,version:1,multiplier:2,status:'open'}} as const
+    const state:MyView={...lobby,phase:'running',game:'memory',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:40,task:{...task,choices:[...task.choices],stakes:[...task.stakes]}}}
+    const {api}=phone(state)
+    let finish!:(reply:typeof ack)=>void
+    api.bet.mockReturnValueOnce(new Promise(resolve=>{finish=resolve}))
+    render(<Phone api={api}/>)
+    const cancel=await screen.findByRole('button',{name:'Отменить ставку'})
+    fireEvent.click(cancel)
+    expect(cancel.querySelector('[data-spinner]')).toBeNull()
+    expect((await screen.findByRole('button',{name:'Отменяем…'})).querySelector('[data-spinner][aria-hidden=true]')).toBeTruthy()
+    api.state.mockResolvedValue({...state,personal:{screen:'playing',me:player,balance:50,
+      task:{...task,choices:[...task.choices],stakes:[...task.stakes],ticket:null,version:2}}})
+    await act(async()=>finish(ack))
+    expect(screen.queryByText('Ставка принята')).toBeNull()
+    expect(api.bet).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'cancel',bet_version:1,window_no:1}))
   })
 
   it('offers Hold’em chip issue from its introduction and the physical pot tool during play',async()=>{
@@ -608,16 +817,16 @@ describe('registration and lobby', () => {
         editable:true,ticket:null,choices,stakes:[...amounts]}}})
     render(<Phone api={api}/>)
     const opponent=await screen.findByRole('button',{name:choices[1].nickname})
-    const stakes=screen.getByRole('group',{name:'Размер ставки'})
+    const stakes=screen.getByRole('group',{name:'Сумма ставки'})
     const twenty=within(stakes).getByRole('button',{name:'20'})
     fireEvent.click(opponent)
     fireEvent.click(twenty)
     expect(opponent.getAttribute('aria-pressed')).toBe('true')
     expect(twenty.getAttribute('aria-pressed')).toBe('true')
-    expect(opponent.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
-    expect(twenty.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    expect(opponent.querySelector('[data-symbol][aria-hidden="true"]')).toBeTruthy()
+    expect(twenty.querySelector('[data-symbol][aria-hidden="true"]')).toBeTruthy()
     expect(stakes.querySelector(`[data-options="${amounts.length}"]`)?.children).toHaveLength(amounts.length)
-    fireEvent.click(screen.getByRole('button',{name:/Подтвердить ставку/}))
+    fireEvent.click(screen.getByRole('button',{name:/Поставить 20 фишек/}))
     expect(api.bet).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'set',pick_id:'opponent',stake:20}))
   })
   it('enters final Memory places with a shared second and sends no scores or mini game actions',async()=>{
@@ -935,8 +1144,40 @@ describe('registration and lobby', () => {
     fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
     expect(api.step).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button',{name:'Завершить турнир'}))
-    fireEvent.click(screen.getByRole('button',{name:'Подтвердить завершение'}))
+    const confirmation=screen.getByRole('group',{name:'Подтверждение'})
+    fireEvent.click(within(confirmation).getByRole('button',{name:'Завершить турнир'}))
     expect(api.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action:'finish',control_version:5}))
+  })
+
+  it.each([
+    ['Исправить результат','Отменить результат'], ['Пропустить игру','Пропустить игру'],
+  ])('shows the exact action label when confirming %s and cancels without writing',async(trigger,label)=>{
+    const {api}=phone({...lobby,phase:'running',game:'memory',game_id:'game',status:'intro',
+      personal:{screen:'playing',me:player,balance:50,task:{kind:'wait'}},
+      control:{...control,can_skip:true,undoable:{game_id:'previous',duel_id:null,result_id:'result'}}})
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByText('Действия турнира'))
+    fireEvent.click(screen.getByRole('button',{name:trigger}))
+    const dialog=screen.getByRole('group',{name:'Подтверждение'})
+    expect(within(dialog).getByRole('button',{name:label})).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button',{name:'Отмена'}))
+    expect(api.step).not.toHaveBeenCalled()
+    expect(screen.queryByRole('group',{name:'Подтверждение'})).toBeNull()
+  })
+
+  it('uses the same decorative chevron on both native phone disclosures',async()=>{
+    const {api}=phone({...timerView(),control:{...control,duel_status:'playing',
+      active_play:{contenders:[player.id],target_s:30,fixed:[],attempts:{[player.id]:1}}}})
+    render(<Phone api={api}/>)
+    for(const label of ['Перезапуск попытки','Действия турнира']) {
+      const summary=await screen.findByText(label)
+      expect(summary.querySelectorAll('[data-symbol="chevron"][aria-hidden="true"]')).toHaveLength(1)
+      const details=summary.closest('details')!
+      expect(details.open).toBe(false)
+      fireEvent.click(summary)
+      expect(details.open).toBe(true)
+    }
+    expect(api.duel).not.toHaveBeenCalled()
   })
 
   it('closes a personal history immediately when the last game enters the embargo before awards', async () => {
@@ -1032,6 +1273,8 @@ describe('registration and lobby', () => {
     fireEvent.change(input,{target:{value:'49,81'}})
     const preview=screen.getByRole('button',{name:'Проверить замер'})
     expect((preview as HTMLButtonElement).disabled).toBe(true)
+    expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id)
+    expect(screen.getByRole('alert').id).not.toBe('')
     fireEvent.change(input,{target:{value:'49,8'}})
     fireEvent.click(preview)
     expect(screen.getByText(new RegExp(`${player.nickname}.*49,8`))).toBeTruthy()
@@ -1367,7 +1610,7 @@ describe('registration and lobby', () => {
     }
     render(<Television api={{ state: async () => view, watch: () => () => undefined }} />)
     expect(await screen.findByRole('heading', { name: 'Турнирная таблица' })).toBeTruthy()
-    expect(screen.getByText('Фишки · Изменение · Место')).toBeTruthy()
+    expect(screen.getByText('Место · Фишки · Изменение баланса')).toBeTruthy()
     expect(screen.getByText(player.nickname)).toBeTruthy()
     expect(screen.queryAllByRole('button')).toEqual([])
   })
@@ -1413,13 +1656,13 @@ describe('registration and lobby', () => {
     const bear=within(avatars).getByRole('radio',{name:'Медведь'}) as HTMLInputElement
     if (!editing) {
       const taken=within(avatars).getByRole('radio',{name:'Лиса'})
-      expect(taken.closest('label')?.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
-      expect(bear.closest('label')?.querySelector('svg')).toBeNull()
+      expect(taken.closest('label')?.querySelector('[data-symbol][aria-hidden="true"]')).toBeTruthy()
+      expect(bear.closest('label')?.querySelector('[data-symbol]')).toBeNull()
     }
     expect(bear.checked).toBe(editing)
     fireEvent.click(bear.closest('label')!.querySelector('img')!)
     expect(bear.checked).toBe(true)
-    expect(bear.closest('label')?.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+    expect(bear.closest('label')?.querySelector('[data-symbol][aria-hidden="true"]')).toBeTruthy()
   })
 
   it('keeps scoring outside the closed roster menu and shows pending requests inline when opened', async () => {
@@ -1636,8 +1879,44 @@ describe('registration and lobby', () => {
     const ticket=await screen.findByRole('region',{name:'Ставка на дуэль'})
     expect(within(ticket).getByText('Ставки закрыты')).toBeTruthy()
     expect(within(ticket).getByText(opponent.nickname)).toBeTruthy()
-    expect(within(ticket).getByText('Возможная выплата')).toBeTruthy()
+    expect(within(ticket).getByText('Выплата со ставкой')).toBeTruthy()
     expect(within(ticket).getByText('40')).toBeTruthy()
+    expect(within(ticket).queryAllByRole('button')).toHaveLength(0)
+    expect(api.bet).not.toHaveBeenCalled()
+  })
+
+  it('renders an accepted ticket before offering an editor and dismisses that editor at lock',async()=>{
+    const opponent={...player,id:'opponent',nickname:'Лиса в цилиндре'}
+    const task={kind:'bet',duel_id:'duel',window_no:1,version:1,editable:true,choices:[player,opponent],stakes:[10,20],
+      ticket:{pick_id:opponent.id,stake:20,version:1,multiplier:2,status:'open'}} as const
+    const data:MyView={...lobby,phase:'running',game:'internal_timer',game_id:'game',duel_id:'duel',status:'playing',
+      personal:{screen:'playing',me:player,balance:30,task:{...task,choices:[...task.choices],stakes:[...task.stakes]}},
+      control:{...control,duel_status:'betting_open',assigned:task.choices.map(face=>face.id),available:task.choices.map(face=>face.id),
+        roster:task.choices.map(face=>({...face,status:'active',visible_balance:50})),response:{confirmed:14,eligible:14,outstanding:[]}}}
+    const {api,refresh}=phone(data)
+    render(<Phone api={api}/>)
+    const ticket=await screen.findByRole('region',{name:'Ставка на дуэль'})
+    expect(within(ticket).getByText('Ставка принята')).toBeTruthy()
+    expect(within(ticket).queryByRole('group',{name:'Сумма ставки'})).toBeNull()
+    expect(within(ticket).getByRole('button',{name:'Отменить ставку'})).toBeTruthy()
+    const missing=screen.getByRole('button',{name:'Игрок отсутствует'})
+    fireEvent.click(missing)
+    const availability=screen.getByRole('group',{name:'Кто может сыграть?'})
+    expect(within(availability).getAllByRole('checkbox')).toHaveLength(2)
+    expect(within(availability).getByRole('button',{name:'Сохранить состав'})).toBeTruthy()
+    fireEvent.click(within(availability).getByRole('button',{name:'Отмена'}))
+    expect(document.activeElement).toBe(missing)
+    expect(api.duel).not.toHaveBeenCalled()
+    fireEvent.click(within(ticket).getByRole('button',{name:'Изменить'}))
+    const save=within(ticket).getByRole('button',{name:'Подтвердить изменение'})
+    expect(save).toHaveProperty('disabled',true)
+    fireEvent.click(within(ticket).getByRole('button',{name:'10'}))
+    expect(save).toHaveProperty('disabled',false)
+    expect(screen.getByRole('button',{name:'Закрыть ставки · 14/14'}).closest('footer')).toBeTruthy()
+    api.state.mockResolvedValue({...data,control:{...data.control!,duel_status:'locked'},
+      personal:{screen:'playing',me:player,balance:30,task:{...task,choices:[...task.choices],stakes:[...task.stakes],editable:false,ticket:{...task.ticket,status:'locked'}}}})
+    await act(async()=>refresh())
+    expect(within(ticket).getByText('Ставки закрыты')).toBeTruthy()
     expect(within(ticket).queryAllByRole('button')).toHaveLength(0)
     expect(api.bet).not.toHaveBeenCalled()
   })
@@ -1653,6 +1932,22 @@ describe('registration and lobby', () => {
     expect(within(movement).getByText('+50')).toBeTruthy()
     expect(within(movement).getByText('Баланс · 50 фишек')).toBeTruthy()
     expect(api.history).toHaveBeenCalledExactlyOnceWith(player.id)
+  })
+
+  it('announces an actual ledger request as loading without showing unreceived balances',async()=>{
+    const {api}=phone(lobby)
+    let complete:(entries:Awaited<ReturnType<PlayerApi['history']>>)=>void=()=>undefined
+    api.history.mockReturnValue(new Promise(resolve=>{complete=resolve}))
+    render(<Phone api={api}/>)
+    fireEvent.click(await screen.findByRole('button',{name:/50 фишек/}))
+    const panel=screen.getByRole('region',{name:/История ·/})
+    const waiting=within(panel).getByRole('status')
+    expect(waiting.textContent).toContain('Загрузка истории')
+    expect(waiting.querySelector('[data-spinner][aria-hidden=true]')).toBeTruthy()
+    expect(within(panel).queryByRole('list')).toBeNull()
+    await act(async()=>complete([]))
+    expect(within(panel).queryByRole('status')).toBeNull()
+    expect(within(panel).getByText('Операций пока нет.')).toBeTruthy()
   })
 
   it('keeps the timer target and elapsed readings in separate TV states',async()=>{

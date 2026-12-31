@@ -1,5 +1,5 @@
 import { Fragment, useId, useState } from 'react'
-import { Info } from 'lucide-react'
+import { Symbol } from './symbol'
 import layout from './casino.module.css'
 import type { CountLine, MyView, Writes } from '../contracts'
 import { HoldemPotAction } from './holdem'
@@ -19,7 +19,7 @@ export function CountInput({label,value,disabled,onSubmit}: {
   const hint=useId()
   const invalid=input!==''&&!valid
 
-  return <form className={layout.count} onSubmit={event=>{
+  return <form className={layout.numberForm} onSubmit={event=>{
     event.preventDefault()
     if (valid&&!disabled) onSubmit(total)
   }}>
@@ -27,11 +27,11 @@ export function CountInput({label,value,disabled,onSubmit}: {
       <input type="number" inputMode="numeric" min={0} step={5} max={2147483647} placeholder="Введите сумму"
         value={input} disabled={disabled} aria-invalid={invalid} aria-describedby={hint}
         onChange={event=>setInput(event.currentTarget.value)}/>
-      {invalid&&<Info size={18} aria-hidden/>}
+      {invalid&&<Symbol name="warning" size={18}/>}
     </span></label>
     {invalid?<p id={hint} role="alert">Пересчитайте фишки. Введите 0 или сумму, кратную 5.</p>
       :<p id={hint}>0 или сумма, кратная 5</p>}
-    <button type="submit" disabled={disabled||!valid}>Сохранить подсчёт</button>
+    <button type="submit" disabled={disabled||!valid} className={styles.primary}>Сохранить подсчёт</button>
   </form>
 }
 

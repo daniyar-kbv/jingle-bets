@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Face, Finish, MyView, TVScene, Writes } from '../contracts'
 import type { PlayerApi } from './api'
 import styles from './views.module.css'
 import { Ornament } from './branding'
 import { FestiveHeader } from './festive-header'
+import { Symbol } from './symbol'
+import fields from './casino.module.css'
 import layout from './scoreboards.module.css'
 
 export const awardRevealMs=10_000
@@ -54,15 +56,20 @@ function LengthInput({label,button,disabled,min,submit}:{
   const [input,setInput]=useState('')
   const length=Number(input.replace(',','.'))
   const valid=/^[0-9]+([,.][0-9])?$/.test(input)&&Number.isFinite(length)&&length>=min
+  const invalid=input!==''&&!valid
+  const hint=useId()
   function onSubmit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if(valid&&!disabled) submit(length)
   }
-  return <form onSubmit={onSubmit}>
-    <label>{label}<input type="text" inputMode="decimal" value={input} disabled={disabled}
-      aria-invalid={input!==''&&!valid} onChange={event=>setInput(event.currentTarget.value)}/></label>
-    {input!==''&&!valid&&<p role="alert">Укажите длину в сантиметрах с точностью до миллиметра.</p>}
-    <button type="submit" disabled={disabled||!valid}>{button}</button>
+  return <form className={fields.numberForm} onSubmit={onSubmit}>
+    <label>{label}<span>
+      <input type="text" inputMode="decimal" value={input} disabled={disabled} placeholder="Введите длину"
+        aria-invalid={invalid} aria-describedby={invalid?hint:undefined} onChange={event=>setInput(event.currentTarget.value)}/>
+      {invalid&&<Symbol name="warning" size={18}/>}
+    </span></label>
+    {invalid&&<p id={hint} role="alert">Укажите длину в сантиметрах с точностью до миллиметра.</p>}
+    <button className={styles.primary} type="submit" disabled={disabled||!valid}>{button}</button>
   </form>
 }
 
@@ -83,7 +90,7 @@ function TiebreakControls({finish,disabled,name,act}:{
   const next=tie?measured.filter(id=>error(id)===best):initial
   const playerId=selected&&waiting.includes(selected)?selected:waiting[0]
 
-  return <section aria-label="Разрешение ничьей">
+  return <section className={layout.tiebreak} aria-label="Разрешение ничьей">
     <h2>Ничья за {place}-е место</h2>
     {tie&&<>
       <p>Цель · {formatLength(tie.target_cm)} см</p>
@@ -99,9 +106,9 @@ function TiebreakControls({finish,disabled,name,act}:{
       <label>Игрок <select disabled={disabled||!!measurement} value={playerId??''} onChange={event=>setSelected(event.currentTarget.value)}>
         {waiting.map(id=><option key={id} value={id}>{name(id)}</option>)}
       </select></label>
-      {measurement?<div className={styles.notice}>
+      {measurement?<div className={styles.confirmation}>
         <p>{name(measurement.playerId)} · {formatLength(measurement.length)} см</p>
-        <button type="button" disabled={disabled} onClick={()=>{
+        <button type="button" className={styles.primary} disabled={disabled} onClick={()=>{
           act({action:'measure',player_id:measurement.playerId,length_cm:measurement.length})
           setMeasurement(null)
         }}>Подтвердить замер</button>
