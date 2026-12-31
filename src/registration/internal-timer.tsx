@@ -68,7 +68,7 @@ export function Stopwatch({task, enabled, online, tournament, playerId, stop, re
       setStarted(null)
     }}>СТОП</button>
   </section>
-  if (task.mine_submitted || submitted) return <p>Ожидаем завершения замеров.</p>
+  if (task.mine_submitted || submitted) return <p>Замер принят. Результаты — на ТВ.</p>
   if (pending?.phase==='manual') return <div className={styles.notice}>
     <p>Ответ не получен. Запрос можно повторить.</p>
     <button type="button" disabled={!enabled||!task.can_start} onClick={()=>{

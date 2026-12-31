@@ -282,6 +282,52 @@ it('edits, cancels and locks tickets without exposing open stakes or rejecting i
   expect((await f.state()).control!.next_duel_id).toBe(next)
 })
 
+it('draws 10 through 30 inclusive and excludes only the previous target on a replay', () => {
+  const f=fixture()
+  const [duel]=f.fixed()
+  // A fixed random stream exercises the actual draw, including replays of pre-migration duels.
+  const results=sql(`BEGIN;
+    CREATE TEMP TABLE draws(previous integer, target integer);
+    DO $$
+    DECLARE d jingle.duels; previous integer;
+    BEGIN
+      SELECT * INTO d FROM jingle.duels WHERE id='${duel}';
+      PERFORM setseed(0.42);
+      FOREACH previous IN ARRAY ARRAY[NULL,10,20,30,54] LOOP
+        d.state := jsonb_build_object('target_s',previous);
+        FOR i IN 1..300 LOOP
+          PERFORM jingle.begin_timer(d,d.available_ids,'[]');
+          INSERT INTO draws SELECT previous,(state->>'target_s')::integer FROM jingle.duels WHERE id=d.id;
+        END LOOP;
+      END LOOP;
+    END $$;
+    SELECT json_agg(target ORDER BY target) FROM (SELECT DISTINCT previous,target FROM draws) choices
+      GROUP BY previous ORDER BY previous NULLS FIRST;
+    ROLLBACK;`).split('\n').filter(row=>row.startsWith('[')).map(row=>JSON.parse(row))
+  const targets=Array.from({length:21},(_,i)=>i+10)
+  expect(results).toEqual([null,10,20,30,54].map(previous=>targets.filter(n=>n!==previous)))
+})
+
+it('keeps the shared target on individual restart and records stops beyond 30 seconds', async () => {
+  const f=fixture()
+  const [duel]=f.fixed()
+  ok(await f.step('advance',duel))
+  ok(await f.step('close_bets',duel))
+  ok(await f.step('start',duel))
+  const scene=(await f.broadcast()).current
+  if (scene.scene!=='timer') throw new Error('Expected the shared target')
+  expect(scene.target_s).toBeGreaterThanOrEqual(10)
+  expect(scene.target_s).toBeLessThanOrEqual(30)
+  ok(await f.step('restart_timer',duel,{player_id:f.members[1]}))
+  expect((await f.state(1)).personal).toMatchObject({task:{attempt_no:2,target_s:scene.target_s}})
+  expect((await f.state(2)).personal).toMatchObject({task:{attempt_no:1,target_s:scene.target_s}})
+  ok(await f.send('submit_timer',{duel_id:duel,attempt_no:2,elapsed_cs:3101},1))
+  ok(await f.send('submit_timer',{duel_id:duel,attempt_no:1,elapsed_cs:scene.target_s*100},2))
+  expect((await f.broadcast()).current).toMatchObject({scene:'timer_results',readings:expect.arrayContaining([
+    expect.objectContaining({elapsed_cs:3101,error_cs:3101-scene.target_s*100}),
+  ])})
+})
+
 it('keeps partial readings private, restarts only the affected contestant and settles the correction branch at 950', async () => {
   const f = fixture()
   const [first,next] = f.fixed()

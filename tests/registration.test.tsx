@@ -1230,6 +1230,27 @@ describe('registration and lobby', () => {
     expect(api.state.mock.invocationCallOrder[1]).toBeLessThan(api.stop.mock.invocationCallOrder[1])
   })
 
+  it('acknowledges a stop only once accepted, without implying that opponents are still playing', async () => {
+    const {api}=phone(timerView())
+    let accept!: () => void
+    api.stop.mockImplementationOnce(()=>new Promise(resolve=>{accept=()=>resolve(ack)}))
+    await stopFromPhone(api)
+    await waitFor(()=>expect(api.stop).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText(/Замер принят/)).toBeNull()
+    await act(async()=>accept())
+    expect(screen.getByText('Замер принят. Результаты — на ТВ.')).toBeTruthy()
+    expect(screen.queryByText(/Ожидаем завершения замеров/)).toBeNull()
+  })
+
+  it('shows the organizer’s accepted time alongside revealed results without a stale wait message', async () => {
+    const {api}=phone({...timerView(player,'duel',1,true),control:{...control,duel_status:'review',
+      timer_results:[{player_id:player.id,elapsed_cs:276},{player_id:'other',elapsed_cs:206}]}})
+    render(<Phone api={api}/>)
+    expect(await screen.findByRole('list',{name:'Замеры игроков'})).toBeTruthy()
+    expect(screen.queryByText(/Ожидаем завершения замеров/)).toBeNull()
+    expect(screen.getByText('Замер принят. Результаты — на ТВ.')).toBeTruthy()
+  })
+
   it('does not resend an uncertain stop already recorded by the server', async () => {
     const {api}=phone(timerView())
     api.stop.mockImplementationOnce(async()=>{
@@ -1239,7 +1260,7 @@ describe('registration and lobby', () => {
     await stopFromPhone(api)
     await waitFor(()=>expect(api.state).toHaveBeenCalledTimes(2))
     expect(api.stop).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Ожидаем завершения замеров.')).toBeTruthy()
+    expect(screen.getByText('Замер принят. Результаты — на ТВ.')).toBeTruthy()
   })
 
   it.each([
