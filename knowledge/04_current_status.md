@@ -167,9 +167,9 @@ The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game
 
 ## Design
 
-The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. The first [integrated version](#ui-integration) is available. Independent screenshot review accepted all nine reported corrections.
+The [UI kit is final](03_decisions.md#2026-12-31---final-ui-kit) as of 2026-12-31. The initial approved canvas had 90 components, 435 linked instances, 14 color variables, nine size variables and 13 text styles. The first [integrated version](#ui-integration) is available. Independent screenshot review accepted all nine reported corrections.
 
-The updated Figma kit uses eight SF Pro styles, five PT Serif Bold styles and 14 vector SF Symbols. The deployed interface still uses system UI text and Lucide. The [new component direction](03_decisions.md#2026-12-31---component-direction) and revised TV rank placement await integration and separate acceptance.
+The revised Figma canvas contains 107 components including 15 SF Symbols, with eight SF Pro styles and five PT Serif Bold styles. Registration, the grouped lobby, the combined duel, connection states and the 16-row TV table are the current references. The deployed interface still uses system UI text and Lucide. The [new component direction](03_decisions.md#2026-12-31---component-direction) and revised TV rank placement await integration and separate acceptance.
 
 The Figma UI kit contains all [20 approved portraits](03_decisions.md#2026-12-30---avatar-collection). The eight existing components retained their IDs and twelve were added. All ten nested avatar instances were checked in Figma. The 1024 × 1024 exports passed interior opacity checks and were reviewed at 248 and 52 pixels.
 
@@ -191,4 +191,4 @@ The organizer component has expand and collapse transitions. With 14 outstanding
 
 The [standings check](03_decisions.md#2026-12-31---standings-and-narrow-phone-layouts) covered long Cyrillic nicknames, a four-digit balance and rank changes of 15 in both directions. All 16 rows fit with 48 px outer margins in Figma. See the [runtime checks](#ui-integration) for tested data.
 
-The 16-player serif lobby is approved as a style reference. Full-capacity layouts and organizer control density still need HIG review.
+The 16-player serif lobby is approved as a style reference. The next visual review should compare the running application against the updated phone and TV examples.

@@ -253,7 +253,7 @@ The approved grid, palette and typography baseline are recorded below. Screen co
 
 These dimensions and the earlier border treatments describe the first integration. Follow the [updated component direction](#2026-12-31---component-direction) for revised components. Keep the 4 px spacing step.
 
-On phones use four columns with 16 px side margins and 16 px gutters. For a pair, place two upright player cards side by side with the avatar above the name. Match their heights and allow names to wrap. At widths of 360 and 390 px, each card is 156 and 171 px wide respectively. For a trio, stack three full-width horizontal cards. Show two or four stake segments in one row according to the game block.
+The [updated phone scenarios](#2026-12-31---component-direction) supersede the original 16 px phone margins and fixed pair widths. Preserve equal-height pairs, full-width stacked trios, wrapped names and a single row of two or four stake segments. The following dimensions describe the original kit only.
 
 | Component | Height (px) | Radius (px) |
 | --- | ---: | ---: |
@@ -300,17 +300,17 @@ The owner approved the following sizes and line heights in design pixels. The [f
 | --- | --- | --- |
 | Phone title | PT Serif Bold | 32 / 40 |
 | Section heading | PT Serif Bold | 24 / 32 |
-| Body | System UI Regular | 17 / 24 |
-| Button | System UI Semibold | 17 / 24 |
-| Caption | System UI Regular | 15 / 22 |
+| Body | SF Pro Regular | 17 / 24 |
+| Button | SF Pro Semibold | 17 / 24 |
+| Caption | SF Pro Regular | 15 / 22 |
 | TV title | PT Serif Bold | 48 / 58 |
 | TV player name | PT Serif Bold | 36 / 44 |
 | TV standings name | PT Serif Bold | 24 / 30 |
-| TV standings balance | System UI Semibold | 22 / 28 |
-| TV standings rank and both changes | System UI Semibold | 19 / 26 |
-| Score | System UI Semibold | 32 / 40 |
+| TV standings balance | SF Pro Semibold | 22 / 28 |
+| TV standings rank and both changes | SF Pro Semibold | 20 / 26 |
+| Score | SF Pro Semibold | 32 / 40 |
 
-The larger TV standings names supersede the original 19 / 26 setting. Check Cyrillic wrapping with the actual fonts on phones. Verify TV readability at viewing distance with long names and the full 16-player standings before locking layouts.
+The larger TV standings names supersede the original 19 / 26 setting. Check Cyrillic wrapping with the actual fonts on phones. Check the full TV frame with long names and 16 standings rows at the specified font sizes.
 
 ## 2026-12-30 - Festive ruby accent
 
@@ -456,6 +456,13 @@ Limit new Internal Timer draws to 10–30 whole seconds inclusive to shorten eac
 
 ## 2026-12-31 - Component direction
 
-Apply the Apple-inspired component style while retaining the Jingle Bets identity. Use circular portraits without surrounding cards, with a gold selection ring and a checkmark. Group lobby rows. Separate personal betting from organizer actions. Use blur and a soft shadow without an outer border on pinned panels. Extend this treatment to loading, errors, waiting and TV scenes. Use the latest approved component measurements in place of earlier fixed borders, sizes and radii.
+Apply the Apple-inspired component style while retaining the Jingle Bets identity. Use circular portraits without surrounding cards, with a gold selection ring and a checkmark. Group lobby rows. Separate personal betting from organizer actions. Use blur and a soft shadow without an outer border on pinned panels. Extend this treatment to loading, errors, waiting and TV scenes. The current scenario examples take precedence over earlier fixed borders, dimensions and radii. Keep the existing role permissions, action conditions and confirmations.
 
-In TV standings, put nonzero rank movement immediately to the right of the place number. Leave unchanged ranks unmarked. Keep the balance and chip change together on the right.
+| Surface | Approved geometry and states |
+| --- | --- |
+| Registration | At 390 px use 20 px side margins. Lay out four columns and five rows of 48 px portraits in 77.5 × 60 px hit areas. Use a 50 px name field with 16 px corners and a 52 px join capsule. Show locks on occupied portraits. |
+| Lobby and duel | Use the same 20 px side margins at 390 px, group corners of 20–24 px and thin row separators. The 50 px stake selector has 16 px corners and 44 px segments with 13 px corners. |
+| Actions | The 48 px personal bet action is secondary. Pin the 48 px gold organizer action with the lock and count when closing bets. Use the surface color at 15% opacity, a 12 px background blur and a black shadow at 18% opacity with a 6 px vertical offset and 18 px blur. Respect the safe area and leave the home indicator to the operating system. |
+| Feedback | A 12-stroke spinner means a load or request is in progress. Use a static clock when waiting for a person or for the next stage. Keep accepted timer feedback and contextual errors distinct. Keep retry actions visible. |
+
+Use matte groups on TV. Keep a 48 px outer inset at 1280 × 720 with key standings content beginning at x = 57 px. Place eight rows in each of two columns. Give the place number 32 px, a 3 px gap and a 44 px movement slot. Keep avatars aligned across rows. Put nonzero rank movement immediately to the right of the place number. Leave unchanged ranks unmarked. Keep the balance and chip change together on the right. A zero chip change remains visible. Use the [standing sizes](#2026-12-30---typography-baseline) without shrinking type.
