@@ -82,19 +82,104 @@ async function stopFromPhone(api: PlayerApi) {
 }
 
 describe('registration and lobby', () => {
-  it('groups the editable lobby profile without merging profile and history actions', async()=>{
-    const {api}=phone({...lobby,control:{...control,roster:[{...player,status:'active',visible_balance:50}]}})
+  it('reduces the pinned action fade only at the end of the phone page',async()=>{
+    const observe=vi.fn()
+    const disconnect=vi.fn()
+    let reachEnd:(visible:boolean)=>void=()=>undefined
+    vi.stubGlobal('IntersectionObserver',class {
+      constructor(notify:(entries:{isIntersecting:boolean}[])=>void) {
+        reachEnd=visible=>notify([{isIntersecting:visible}])
+      }
+      observe=observe
+      disconnect=disconnect
+    })
+    try {
+      const {api}=phone({...lobby,control})
+      const {unmount}=render(<Phone api={api}/>)
+      await screen.findByRole('button',{name:'Начать турнир'})
+      const page=screen.getByRole('main')
+      expect(observe).toHaveBeenCalledExactlyOnceWith(page.lastElementChild)
+      expect(page.hasAttribute('data-action-end')).toBe(false)
+      act(()=>reachEnd(true))
+      expect(page.getAttribute('data-action-end')).toBe('true')
+      act(()=>reachEnd(false))
+      expect(page.hasAttribute('data-action-end')).toBe(false)
+      unmount()
+      expect(disconnect).toHaveBeenCalledExactlyOnceWith()
+    } finally { vi.unstubAllGlobals() }
+  })
+
+  it.each([50,150,39825])('keeps a long lobby name, edit caption and %i-chip history distinct', async balance=>{
+    const me={...player,nickname:'Александра Константиновна Снежная'}
+    const {api}=phone({...lobby,personal:{screen:'lobby',me,balance,profile_version:0,taken_avatars:['bear']}})
     render(<Phone api={api}/>)
     const profile=await screen.findByRole('group',{name:'Ваш профиль'})
-    const edit=within(profile).getByRole('button',{name:'Изменить профиль',description:player.nickname})
-    const history=within(profile).getByRole('button',{name:/50 фишек.*История/})
-    expect(history.contains(edit)).toBe(false)
+    const edit=within(profile).getByRole('button',{name:'Изменить профиль',description:me.nickname})
+    const caption=within(edit).getByText('Изменить профиль')
+    const name=within(edit).getByText(me.nickname)
+    const history=within(profile).getByRole('button',{name:new RegExp(`${balance} фишек.*История`)})
+    expect(caption.contains(name)).toBe(false)
     fireEvent.click(edit)
     expect(screen.getByRole('textbox',{name:'Имя игрока'})).toBeTruthy()
     expect(api.history).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
+    fireEvent.click(history)
+    expect(await screen.findByRole('button',{name:'Закрыть историю'})).toBeTruthy()
+    expect(api.history).toHaveBeenCalledExactlyOnceWith(me.id)
+    expect(screen.queryByRole('textbox',{name:'Имя игрока'})).toBeNull()
+    expect(api.edit).not.toHaveBeenCalled()
   })
 
-  it('brings the entire last lobby row into view when its removal menu opens',async()=>{
+  it.each(['cancel','save','retry'] as const)('keeps tournament start out of profile editing until %s', async exit=>{
+    const initial={...lobby,control}
+    const {api,connection}=phone(initial)
+    const startName={name:'Начать турнир'}
+    const editName={name:'Изменить профиль'}
+    render(<Phone api={api}/>)
+    const start=await screen.findByRole('button',startName)
+    if(exit==='cancel') fireEvent.click(start)
+    fireEvent.click(screen.getByRole('button',editName))
+    const save=screen.getByRole('button',{name:'Сохранить'})
+    expect(screen.queryByRole('button',startName)).toBeNull()
+    expect(screen.queryByRole('button',{name:'Подтвердить старт'})).toBeNull()
+
+    if(exit==='cancel') {
+      fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
+      expect(api.edit).not.toHaveBeenCalled()
+    } else {
+      const nickname='Александра Снежная'
+      fireEvent.change(screen.getByRole('textbox',{name:'Имя игрока'}),{target:{value:nickname}})
+      if(exit==='save') {
+        api.edit.mockResolvedValueOnce({ok:false,error:'name_taken'})
+        fireEvent.click(save)
+        await screen.findByText('Это имя уже занято.')
+        expect(screen.queryByRole('button',startName)).toBeNull()
+        await waitFor(()=>expect(save).toHaveProperty('disabled',false))
+      } else {
+        act(()=>connection('interrupted'))
+        expect(save).toHaveProperty('disabled',true)
+        expect(screen.queryByRole('button',startName)).toBeNull()
+        act(()=>connection('ready'))
+        await waitFor(()=>expect(save).toHaveProperty('disabled',false))
+        api.edit.mockRejectedValueOnce(new Error('connection closed'))
+        fireEvent.click(save)
+        const retry=await screen.findByRole('button',{name:'Повторить запрос'})
+        await waitFor(()=>expect(retry).toHaveProperty('disabled',false))
+        expect(screen.queryByRole('button',startName)).toBeNull()
+      }
+      api.state.mockResolvedValue({...initial,personal:{screen:'lobby',me:{...player,nickname},
+        balance:50,profile_version:1,taken_avatars:['bear']}})
+      fireEvent.click(exit==='save'?save:screen.getByRole('button',{name:'Повторить запрос'}))
+      expect(await screen.findByRole('button',{...editName,description:nickname})).toBeTruthy()
+      if(exit==='retry') expect(api.edit.mock.calls[1]).toEqual(api.edit.mock.calls[0])
+    }
+
+    await waitFor(()=>expect(screen.getByRole('button',startName)).toHaveProperty('disabled',false))
+    expect(screen.queryByRole('textbox',{name:'Имя игрока'})).toBeNull()
+    expect(api.step).not.toHaveBeenCalled()
+  })
+
+  it.each([220,144])('reveals the last lobby removal action inside a %ipx list',async listHeight=>{
     const members=Array.from({length:16},(_,index)=>({
       ...player,id:index===0?player.id:`member-${index}`,nickname:index===15?'Александра Константиновна Снежная':`Участник ${index+1}`,
       status:'active' as const,visible_balance:50,
@@ -107,13 +192,15 @@ describe('registration and lobby', () => {
       render(<Phone api={api}/>)
       const list=await screen.findByRole('list',{name:'Участники'})
       const row=within(list).getAllByRole('listitem').at(-1)!
+      Object.defineProperty(list,'clientHeight',{value:listHeight})
+      Object.defineProperty(row,'offsetHeight',{value:180})
       const trigger=within(row).getByRole('button',{name:`Действия · ${members[15].nickname}`})
       expect(scrollIntoView).not.toHaveBeenCalled()
       trigger.focus()
       fireEvent.click(trigger)
-      expect(within(row).getByRole('button',{name:'Удалить регистрацию'})).toBeTruthy()
+      const remove=within(row).getByRole('button',{name:'Удалить регистрацию'})
       expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({block:'nearest'})
-      expect(scrollIntoView.mock.contexts[0]).toBe(row)
+      expect(scrollIntoView.mock.contexts[0]).toBe(listHeight===144?remove:row)
       fireEvent.click(trigger)
       expect(within(row).queryByRole('button',{name:'Удалить регистрацию'})).toBeNull()
       expect(document.activeElement).toBe(trigger)

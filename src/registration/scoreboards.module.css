@@ -183,7 +183,7 @@ ul.cups { gap: 0; overflow: hidden; border-radius: 16px; background: var(--panel
 .podium:has([data-place="1"]) [data-place="3"] { order: 1; }
 .podium strong { color: var(--gold); font: 700 24px/30px var(--serif); }
 .tiebreak { display: grid; gap: 12px; }
-.tiebreak select { display: block; width: 100%; min-height: 44px; padding-inline: 12px; border-radius: 16px;
+.tiebreak select { display: block; width: 100%; min-height: 44px; padding-inline: calc(var(--input-inset) - var(--input-border-width)); border-radius: 16px;
   color: var(--ivory); border: 1px solid var(--control-border); background: var(--panel); font: 400 17px/24px var(--ui-font); }
 .tiebreak input { background: var(--panel); }
 @media (prefers-reduced-motion:no-preference) {

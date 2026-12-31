@@ -18,13 +18,13 @@
   border-radius: 16px;
   background: var(--surface);
   color: var(--ivory);
-  border: 1px solid transparent;
-  padding: 8px 12px;
+  border: var(--input-border-width) solid transparent;
+  padding: 8px calc(var(--input-inset) - var(--input-border-width));
   font: 400 17px/24px var(--ui-font);
 }
 .numberForm input::placeholder { color: var(--secondary-text); }
-.numberForm label input[aria-invalid=true], .pot input[aria-invalid=true] { border: 2px solid var(--error); }
-.numberForm input[aria-invalid=true] { padding: 7px 38px 7px 11px; }
+.numberForm label input[aria-invalid=true], .pot input[aria-invalid=true] { --input-border-width: 2px; border-color: var(--error); }
+.numberForm input[aria-invalid=true] { padding-block: 7px; padding-inline-end: 38px; }
 .numberForm input::-webkit-inner-spin-button, .pot input::-webkit-inner-spin-button { appearance: none; }
 .numberForm p { font: 400 15px/22px var(--ui-font); }
 .numberForm p:not([role=alert]) { color: var(--secondary-text); }

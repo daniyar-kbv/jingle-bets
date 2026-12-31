@@ -16,6 +16,8 @@
   --ruby: #a92330;
   --serif: "PT Serif", Georgia, serif;
   --ui-font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --input-inset: 16px;
+  --input-border-width: 1px;
   font: 400 17px/24px var(--ui-font);
   background: var(--background);
   color: var(--ivory);
@@ -38,22 +40,32 @@
   font: 600 17px/24px var(--ui-font);
 }
 :global(button) { min-height: 48px; }
+:where(.phone) button { padding-inline: 16px; }
+:global(input[type="text"]), :global(input:not([type])) {
+  padding-inline: calc(var(--input-inset) - var(--input-border-width));
+}
 :global(button:enabled), :global(input[type="radio"]:enabled) { cursor: pointer; }
 :global(button:disabled) { color: var(--disabled-text); }
 :global([role="alert"]) { color: var(--error); }
 :global(:focus-visible) { outline: 3px solid var(--gold); outline-offset: 3px; }
-:global(html:has(footer:not(:empty))) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+:global(html:has(footer:not(:empty))) {
+  scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  overflow-x: clip;
+}
 
 .phone {
   --phone-inset: 20px;
+  --phone-left: max(var(--phone-inset), env(safe-area-inset-left));
+  --phone-right: max(var(--phone-inset), env(safe-area-inset-right));
+  position: relative;
   width: min(100%, 640px);
   margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 16px;
-  padding: max(24px, env(safe-area-inset-top)) max(var(--phone-inset), env(safe-area-inset-right))
-    max(32px, env(safe-area-inset-bottom)) max(var(--phone-inset), env(safe-area-inset-left));
+  padding: max(24px, env(safe-area-inset-top)) var(--phone-right)
+    max(32px, env(safe-area-inset-bottom)) var(--phone-left);
 }
 @media (max-width: 375px) { .phone { --phone-inset: 16px; } }
 :global([data-symbol]) {
@@ -73,9 +85,10 @@
 .phone[data-screen="join"] { padding-block-start: max(36px, env(safe-area-inset-top)); }
 .phone[data-screen="lobby"] > .phoneLogo { width: min(188px, 100%); }
 .profile { display: grid; gap: 16px; }
+.phone[data-screen="lobby"] .profile { scroll-margin-block: 12px; }
 .profile > label { display: grid; gap: 8px; font-weight: 600; }
 .registrationTitle { font-size: 32px; line-height: 40px; }
-.profile > label input { min-width: 0; min-height: 50px; padding-inline: 16px; border-color: transparent; border-radius: 16px; font-weight: 400; background: var(--surface); }
+.profile > label input { min-width: 0; min-height: 50px; border-color: transparent; border-radius: 16px; font-weight: 400; background: var(--surface); }
 .profile > .actions > .primary { flex: 1; }
 .phone[data-screen="join"] .profile > .actions { margin-block-start: 16px; }
 .phone[data-screen="join"] .profile > .actions > .primary { min-height: 52px; }
@@ -131,24 +144,41 @@
 .identity small { display: block; color: var(--secondary-text); font-size: 15px; line-height: 22px; }
 .personalIdentity {
   width: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 12px;
   border-radius: 24px;
   background: var(--surface);
 }
 .personalIdentity .avatar { width: 38px; }
-.profileIdentity { display: grid; min-width: 0; }
-.editProfile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
-  min-width: 44px; min-height: 44px; padding: 0; text-align: start; border: 0; background: transparent;
-  color: var(--secondary-text); font: 400 15px/22px var(--ui-font); }
-.editProfile strong { display: block; color: var(--ivory); font: 600 17px/24px var(--ui-font); }
-.editProfile:disabled strong { color: inherit; }
-@media (min-width: 376px) {
-  .personalIdentity:has(.editProfile) { gap: 8px; padding-inline: 10px; }
+.profileIdentity { flex: 1 1 min-content; min-inline-size: min(166px, 100%); }
+.profilePerson { display: flex; align-items: center; gap: 8px; }
+.profilePerson strong { min-inline-size: 0; overflow-wrap: break-word; font: 600 17px/24px var(--ui-font); }
+.editProfile {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  padding: 0;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  color: var(--secondary-text);
+  font: 400 15px/22px var(--ui-font);
 }
-.personalIdentity .balance { display: grid; align-items: center; min-width: 44px; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 16px; background: var(--panel); font-size: 17px; line-height: 24px; }
+.editProfile strong { color: var(--ivory); }
+.editProfile:disabled strong { color: inherit; }
+.editProfileLabel { display: flex; align-items: center; gap: 8px; }
+.personalIdentity .balance {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 17px;
+  line-height: 24px;
+  white-space: nowrap;
+}
 .personalIdentity .balance > span:first-child { display:flex; align-items:center; justify-content:center; gap:4px; }
 .personalIdentity .balance small { color:var(--secondary-text); font:600 14px/20px var(--ui-font); }
 .lobbyStatus h2 { font-size: 32px; line-height: 40px; }
@@ -170,9 +200,9 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px;
+  padding: 12px;
 }
-.feedback .connectionCard p { flex: 1 1 130px; }
+.feedback .connectionCard p { flex: 1; min-width: 0; }
 .feedback .connectionCard button { min-height: 44px; }
 .feedback :is(p,button), .closeBets > span { font-size: 1rem; line-height: 1.35; }
 :global(html:has(.feedback)) { scroll-padding-top: calc(112px + env(safe-area-inset-top)); }
@@ -189,9 +219,9 @@
 .success { width:100%; padding: 12px; color: var(--positive); }
 .confirmation { width:100%; display:grid; gap:8px; padding:16px; border-radius:24px; background:var(--surface); }
 .confirmation > strong { font:700 24px/32px var(--serif); }
-.confirmation > .actions { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:stretch; }
 .confirmation button { border:0; border-radius:999px; background:var(--selected-surface); }
-.confirmation > .actions > button { padding-inline: 8px; }
+.confirmation > .actions > button { max-inline-size: 100%; padding-block: 0; }
+.confirmation > .actions > button:last-child { flex: 1 0 auto; }
 .confirmation .primary { background:var(--gold); }
 .confirmation .destructivePrimary { background:var(--error); color:var(--background); }
 .confirmation .destructivePrimary:disabled { background:var(--panel); color:var(--disabled-text); }
@@ -204,21 +234,22 @@
   border-radius: 8px;
   background: var(--panel);
 }
-.roster > li { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.roster > li { display: grid; gap: 8px; min-height: 64px; overflow-wrap: anywhere; }
 .roster .avatar, .recoveryChoice .avatar { width: 36px; }
 .rosterHeading { display: flex; justify-content: space-between; align-items: center; }
 .rosterHeading > span { color: var(--secondary-text); font-variant-numeric: tabular-nums; }
-.rosterPanel[data-lobby] .roster { display:block; background: var(--surface); border-radius: 24px; max-block-size: 448px; overflow-y: auto; padding-inline: 12px; scrollbar-width: thin; }
+.rosterPanel[data-lobby] { --roster-list-limit: 448px; }
+.rosterPanel[data-lobby] .roster { display:block; background: var(--surface); border-radius: 24px; max-block-size: var(--roster-list-limit); overflow-y: auto; padding-inline: 12px; scrollbar-width: thin; }
 .rosterPanel[data-lobby] li { min-height: 64px; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .rosterPanel[data-lobby] li + li { border-block-start: 1px solid var(--line); }
 .rosterPanel[data-lobby] li:has(.rosterRemove) { scroll-margin-block: 8px; }
 .rosterHistory, .rosterMenu { border: 0; background: transparent; }
-.rosterHistory { align-self: stretch; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; text-align: start; padding: 6px 0; min-height: 64px; }
+.rosterHistory { align-self: stretch; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; text-align: start; padding: 8px 0; min-height: 64px; }
 .rosterHistory strong { font-weight: 600; }
 .rosterHistory small { display: block; font: 400 15px/22px var(--ui-font); color: var(--secondary-text); }
 .rosterMenu { display: grid; place-items:center; min-width: 44px; min-height: 44px; padding: 0; }
 .rosterRemove { grid-column: 1 / -1; display:grid; padding:8px; margin-block-end:8px; border-radius:16px; background:var(--panel); }
-.rosterRemove > button { display:flex; align-items:center; justify-content:space-between; gap:8px; border:0; background:transparent; }
+.rosterRemove > button { display:flex; align-items:center; justify-content:space-between; gap:8px; border:0; background:transparent; scroll-margin-block:8px; }
 .rosterPanel[data-lobby] li > .actions { grid-column: 1 / -1; margin-block: 8px; }
 .recoveryPanel .choices > .recoveryChoice + .recoveryChoice { margin-block-start: 8px; }
 .recoveryChoice { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
@@ -342,8 +373,25 @@
   min-height: 100dvh;
   padding-bottom: 0;
 }
+/* Keep the full roster's scroll area above Start, with room for two rows on short screens. */
+.phone[data-screen="lobby"]:has(> .gameActions > button):has(> .rosterPanel .roster > li:nth-child(8)):not(:has(> :is(.profile, .historyPanel, .feedback))) {
+  block-size: 100dvh;
+  min-block-size: min-content;
+  > .rosterPanel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    contain: size;
+    min-block-size: 184px;
+    max-block-size: calc(var(--roster-list-limit) + 40px);
+  }
+  > .rosterPanel .roster { min-block-size: 0; }
+}
 .phoneLogo { align-self: center; }
+.actionEnd { position: absolute; inset-block-end: 0; inline-size: 1px; block-size: 1px; pointer-events: none; }
 .gameActions:not(:empty) {
+  --action-top-inset: 8px;
+  --action-fade-rise: 38px;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -352,12 +400,29 @@
   bottom: 0;
   z-index: 1;
   width: 100%;
-  padding: 8px 5px max(8px, env(safe-area-inset-bottom));
-  border-radius: 28px;
-  background: rgb(17 52 39 / 15%);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+  padding: var(--action-top-inset) 8px max(8px, env(safe-area-inset-bottom));
 }
+.gameActions:has(> .confirmation) { padding-inline: 0; }
+.phone[data-action-end] .gameActions:not(:empty) { --action-fade-rise: 20px; }
+.gameActions:not(:empty)::before, .gameActions:not(:empty)::after {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--action-top-inset) - var(--action-fade-rise)) 0;
+  left: calc(50% + (var(--phone-right) - var(--phone-left)) / 2);
+  inline-size: 100vw;
+  translate: -50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.gameActions:not(:empty)::before {
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 52%);
+}
+.gameActions:not(:empty)::after {
+  background: linear-gradient(to bottom, rgb(3 29 20 / 0%) 0%, rgb(3 29 20 / 24%) 14%,
+    rgb(3 29 20 / 90%) 29%, rgb(3 29 20 / 99%) 45%, #031d14 100%);
+}
+.gameActions button { box-shadow: 0 6px 18px rgb(0 0 0 / 18%); }
 .phone details { width: 100%; min-width: 0; }
 .phone details > summary {
   display: flex;
@@ -398,8 +463,8 @@
 .betHeading p::before { background: var(--positive); }
 .betHeading > span { width: 28px; }
 .betCandidates, .stakes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.betCandidates { gap: 6px; border-radius: 24px; padding: 8px; background: var(--surface); }
-[data-layout="trio"] > .betCandidates { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.betCandidates { gap: 8px; border-radius: 24px; padding: 4px; background: var(--surface); }
+[data-layout="trio"] > .betCandidates { grid-template-columns: minmax(0, 1fr); padding: 8px; }
 .betChoice {
   display: grid;
   justify-items: center;
@@ -408,7 +473,7 @@
   gap: 4px;
   min-width: 0;
   min-height: 114px;
-  padding: 8px;
+  padding: 12px;
   border: 0;
   border-radius: 20px;
   background: var(--surface);
@@ -417,6 +482,9 @@
 .betChoiceText { display: contents; }
 .betNickname { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .betCandidates .betNickname { align-self: center; }
+@media (max-width: 379px) {
+  [data-layout="pair"] .betNickname { letter-spacing: -.025em; }
+}
 .betChoiceState { display: flex; align-items: center; gap: 4px; color: var(--secondary-text); font-size: 15px; line-height: 22px; }
 .betChoice[aria-pressed="true"] .betChoiceState { color: var(--gold); }
 [data-layout="trio"] .betChoice {
@@ -426,7 +494,6 @@
   justify-items: start;
   min-height: 72px;
   text-align: start;
-  padding: 8px 12px;
   gap: 12px;
 }
 [data-layout="trio"] .betChoiceText { display: grid; gap: 4px; justify-items: start; min-width: 0; }
@@ -452,17 +519,16 @@
 .stakes button[aria-pressed="true"] { color: var(--gold); }
 .betSecondary { display:flex; justify-content:center; align-items:center; gap:8px; border:0; border-radius:999px; background:var(--selected-surface); }
 .ticketActions { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px; }
-.ticketActions .betSecondary { padding-inline: 24px; }
 .textAction { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; color: var(--gold); }
 .betTicket, .betPreview {
   margin: 0;
-  padding: 12px 16px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
   overflow-wrap: anywhere;
 }
-.betPreview { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 10px 8px; border:0; border-radius:20px; }
+.betPreview { display: grid; grid-template-columns: minmax(max-content,1fr) repeat(2,minmax(0,1fr)); gap: 4px; border:0; border-radius:20px; }
 .betPreview > div { display:grid; justify-items:center; align-content:start; gap:2px; text-align:center; }
 .betPreview dd { grid-row:1; font-size:22px; line-height:28px; }
 .betCondition, .betTicket > .betCondition { color:var(--secondary-text); font:400 15px/22px var(--ui-font); }

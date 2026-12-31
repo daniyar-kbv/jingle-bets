@@ -85,7 +85,7 @@ function ProfileForm({
     }
   }
 
-  return <form className={styles.profile} onSubmit={submit}>
+  return <form ref={editing ? revealPanel : undefined} className={styles.profile} onSubmit={submit}>
     {!editing && <h2 className={styles.registrationTitle}>Вступить в игру</h2>}
     <label>
       Имя игрока
@@ -135,8 +135,12 @@ function ConnectionNotice({ status, error, retry, hasData }: {
   </div>
 }
 
-function revealRosterRow(row: HTMLLIElement | null) {
-  row?.scrollIntoView?.({block:'nearest'})
+function revealRosterRemoval(action: HTMLButtonElement | null) {
+  const row = action?.closest('li')
+  const list = row?.parentElement
+  if (!row || !list) return
+  const target = row.offsetHeight > list.clientHeight ? action : row
+  target?.scrollIntoView?.({block:'nearest'})
 }
 
 function Roster({
@@ -160,7 +164,7 @@ function Roster({
     <header className={styles.rosterHeading}><h2 id="roster-heading">Участники</h2><span>{control.roster.length}</span></header>
     <ul className={styles.roster} role="list" aria-labelledby="roster-heading" tabIndex={phase==='lobby'?0:undefined}>
       {control.roster.map(member => (
-        <li key={member.id} ref={phase==='lobby'&&menu===member.id?revealRosterRow:undefined}>
+        <li key={member.id}>
           {phase==='lobby'&&member.status==='active' ? <>
             <button className={styles.rosterHistory} type="button" disabled={disabled}
               aria-label={`История · ${member.nickname}`} onClick={()=>inspect(member)}>
@@ -175,7 +179,7 @@ function Roster({
                 aria-label={`Действия · ${member.nickname}`} aria-expanded={menu===member.id}
                 onClick={event=>{menuTrigger.current=event.currentTarget;setMenu(menu===member.id?null:member.id)}}><Symbol name="ellipsis"/></button>
               {menu===member.id&&<div className={styles.rosterRemove}>
-                <strong>{member.nickname}</strong><button className={styles.danger} type="button" disabled={disabled}
+                <strong>{member.nickname}</strong><button ref={revealRosterRemoval} className={styles.danger} type="button" disabled={disabled}
                   onClick={()=>{setMenu(null);requestRemoval(member.id,menuTrigger.current)}}>Удалить регистрацию<Symbol name="chevron" size={14}/></button>
               </div>}
             </>}
@@ -302,11 +306,16 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<RequestAction>()
   const [uncertain, setUncertain] = useState<PendingOperation | null>(null)
+  const [atActionEnd, setAtActionEnd] = useState(false)
+  const actionEnd = useRef<HTMLSpanElement>(null)
   const issuing = useRef(false)
   const personal = value?.personal
   const control = value?.control
   const me = personal && 'me' in personal ? personal.me : undefined
   const balance = personal && 'balance' in personal ? personal.balance : undefined
+  const profilePerson = me && <span className={styles.profilePerson}>
+    <Avatar avatarKey={me.avatar_key}/><strong id={profileName}>{me.nickname}</strong>
+  </span>
   const task = personal?.screen === 'playing' ? personal.task : null
   const avatarAccess = personal?.screen === 'join' || personal?.screen === 'lobby'
   const firstRevealConfirmed=uncertain?.firstReveal===true && status==='ready' &&
@@ -315,6 +324,13 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   const disabled = status !== 'ready' || busy || retry !== null
   const embargo = personal?.screen === 'awards'
   useAwardPublication(value,status==='ready'&&!busy,api.award,reconnect)
+
+  useEffect(()=>{
+    if(!actionEnd.current || typeof IntersectionObserver==='undefined') return
+    const observer=new IntersectionObserver(([entry])=>setAtActionEnd(entry.isIntersecting))
+    observer.observe(actionEnd.current)
+    return ()=>observer.disconnect()
+  },[])
 
   useEffect(()=>{
     if(firstRevealConfirmed) setUncertain(null)
@@ -479,7 +495,8 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
   const localProgress = {join:joinForm,edit:editForm,set:betTask,cancel:betTask,retry:status==='ready'&&retry}
   const detachedProgress = busy && !!progress && !localProgress[progress]
 
-  return <main className={styles.phone} data-running={running||undefined} data-screen={personal?.screen} data-close-bets={closingBetWindow ? 'true' : undefined}>
+  return <main className={styles.phone} data-running={running||undefined} data-screen={personal?.screen}
+    data-close-bets={closingBetWindow ? 'true' : undefined} data-action-end={atActionEnd||undefined}>
     {!openBetForm && <h1 className={styles.phoneLogo}><Logo variant="compact"/></h1>}
     {(status !== 'ready' || failure || retry || detachedProgress) && <aside className={styles.feedback} aria-label="Состояние турнира">
       {status !== 'ready'
@@ -498,14 +515,13 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
     {personal?.screen === 'join' && value?.phase === 'finished' && <p>Регистрация закрыта.</p>}
     {value?.recovery && <AccessRecovery options={value.recovery} hostInvite={hostInvite} disabled={disabled} submit={recover}/>}
     {me && <div className={`${styles.identity} ${styles.personalIdentity}`} role="group" aria-label="Ваш профиль">
-      <Avatar avatarKey={me.avatar_key} />
-      <div className={styles.profileIdentity}>
-        {personal?.screen==='lobby'&&!editing ? <button className={styles.editProfile} type="button" disabled={disabled}
+      {personal?.screen==='lobby'&&!editing
+        ? <button className={`${styles.profileIdentity} ${styles.editProfile}`} type="button" disabled={disabled}
           aria-label="Изменить профиль" aria-describedby={profileName} onClick={() => setEditing(true)}>
-          <span><strong id={profileName}>{me.nickname}</strong>Изменить профиль</span>
-          <Symbol name="chevron" size={12}/>
-        </button> : <strong>{me.nickname}</strong>}
-      </div>
+          {profilePerson}
+          <span className={styles.editProfileLabel}>Изменить профиль <Symbol name="chevron" size={12}/></span>
+        </button>
+        : <div className={styles.profileIdentity}>{profilePerson}</div>}
       {balance !== undefined && <button type="button" className={styles.balance} disabled={disabled}
         onClick={() => setHistory({ player: me, source: 'personal' })}>
         <span><Chip className={styles.balanceChip}/>{balance} фишек</span>
@@ -549,7 +565,8 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
       confirm={duel_id=>{if(value.game_id) confirm(value.game_id,duel_id)}} />}
     {running && !embargo && control && casinoGame && <CasinoSheet key={`casino:${value.game_id}`}
       view={value} disabled={disabled} act={casino}/>}
-    {control && value && <RumControls key={`tournament-controls:${value.game_id ?? 'lobby'}`} view={value} disabled={disabled}
+    {control && value && <RumControls key={`tournament-controls:${value.game_id ?? (editForm ? 'profile-editor' : 'lobby')}`}
+      view={value} disabled={disabled} profileEditing={editForm}
       participants={running ? <>{roster}{historyInMenu && historyView}</> : undefined}
       actionConfirmation={removable && <Confirmation title="Удалить регистрацию?"
         message={`${removable.nickname} исчезнет из списка участников, а аватар снова станет доступен.`}
@@ -568,6 +585,7 @@ export function Phone({ api, hostInvite }: { api: PlayerApi; hostInvite?: string
         : casinoGame&&<CasinoNextAction view={value} disabled={disabled}
             issue={game_id=>tournamentCommand('step',{action:'issue_chips',game_id})} act={casino} confirm={confirm}/>}
       step={fields => tournamentCommand('step', fields)} score={fields => tournamentCommand('score', fields)} confirm={confirm} />}
+    <span ref={actionEnd} className={styles.actionEnd} aria-hidden="true"/>
   </main>
 }
 

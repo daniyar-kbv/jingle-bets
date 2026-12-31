@@ -26,9 +26,10 @@ export type TournamentAction = Payload<Writes['tournament_step']>
 export type ScoreAction = Payload<Writes['score_team']>
 type Confirmable = { label: string; action: TournamentAction; title?: string; message: string }
 
-export function RumControls({ view, disabled, step, score, confirm, participants, primaryAction, actionConfirmation }: {
+export function RumControls({ view, disabled, step, score, confirm, participants, primaryAction, actionConfirmation, profileEditing }: {
   view: MyView
   disabled: boolean
+  profileEditing: boolean
   step: (fields: TournamentAction) => void
   score: (fields: ScoreAction) => void
   confirm: (gameId: string) => void
@@ -49,7 +50,7 @@ export function RumControls({ view, disabled, step, score, confirm, participants
   const mines = view.game === 'minesweeper' && setup && 'mines_left' in setup ? setup : null
   const liveScoring = !!(bounce || mines)
   const showScoring = teamGameName && gameId && setup && ['playing', 'review'].includes(view.status ?? '')
-  const start = view.phase === 'lobby'
+  const start = view.phase === 'lobby' && !profileEditing
   const next = control.next_game_id
   const undoable = control.undoable
   const intro = view.status === 'intro' && control.can_skip
