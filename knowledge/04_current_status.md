@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. Migration 033 and the [reset feature](#tournament-reset) are deployed. The latest iPhone check covered session continuity and history on the preceding client. Final acceptance remains open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. Migration 033 and the [reset feature](#tournament-reset) are deployed. The latest iPhone check covered session continuity and history on c1d074d. The [organizer guides](#organizer-guides) are deployed. Final acceptance remains open.
 
 ## Tournament reset
 
@@ -8,7 +8,15 @@ On 2026-12-31 [70302a4](https://github.com/daniyar-kbv/jingle-bets/commit/70302a
 
 At 360 and 390 px, independent browser checks covered cancellation, competing confirmations, a stale confirmation and returning to registration. Opening the organizer invitation over the player link in the same tab originally registered an ordinary player. After the fix, the same sequence recorded one organizer with a single credit of 50. Switching back before registration created an ordinary player. Switching to TV preserved the QR destination. Independent visual review accepted the updated entry screens, both confirmation variants and the empty TV lobby at 1280 × 720. The reset action itself was tested on isolated fixtures. The hosted manual reset below preceded this release.
 
+## Organizer guides
+
+On 2026-12-31 [f23a08f](https://github.com/daniyar-kbv/jingle-bets/commit/f23a08f3af51271a9de355cb150685de03b05eff) added all nine [organizer guides](02_goals_and_requirements.md#organizer-game-guides). All 188 client tests and the production build passed. Vite flagged the 611 kB JavaScript chunk. No database changes were needed.
+
+Independent browser checks at 360 and 390 px covered organizer access, all nine games, scrolling, retained bet and casino drafts and a return to the same TV scene. A preview of Bounce Pong sent only the current Air Hockey rules to TV on explicit request. One Minesweeper scouting action reduced the active team's allowance from three to two and preserved the turn. Independent visual review accepted the corrected phone layouts and 1280 × 720 TV rules. The full-screen stop control takes precedence during a personal timer attempt. Swipe dismissal passed a component test and still needs an iPhone check.
+
 ## Stage 7 Cloudflare Pages
+
+On 2026-12-31 Pages Free deployed f23a08f as production deployment `0864e538`. All 28 files on the stable hostname matched the accepted build. Neither tournament was reset.
 
 On 2026-12-31 Pages Free deployed 70302a4 as production deployment `1f224bb2`. All 28 files on the stable hostname matched the release archive. The test TV RPC returned Card Roulette in the ongoing second run. No second reset was performed.
 
@@ -191,7 +199,7 @@ The [TV and casino update](https://github.com/daniyar-kbv/jingle-bets/commit/4cf
 
 The three casinos now show the total to issue and each player's amount. This replaces the denomination breakdown. At 360 and 390 px the totals matched all 16 rows, including a 39,900-chip example. All 131 application tests, 43 local duel database tests and the production build passed. Migration 031 was applied directly to the synthetic local stack. Its CLI migration history still ends at 026. Apply the ordered migrations to a fresh environment before serving the new client.
 
-The [organizer guides](02_goals_and_requirements.md#organizer-game-guides), game-specific illustrations and broadcast sounds are still missing. Public rules are available on TV.
+Game-specific illustrations and broadcast sounds are still missing. Public rules are available on TV.
 
 ## Design
 
@@ -207,7 +215,7 @@ The kit header shows the [three logo versions and tournament chip](03_decisions.
 
 The [holiday decoration](03_decisions.md#2026-12-31---holiday-decoration) section shows the TV lobby and awards header, a phone bet and a TV duel. Five vector components replace the earlier decorative samples.
 
-The owner approved the [organizer guide components](03_decisions.md#2026-12-31---organizer-game-guides). The 360 px sheet shows Air Hockey. The 390 px expanded view previews Bounce Pong while the TV action still names Air Hockey. The nine-game selector distinguishes the current game from the reading selection. Gesture handling, draft preservation and private versus public content still need runtime checks.
+The owner approved the [organizer guide components](03_decisions.md#2026-12-31---organizer-game-guides). The 360 px sheet shows Air Hockey. The 390 px expanded view previews Bounce Pong while the TV action still names Air Hockey. The nine-game selector distinguishes the current game from the reading selection. See the [browser and gesture checks](#organizer-guides).
 
 The owner approved the [Bounce Pong](03_decisions.md#2026-12-31---shared-bounce-pong-field) components. The phone and TV examples show the same shared field at 25–20 with no five-point cups left. A three-point hit takes the organizer directly to result review at 28–20. Distance testing is outside the current scope.
 

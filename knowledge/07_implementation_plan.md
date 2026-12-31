@@ -61,7 +61,7 @@ Use the [game contracts](05_database_and_rpc.md#game-contracts) to exercise each
 
 ## UI kit integration
 
-Use the [final UI kit](03_decisions.md#2026-12-31---final-ui-kit) and the private source index. Work against the current application and preserve concurrent game changes. Keep existing state, authorization, RPC payloads, scoring, undo, recovery and broadcast timing intact. Treat a missing feature such as the private guide as a separate behavior change. Do not simulate it with decorative controls.
+Use the [final UI kit](03_decisions.md#2026-12-31---final-ui-kit) and the private source index. Work against the current application and preserve concurrent game changes. Keep existing state, authorization, RPC payloads, scoring, undo, recovery and broadcast timing intact. Treat a missing feature as a separate behavior change. Do not simulate it with decorative controls.
 
 | Existing application surface | Kit components and runtime checks |
 | --- | --- |
@@ -111,7 +111,7 @@ Use only the hosted test tournament for device checks. Cover remaining iPhone Sa
 
 - In iPhone Safari, test foreground use, backgrounding, tab closure, a full browser restart and switching between Wi-Fi and mobile data. Reopen the ordinary link in the original profile. Verify identity, permissions, balances, history, one opening credit and continued live updates. Check loss of session separately with another profile, organizer approval or rejection, old-session revocation and organizer recovery via the private link.
 - Disconnect during betting and during a running timer. Keep the last allowed view visible and block writes. Only a running timer may stop locally. On reconnect, accept the stop once for the same attempt and discard it after a restart. Reload TV during play and awards. Verify no early disclosure.
-- On phones check 360 and 390 px layouts, long names, keyboard and combined roles. On TV check 1280 × 720, 48 px margins, QR scanning, all 16 standings rows without scrolling and rank changes next to the place number. Exercise 8/6 and 14/0 splits with a full roster. Use the isolated trio fixture for 5/4/4 if the hosted draw has no trio. Verify sound and mute if available. List missing [organizer guides](02_goals_and_requirements.md#organizer-game-guides), illustrations and sound as separate scope gaps for owner disposition.
+- On phones check 360 and 390 px layouts, long names, keyboard and combined roles. On TV check 1280 × 720, 48 px margins, QR scanning, all 16 standings rows without scrolling and rank changes next to the place number. Exercise 8/6 and 14/0 splits with a full roster. Use the isolated trio fixture for 5/4/4 if the hosted draw has no trio. Verify sound and mute if available. Check [organizer guide](02_goals_and_requirements.md#organizer-game-guides) scrolling and swipe dismissal on iPhone. List missing illustrations and sound as separate scope gaps for owner disposition.
 
 ### 7.4 Readiness decision
 
