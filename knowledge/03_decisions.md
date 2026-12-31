@@ -463,13 +463,14 @@ Apply the Apple-inspired component style while retaining the Jingle Bets identit
 | Registration | At 390 px use 20 px side margins. Lay out four columns and five rows of 48 px portraits in 77.5 × 60 px hit areas. Use a 50 px name field with 16 px corners and a 52 px join capsule. Show locks on occupied portraits. |
 | Lobby and duel | Use the same 20 px side margins at 390 px, group corners of 20–24 px and thin row separators. The 50 px stake selector has 16 px corners and 44 px segments with 13 px corners. |
 | Actions | Use gold for the 48 px personal bet action on a player-only screen. Use the secondary style for the same action on the organizer's screen. Pin the 48 px gold organizer action with the lock and count when closing bets. Apply the [pinned action treatment](#2026-12-31---pinned-phone-actions). Respect the safe area and leave the home indicator to the operating system. |
-| Feedback | A 12-stroke spinner means a load or request is in progress. Use a static clock when waiting for a person or for the next stage. Keep accepted timer feedback and contextual errors distinct. Keep retry actions visible. |
+| Feedback | A 12-stroke spinner means a load or request is in progress. During [reconciliation](02_goals_and_requirements.md#connection-and-recovery), show one spinner with “Обновляем данные…” even if the accepted ticket has already appeared. Use a static clock when waiting for a person or for the next stage. Keep accepted timer feedback and contextual errors distinct. Keep retry actions visible. |
 
 ### Phone interaction refinements
 
 These refinements supersede the original lobby row actions and uniform styling of personal bets. Keep [role permissions and confirmation rules](02_goals_and_requirements.md#organizer-interface) unchanged.
 
 - Use 16 px margins and 328 px content at 360 px, and 20 px margins and 350 px content at 390 px. Lobby rows start at 64 px and grow to fit the full name and balance. Keep row history independent of the overflow menu. Give the chevron-marked edit area and balance separate targets of at least 44 × 44 px.
+- Put the outstanding count on the right of “Кто ещё не поставил”. Hide the entire disclosure when no bets are outstanding. Show the confirmed and eligible counts only on the pinned close action.
 - In both two- and four-option stake selectors, show the SF checkmark beside the selected amount on a tonal background. Allow the three [bet summary labels](02_goals_and_requirements.md#participant-interface) to wrap to two lines at the approved size.
 - Use the same confirmation layout for removal, result reversal, skipping and finishing. For success that would otherwise be unclear, use a compact inline checkmark with a message, including for an accepted stopwatch reading. Avoid a modal or a second success notice when the ticket already confirms acceptance.
 
@@ -492,11 +493,12 @@ Use 4, 8, 12, 16, 20, 24, 32 and 48 px for spacing. The 48 px step uses `size/s4
 | Surface | Spacing |
 | --- | --- |
 | Phone and TV edges | 16 px at 360 px, 20 px at 390 px and 48 px on each side of the TV frame |
-| Profile, player choices, bet calculation and accepted ticket | 12 px inside each component. A pair has 4 px around both choices and 8 px between them. |
-| Balance and history button inside the profile | 8 px vertically and 12 px horizontally. Size the button to its content. The 50-chip example measures 130 × 61 px. Allow the full name and edit label to wrap while keeping the chevron separate. |
+| Profile, player choices, bet calculation and accepted ticket | Use 12 px inside each component. A pair has 4 px around the group and 8 px between the two cards. Each card is 156 px wide at 360 px and 167 px at 390 px. |
+| Profile layout | Allow at least 166 px for the avatar and name group. In the lobby, place “Изменить профиль” with its inline chevron on a single line below the avatar and name. Keep 8 px between the group and the history button. |
+| Balance and history button | Allow 8 px vertically and 12 px horizontally. Keep the amount on one line. If the widest word in the name or the edit action needs more space, move the whole button to the left of the next row. Wrap exceptionally long words only after using the available width. |
 | Loading, error, waiting and success | 12 px inside each message |
 | Participant rows | 12 px horizontally and 8 px vertically. Start at 64 px high and grow for wrapped names. |
 | Name and number fields | 16 px from the outer edge to the text, including the border in normal and error states |
-| Buttons and confirmations | 16 px horizontal button padding, 8 px between buttons and 16 px inside confirmation panels |
+| Text buttons and confirmations | Leave at least 16 px on each side of the actual label and any spinner. Use 8 px between actions and 16 px inside the panel. If the two 48 px actions cannot fit side by side, move the complete second button to the next row. |
 
 Keep the [last row above the pinned action](#2026-12-31---pinned-phone-actions) clear at both phone widths.
