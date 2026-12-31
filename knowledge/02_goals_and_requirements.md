@@ -288,7 +288,7 @@ The schedule and amounts above incorporate the later roster and scoring decision
 
 4. **Minesweeper.** Each team secretly places four physical mine markers in a 4 by 4 grid of inverted cups, one per mined cell. The two boards require 32 cups and eight markers. Teams alternate playing on the opposing board for 12 regular turns each. The team decides together which cup to lift and whether to open it normally or attempt a defusal. Any teammate may take the initiative, announce the agreed action and then lift the chosen cup. There is no fixed player rotation. Remove the revealed cup from play.
 
-   Each team has three scouting requests for the game. Before a turn, the team may use at most one request to select a full row, a full column or a contiguous 2 by 2 square on the opposing board. The defending team reports the exact number of mines still hidden in that area. The scouting team then plays its turn as usual.
+   Each team has three scouting requests for the game. Before a turn, the team may use one request by pointing to a full row, a full column or a contiguous 2 by 2 square on the opponent's physical board. No coordinate labels, spoken coordinates or position entry are needed. The defending team reports the exact number of mines still hidden in that area. The scouting team then plays its turn as usual.
 
    Keep the boards, mine locations and cup positions physical. The scouting control consumes one request for the active team without advancing play. Disable scouting after use for that turn, at zero requests and throughout Mini Minesweeper.
 
@@ -382,7 +382,7 @@ These examples define expected behavior. See the [implementation plan](07_implem
 - If the six-player team starts a pong game, the seventh pair of throws is its first thrower against the seven-player team's seventh thrower.
 - In Minesweeper, the same teammate may lift two successive cups for their team after a collective decision and a declaration on each turn. A declaration after seeing the contents is too late.
 - On the first Minesweeper turn, scout once. Two requests remain and the same team still plays. Record a successful defusal. It earns 2 and passes the turn. Undo the defusal to return to the same turn with two requests. Undo scouting to restore all three.
-- If a row originally held two mines and one has been revealed, scouting it reports one. The team still lifts a cup that turn. No second request is allowed on the same turn and no fourth request is allowed in the game.
+- Point at a row that originally held two mines after one has been revealed. The defending team reports one. The organizer taps “Разведка” once without entering a position or a mine count. The team still lifts a cup that turn. No second request is allowed on the same turn and no fourth request is allowed in the game.
 - After 12 turns per team, four cups remain on each board. A tie can therefore require up to four extra pairs of turns before mini Minesweeper.
 - Opening a safe cup, opening a mine, attempting to defuse a safe cup and defusing a mine score +1, -2, -1 and +2 respectively. The four turns net zero game points.
 - If the main boards end level, a safe opening for one team and a successful defusal for the other give the latter a 2 to 1 win in the first pair of mini turns.
