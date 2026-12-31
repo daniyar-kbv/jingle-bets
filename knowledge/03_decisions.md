@@ -456,13 +456,13 @@ Limit new Internal Timer draws to 10–30 whole seconds inclusive to shorten eac
 
 ## 2026-12-31 - Component direction
 
-Apply the Apple-inspired component style while retaining the Jingle Bets identity. Use circular portraits without surrounding cards, with a gold selection ring and a checkmark. Group lobby rows. Separate personal betting from organizer actions. Use blur and a soft shadow without an outer border on pinned panels. Extend this treatment to loading, errors, waiting and TV scenes. The current scenario examples take precedence over earlier fixed borders, dimensions and radii. Keep the existing role permissions, action conditions and confirmations.
+Apply the Apple-inspired component style while retaining the Jingle Bets identity. Use circular portraits without surrounding cards, with a gold selection ring and a checkmark. Group lobby rows. Separate personal betting from organizer actions. Use the [edge fade](#2026-12-31---pinned-phone-actions) behind pinned actions. Extend this treatment to loading, errors, waiting and TV scenes. The current scenario examples take precedence over earlier fixed borders, dimensions and radii. Keep the existing role permissions, action conditions and confirmations.
 
 | Surface | Approved geometry and states |
 | --- | --- |
 | Registration | At 390 px use 20 px side margins. Lay out four columns and five rows of 48 px portraits in 77.5 × 60 px hit areas. Use a 50 px name field with 16 px corners and a 52 px join capsule. Show locks on occupied portraits. |
 | Lobby and duel | Use the same 20 px side margins at 390 px, group corners of 20–24 px and thin row separators. The 50 px stake selector has 16 px corners and 44 px segments with 13 px corners. |
-| Actions | Use gold for the 48 px personal bet action on a player-only screen. Use the secondary style for the same action on the organizer's screen. Pin the 48 px gold organizer action with the lock and count when closing bets. Use the surface color at 15% opacity, a 12 px background blur and a black shadow at 18% opacity with a 6 px vertical offset and 18 px blur. Respect the safe area and leave the home indicator to the operating system. |
+| Actions | Use gold for the 48 px personal bet action on a player-only screen. Use the secondary style for the same action on the organizer's screen. Pin the 48 px gold organizer action with the lock and count when closing bets. Apply the [pinned action treatment](#2026-12-31---pinned-phone-actions). Respect the safe area and leave the home indicator to the operating system. |
 | Feedback | A 12-stroke spinner means a load or request is in progress. Use a static clock when waiting for a person or for the next stage. Keep accepted timer feedback and contextual errors distinct. Keep retry actions visible. |
 
 ### Phone interaction refinements
@@ -476,3 +476,11 @@ These refinements supersede the original lobby row actions and uniform styling o
 ### TV standings layout
 
 Use matte groups on TV. Keep a 48 px outer inset at 1280 × 720 with key standings content beginning at x = 57 px. Place eight rows in each of two columns. Give the place number 32 px, a 3 px gap and a 44 px movement slot. Keep avatars aligned across rows. Put nonzero rank movement immediately to the right of the place number. Leave unchanged ranks unmarked. Keep the balance and chip change together on the right. A zero chip change remains visible. Use the [standing sizes](#2026-12-30---typography-baseline) without shrinking type.
+
+## 2026-12-31 - Pinned phone actions
+
+The full-width fade replaces the rounded translucent panel behind pinned actions. Keep the button opaque and give it a black shadow at 18% opacity with a 6 px vertical offset and an 18 px blur. The container has no fill, outline, rounded background or shadow.
+
+While content scrolls beneath an action, start the fade 38 px above the button and continue to the bottom edge, including the safe area. Increase the blur from 0 to 10 px over the first 52% of the fade. A mask may blend the blurred and original content. Use `#031D14` with opacity 0%, 24%, 90%, 99% and 100% at positions 0%, 14%, 29%, 45% and 100% respectively.
+
+At the end of the list, leave the last row clear with 20–24 px between it and the button. The fade must pass taps and scroll gestures through to the content. Keep the operating system's home indicator outside the artwork.

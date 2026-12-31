@@ -8,4 +8,4 @@ All nine games and the [phone and TV interface](04_current_status.md#ui-integrat
 
 ## Design
 
-The [approved kit](03_decisions.md#2026-12-31---final-ui-kit) and [component updates](03_decisions.md#2026-12-31---component-direction) govern phone and TV. The [updated interface](04_current_status.md#ui-integration) passed independent browser review on main. Verify the revised controls and Cyrillic text in iPhone Safari before device sign-off. The hosted client still uses the earlier design.
+The [approved kit](03_decisions.md#2026-12-31---final-ui-kit) and [component updates](03_decisions.md#2026-12-31---component-direction) govern phone and TV. The [updated interface](04_current_status.md#ui-integration) passed independent browser review at 70a7ae3. Integrate the subsequent [pinned action fade](03_decisions.md#2026-12-31---pinned-phone-actions) and verify scrolling and tap targets on both phone widths. Verify the revised controls and Cyrillic text in iPhone Safari before device sign-off. The hosted client still uses the earlier design.
