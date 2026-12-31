@@ -462,7 +462,17 @@ Apply the Apple-inspired component style while retaining the Jingle Bets identit
 | --- | --- |
 | Registration | At 390 px use 20 px side margins. Lay out four columns and five rows of 48 px portraits in 77.5 × 60 px hit areas. Use a 50 px name field with 16 px corners and a 52 px join capsule. Show locks on occupied portraits. |
 | Lobby and duel | Use the same 20 px side margins at 390 px, group corners of 20–24 px and thin row separators. The 50 px stake selector has 16 px corners and 44 px segments with 13 px corners. |
-| Actions | The 48 px personal bet action is secondary. Pin the 48 px gold organizer action with the lock and count when closing bets. Use the surface color at 15% opacity, a 12 px background blur and a black shadow at 18% opacity with a 6 px vertical offset and 18 px blur. Respect the safe area and leave the home indicator to the operating system. |
+| Actions | Use gold for the 48 px personal bet action on a player-only screen. Use the secondary style for the same action on the organizer's screen. Pin the 48 px gold organizer action with the lock and count when closing bets. Use the surface color at 15% opacity, a 12 px background blur and a black shadow at 18% opacity with a 6 px vertical offset and 18 px blur. Respect the safe area and leave the home indicator to the operating system. |
 | Feedback | A 12-stroke spinner means a load or request is in progress. Use a static clock when waiting for a person or for the next stage. Keep accepted timer feedback and contextual errors distinct. Keep retry actions visible. |
+
+### Phone interaction refinements
+
+These refinements supersede the original lobby row actions and uniform styling of personal bets. Keep [role permissions and confirmation rules](02_goals_and_requirements.md#organizer-interface) unchanged.
+
+- Use 16 px margins and 328 px content at 360 px, and 20 px margins and 350 px content at 390 px. Lobby rows start at 64 px and grow to fit the full name and balance. Keep row history independent of the overflow menu. Give the chevron-marked edit area and balance separate targets of at least 44 × 44 px.
+- In both two- and four-option stake selectors, show the SF checkmark beside the selected amount on a tonal background. Allow the three [bet summary labels](02_goals_and_requirements.md#participant-interface) to wrap to two lines at the approved size.
+- Use the same confirmation layout for removal, result reversal, skipping and finishing. For success that would otherwise be unclear, use a compact inline checkmark with a message, including for an accepted stopwatch reading. Avoid a modal or a second success notice when the ticket already confirms acceptance.
+
+### TV standings layout
 
 Use matte groups on TV. Keep a 48 px outer inset at 1280 × 720 with key standings content beginning at x = 57 px. Place eight rows in each of two columns. Give the place number 32 px, a 3 px gap and a 44 px movement slot. Keep avatars aligned across rows. Put nonzero rank movement immediately to the right of the place number. Leave unchanged ranks unmarked. Keep the balance and chip change together on the right. A zero chip change remains visible. Use the [standing sizes](#2026-12-30---typography-baseline) without shrinking type.
