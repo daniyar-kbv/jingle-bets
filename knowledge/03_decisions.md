@@ -344,9 +344,9 @@ The original session-only restriction was superseded by [session recovery](#2026
 
 ## 2026-12-30 - Storage and API boundaries
 
-The original seven-table contract had 94 columns and 15 RPCs. [Access recovery](#2026-12-30---session-continuity-and-recovery) added `tournaments.recovery_requests` and `recover_access`. The current [schema](05_database_and_rpc.md#storage) has 95 columns. The [RPC interface](05_database_and_rpc.md#rpc-interface) has three reads and thirteen writes. Group related commands by action. A new action in an existing function does not add an RPC.
+The original seven-table contract had 94 columns and 15 RPCs. [Access recovery](#2026-12-30---session-continuity-and-recovery) added `tournaments.recovery_requests` and `recover_access`. The [tournament reset](#2026-12-31---tournament-reset) adds a run counter, bringing the [schema](05_database_and_rpc.md#storage) to 96 columns. The [RPC interface](05_database_and_rpc.md#rpc-interface) has three reads and thirteen writes. Group related commands by action. A new action in an existing function does not add an RPC.
 
-Keep game-specific state in JSONB. Separate storage rows, game rules, role-specific views and typed requests. Return only the fields each audience may see. Use [operation receipts and scoped versions](05_database_and_rpc.md#atomic-writes) to handle retries without invalidating unrelated players' actions. Provision both runs before play. The app has no tournament provisioning, reset or export screen.
+Keep game-specific state in JSONB. Separate storage rows, game rules, role-specific views and typed requests. Return only the fields each audience may see. Use [operation receipts and scoped versions](05_database_and_rpc.md#atomic-writes) to handle retries without invalidating unrelated players' actions. Provision both runs before play. Provisioning and export remain outside the app. The [reset decision](#2026-12-31---tournament-reset) supersedes the original exclusion of reset.
 
 ## 2026-12-30 - Event boundaries and delivery order
 
@@ -388,7 +388,7 @@ For a forfeit, preserve the last effective group multiplier. A direct change fro
 
 Keep access working for at least four hours. This supersedes the earlier prohibition on organizer-assisted recovery and the single-use restriction for organizer access. When the original session is lost, recover a player through roster selection and organizer approval. The organizer uses the private link again. Reuse the existing tournament identity and ledger in both cases.
 
-Requests await approval or rejection without an expiry or a numeric code. Preserve withdrawal status and permit recovery in every phase. Only one browser identity can act for each player in a tournament. The reusable organizer link is a credential. Anyone holding it can take control by pressing the recovery button. Keep it private. Add one tournament field and one write RPC for [recovery](05_database_and_rpc.md#access-and-recovery).
+Within a run, requests await approval or rejection without an expiry or a numeric code. A [reset](#2026-12-31---tournament-reset) clears them. Preserve withdrawal status and permit recovery in every phase. Only one browser identity can act for each player in a tournament. The reusable organizer link is a credential. Anyone holding it can take control by pressing the recovery button. Keep it private. Add one tournament field and one write RPC for [recovery](05_database_and_rpc.md#access-and-recovery).
 
 ## 2026-12-30 - Casino count corrections
 
@@ -472,7 +472,7 @@ These refinements supersede the original lobby row actions and uniform styling o
 - Use 16 px margins and 328 px content at 360 px, and 20 px margins and 350 px content at 390 px. Lobby rows start at 64 px and grow to fit the full name and balance. Keep row history independent of the overflow menu. Give the chevron-marked edit area and balance separate targets of at least 44 × 44 px. Hide the tournament start action and dismiss any pending start confirmation while the profile editor is open. Restore the start action after cancellation or successful saving.
 - Put the outstanding count on the right of “Кто ещё не поставил”. Hide the entire disclosure when no bets are outstanding. Show the confirmed and eligible counts only on the pinned close action.
 - In both two- and four-option stake selectors, show the SF checkmark beside the selected amount on a tonal background. Allow the three [bet summary labels](02_goals_and_requirements.md#participant-interface) to wrap to two lines at the approved size.
-- Use the same confirmation layout for removal, result reversal, skipping and finishing. For success that would otherwise be unclear, use a compact inline checkmark with a message, including for an accepted stopwatch reading. Avoid a modal or a second success notice when the ticket already confirms acceptance.
+- Use the same confirmation layout for removal, result reversal, skipping, finishing and resetting a tournament. For success that would otherwise be unclear, use a compact inline checkmark with a message, including for an accepted stopwatch reading. Avoid a modal or a second success notice when the ticket already confirms acceptance.
 
 ### TV standings layout
 
@@ -502,3 +502,9 @@ Use 4, 8, 12, 16, 20, 24, 32 and 48 px for spacing. The 48 px step uses `size/s4
 | Text buttons and confirmations | Leave at least 16 px on each side of the actual label and any spinner. Use 8 px between actions and 16 px inside the panel. If the two 48 px actions cannot fit side by side, move the complete second button to the next row. |
 
 Keep the [last row above the pinned action](#2026-12-31---pinned-phone-actions) clear at both phone widths.
+
+## 2026-12-31 - Tournament reset
+
+Allow the current organizer to [reset either tournament](02_goals_and_requirements.md#tournament-reset) in any phase with one explicit confirmation. A reset permanently clears the selected run, including the organizer profile. Links remain valid so the next run can use the same QR code and private invitations. This supersedes the earlier restriction on resetting active tournaments. It does not authorize automated resets during release checks.
+
+Use the existing `tournament_step` RPC and a [run counter](05_database_and_rpc.md#tournament-reset). A late registration or access request from a prior run cannot affect a new one. Repeating a confirmed reset after a lost response cannot erase a newly registered roster.

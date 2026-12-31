@@ -1,8 +1,16 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. Migration 032 and the updated interface are deployed. The updated iPhone check covered session continuity and history. Final acceptance remains open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. Migration 033 and the [reset feature](#tournament-reset) are deployed. The latest iPhone check covered session continuity and history on the preceding client. Final acceptance remains open.
+
+## Tournament reset
+
+On 2026-12-31 [70302a4](https://github.com/daniyar-kbv/jingle-bets/commit/70302a43a4446e3f5321d43087b3cbcff7a89f74) added [organizer-confirmed reset](02_goals_and_requirements.md#tournament-reset). The production build and all 182 application tests passed. Vite reported a 581 kB JavaScript chunk. All 124 local database tests passed. Independent local verification covered clean migration replay and upgrade, transaction rollback, both tournament kinds, all four phases, role checks, stale registration, concurrent resets, isolation and private refresh notifications. A retry after a lost acknowledgement left the new roster and its two opening credits intact.
+
+At 360 and 390 px, independent browser checks covered cancellation, competing confirmations, a stale confirmation and returning to registration. Opening the organizer invitation over the player link in the same tab originally registered an ordinary player. After the fix, the same sequence recorded one organizer with a single credit of 50. Switching back before registration created an ordinary player. Switching to TV preserved the QR destination. Independent visual review accepted the updated entry screens, both confirmation variants and the empty TV lobby at 1280 × 720. The reset action itself was tested on isolated fixtures. The hosted manual reset below preceded this release.
 
 ## Stage 7 Cloudflare Pages
+
+On 2026-12-31 Pages Free deployed 70302a4 as production deployment `1f224bb2`. All 28 files on the stable hostname matched the release archive. The test TV RPC returned Card Roulette in the ongoing second run. No second reset was performed.
 
 On 2026-12-31 Pages Free deployed [c1d074d](https://github.com/daniyar-kbv/jingle-bets/commit/c1d074d58e005b1b0ace4e268d78c02d8fcc6e03) as production deployment `7f767cb6` after independent functional and visual acceptance. The stable hostname initially returned the previous bundle. A reload served the new one. All 28 files at [jingle-bets.pages.dev](https://jingle-bets.pages.dev/) matched the checked upload byte for byte. The test TV loaded the Internal Timer standings and retained balances of 130, 90 and 50 after reload. The viewport and document both measured 1280 × 720. The check used the existing result without advancing play.
 
@@ -23,6 +31,10 @@ With c1d074d deployed, regular Safari on an iPhone 17 Pro Max reloaded the same 
 Four-hour continuity, physical chip inventory and HDMI viewing distance were excluded from this rehearsal. The device run used only the test tournament.
 
 ## Stage 7 hosted Supabase
+
+On 2026-12-31 the hosted project applied migration 033 in a single transaction. Its statement digest and schema checks passed. The registry ended at `20261231003300`. Seven private tables now have 96 columns. The 16 public RPCs are unchanged in number. Both existing tournaments started with reset generation zero. The two-player test run continued and the live lobby retained nine pending games, zero players and zero transactions.
+
+On 2026-12-31 the owner requested a one-time manual reset on migration 032 before the reset feature was released. The test tournament went from three profiles and six transactions to an empty lobby with nine pending games. The previous TV invitation returned an empty roster and the same QR destination. Both sets of role links remained unchanged. The live lobby, games and ledger remained untouched. The earlier rehearsal results below describe the previous test run.
 
 On 2026-12-31 migration 032 replaced the private timer draw function and recorded the version in one transaction. The previous function matched the expected source. The stored statement digest matched the migration and the installed function body matched the locally tested version. The history contained 32 migrations ending at `20261231003200`. Both client roles still lacked access to the private schema. Before and after the change, both tournaments existed and the live lobby had nine pending games, no players and no transactions. New timer draws use 10–30 seconds. The hosted check did not start a new duel.
 

@@ -12,7 +12,7 @@ Approved shape definitions, updated 2026-12-31. Read the TypeScript blocks in or
 
 Compare the blocks below with [the app types](../src/contracts.ts). Check names and named parameters against [the public bindings](../src/database.generated.ts). The generated JSON transport cannot enforce action-specific fields, visibility or phase rules. Verify those against the [game contracts](05_database_and_rpc.md#game-contracts) and actual role-specific responses.
 
-A new bet window changes `window_no`. A timer restart changes the affected contestant's `attempt_no`. A correction targets a confirmed `result_id`. A retry keeps the original `operation_id`. These identifiers are independent.
+A new bet window changes `window_no`. A timer restart changes the affected contestant's `attempt_no`. A correction targets a confirmed `result_id`. A retry keeps the original `operation_id`. These identifiers are independent. A [reset](05_database_and_rpc.md#tournament-reset) increments `reset_generation`. Capture the generation with registration, edit and recovery commands. Only a pre-reset client on the initial run may omit it. Only organizer views carry `reset_kind`.
 
 ## Domain and outcomes
 
@@ -151,6 +151,7 @@ export type TournamentRow = Base & {
   current_game_id: Id | null
   current_duel_id: Id | null
   control_version: number
+  reset_generation: number
   last_result: Pointer | null
   undo_open: boolean
   resume_after_correction: { game_id: Id; duel_id: Id | null; reopen_bets: boolean } | null
@@ -160,7 +161,7 @@ export type TournamentRow = Base & {
   host_invite_hash: string | null
   recovery_requests: Record<Id, { request_id: Id; auth_user_id: Id }>
   tv_invite_hash: string
-  receipts: Record<Id, { actor: Id; fingerprint: string }>
+  receipts: Record<Id, { actor: Id; fingerprint: string; reset?: true }>
 }
 export type PlayerRow = Child & {
   auth_user_id: Id
@@ -293,6 +294,7 @@ export type CountLine = Pick<
 type Scoring = GameStates['minesweeper' | 'bounce_pong' | 'rum_pong']
 export type Control = {
   recovery_requests?: { request_id: Id; player_id: Id }[]
+  reset_kind?: TournamentRow['kind']
   control_version: number
   roster: (Face & { status: MemberStatus; visible_balance: Chips | null })[]
   scoring: Scoring | null
@@ -328,6 +330,7 @@ export type Context = {
   duel_id: Id | null
 }
 export type MyView = Context & {
+  reset_generation?: number
   personal: Personal
   control: Control | null
   recovery?: { players: Face[]; pending_player_id: Id | null; organizer_registered: boolean }
@@ -387,6 +390,7 @@ The session identifies the actor. A subject ID never grants access. Each mutatio
 
 ```ts
 type Request = { tournament_id: Id; operation_id: Id }
+type RunRequest = Request & { reset_generation?: number }
 type Host = Request & { control_version: number }
 type InGame = Host & { game_id: Id }
 type InDuel = InGame & { duel_id: Id }
@@ -404,19 +408,19 @@ export type DuelInput =
   | { action: 'hockey_win'; winner: Id }
   | { action: 'memory_result'; places: StandingPlace[] }
 export type Writes = {
-  join_tournament: Request & Profile & { host_invite?: string }
+  join_tournament: RunRequest & Profile & { host_invite?: string }
   recover_access:
-    | (Request & { action: 'request'; player_id: Id })
-    | (Host & { action: 'approve' | 'decline'; request_id: Id })
-    | (Request & { action: 'host'; host_invite: string })
-  edit_profile: Request & Profile & { profile_version: number }
+    | (RunRequest & { action: 'request'; player_id: Id })
+    | (RunRequest & { action: 'approve' | 'decline'; request_id: Id; control_version: number })
+    | (RunRequest & { action: 'host'; host_invite: string })
+  edit_profile: RunRequest & Profile & { profile_version: number }
   manage_player: Host & {
     player_id: Id
     action: 'approve' | 'decline' | 'remove' | 'withdraw' | 'restore'
   }
   tournament_step: Host &
     (
-      | { action: 'start' | 'finish' | 'reopen' | 'show_rules' | 'hide_rules' }
+      | { action: 'start' | 'finish' | 'reopen' | 'reset' | 'show_rules' | 'hide_rules' }
       | {
           action: 'introduce' | 'skip' | 'start_team' | 'issue_chips' | 'show_schedule'
           game_id: Id

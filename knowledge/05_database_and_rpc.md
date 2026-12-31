@@ -6,7 +6,7 @@ Approved 2026-12-30. The [decisions](03_decisions.md#2026-12-30---application-ar
 
 | Scope | Normal sequence | Boundaries |
 | --- | --- | --- |
-| Tournament | lobby → running → awards → finished | Allow finish after at least one complete game and before the next actual start, including introductions, schedules and skips. Reopen from awards to running only before the first occupied reveal. |
+| Tournament | lobby → running → awards → finished | Allow finish after at least one complete game and before the next actual start, including introductions, schedules and skips. Reopen from awards to running only before the first occupied reveal. An explicit [reset](#tournament-reset) starts a new run in the lobby from any phase. |
 | Player | pending → active → withdrawn → active | Join directly as active in the lobby. Late entrants need approval. Disconnecting leaves status unchanged. |
 | Game | pending → intro → playing → review → completed | Allow skipped from pending or intro until the first effective action. A completed duel series has no separate settlement. |
 | Duel | queued → betting_open → locked → playing → review → settled | Postpone to queued with refunds. A replay retains the window and locked bets. A decisive no-play confirmation settles immediately. |
@@ -67,17 +67,17 @@ Here `function.action` identifies the `action` value in that function's `p_reque
 
 ## Storage
 
-Seven tables, 95 columns including shared fields. In order below the counts are 17, 10, 13, 17, 11, 13 and 14.
+Seven tables, 96 columns including shared fields. In order below the counts are 18, 10, 13, 17, 11, 13 and 14.
 
 All columns are NOT NULL unless marked ?. All tables have `id uuid primary key default gen_random_uuid()` and `created_at timestamptz default now()`. All except tournaments have `tournament_id uuid` referencing tournaments. Enforce same-tournament references with composite foreign keys to (tournament_id, id). Validate JSON references and arrays in the writing RPC. Match text codes to the corresponding TypeScript unions using CHECK constraints. Array defaults are empty unless a populated list is required. Versions and counters start at zero unless specified otherwise. All chip values use integers. Balances, stakes, returns and counts cannot be negative. Signed changes and game scores may be negative.
 
 ### tournaments
 
 - `kind text` (test or live), `phase text = lobby`, `current_game_id uuid?`, `current_duel_id uuid?`.
-- `control_version integer = 0`, `last_result jsonb?` (Pointer), `undo_open boolean = false`, `resume_after_correction jsonb?` (upcoming game, duel and reopening flag).
+- `reset_generation integer = 0`, `control_version integer = 0`, `last_result jsonb?` (Pointer), `undo_open boolean = false`, `resume_after_correction jsonb?` (upcoming game, duel and reopening flag).
 - `finish_state jsonb?` (Finish), `tv_rules_until timestamptz?`, `stage_at timestamptz = now()`.
 - `host_invite_hash text?`, `tv_invite_hash text`, `receipts jsonb = {}`, `recovery_requests jsonb = {}` keyed by player ID with request ID and requesting auth user ID.
-- One row per run. The current duel must belong to the current game. Provision the two runs, secret links and nine pending game rows privately before use. No client-facing tournament creation or reset command. Store no raw invite in the roster, URL logs, or returned state.
+- One persistent row per tournament. The current duel must belong to the current game. Provision the two tournaments, secret links and nine pending game rows privately before use. Only a reset may reuse a provisioned tournament for a new run. Store no raw invite in the roster, URL logs, or returned state.
 
 ### players
 
@@ -125,11 +125,11 @@ Read models never contain invite hashes or receipts. The app calls a typed RPC b
 
 | Read | SQL arguments | Allowed result |
 | --- | --- | --- |
-| get_state | p_tournament_id uuid | MyView for the current authenticated session. An unregistered session sees a limited recovery list and its own pending selection. Only show avatar availability for registration or lobby edits. Only the organizer has a Control block. |
+| get_state | p_tournament_id uuid | MyView for the current authenticated session. An unregistered session sees a limited recovery list and its own pending selection. Only show avatar availability for registration or lobby edits. Include reset_generation for every caller. Only the organizer has a Control block with reset_kind (test or live). |
 | get_history | p_tournament_id uuid, p_player_id uuid | HistoryItem[] newest first for self or authorized organizer. Mask open stakes and all related edits, cancellations and derived balances for others. Reject during awards. |
 | get_tv | p_tournament_id uuid, p_tv_invite text | TVView for a valid read-only link. No organizer or player privileges. |
 
-Every write includes tournament_id and a fresh operation_id (UUIDs). Host commands also take control_version. InGame adds game_id and InDuel adds duel_id. Only the explicitly named actions are valid. Use the TypeScript Writes map for required arguments per action.
+Every write includes tournament_id and a fresh operation_id (UUIDs). Include reset_generation in join_tournament, edit_profile and all recover_access actions. Host commands also take control_version. InGame adds game_id and InDuel adds duel_id. Only the explicitly named actions are valid. Use the TypeScript Writes map for required arguments per action.
 
 | Write | Caller and additional arguments | Effect |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Every write includes tournament_id and a fresh operation_id (UUIDs). Host comman
 | recover_access | Unregistered caller with request and player_id, or host and host_invite. Organizer with approve or decline, request_id and control_version. | Request or decide player recovery, or reclaim the existing organizer profile. Never create a player or credit chips. |
 | edit_profile | Self, profile_version, nickname, avatar_key | Edit only in the lobby. |
 | manage_player | Host, player_id, action | Approve, decline, remove, withdraw or restore. Preserve existing assignments. Refund an open spectator ticket on withdrawal. A locked ticket stands. |
-| tournament_step | Host, action, relevant game_id or result_id | Start, introduce, skip, start team, show schedule, issue chips, show or hide rules, undo latest result, finish or reopen. |
+| tournament_step | Host, action, relevant game_id or result_id | Start, introduce, skip, start team, show schedule, issue chips, show or hide rules, undo latest result, finish, reopen or reset. |
 | score_team | InGame, TeamInput | Record one legal action, exclusion list or undo. The server validates the action and derives the next persisted score and turn. |
 | duel_step | InDuel, DuelInput | Advance, close, start, postpone, record availability or confirm a no-play settlement, hockey or memory result, undo a step or restart one player's timer. |
 | write_bet | Self, duel_id, window_no, bet_version, set with pick_id and stake or cancel | Replace the current choice, debit only the difference or refund once. |
@@ -154,7 +154,15 @@ After a successful write, use the acknowledgement and read the current view. Tra
 1. Resolve the authenticated actor and lock the target tournament row with `FOR UPDATE` for one short transaction. Check its successful receipts before phase and version guards. An exact retry by the same actor of the same RPC and canonical payload returns `duplicate: true` even after advancement. Reject conflicting reuse with `operation_conflict`.
 2. Validate the actor, scope, phase, target, eligibility, inputs, available funds and applicable versions inside the lock. Use `control_version` for organizer actions. Advance it on changes that invalidate such actions, including group timer completion and invalidated reviews. Private individual stops, ordinary bets and provisional totals do not invalidate unrelated commands.
 3. Check the current `window_no` and ticket version for a bet, the contestant's `attempt_no` for a timer, and individual versions for counts and profile edits. Never reject a different spectator's valid bet just because the first bet committed.
-4. Commit state, balance changes, ledger postings and the receipt together. Key receipts by operation ID and retain only actor and function/payload fingerprint for this run. Roll back the entire command on failure. Leave no receipt for a rejection.
+4. Commit state, balance changes, ledger postings and the receipt together. Key receipts by operation ID and retain only actor and function/payload fingerprint for this run, with the reset exception below. Roll back the entire command on failure. Leave no receipt for a rejection.
+
+### Tournament reset
+
+Use `tournament_step` with action `reset`, tournament ID, operation ID and the control version captured when the organizer opened the confirmation. Under the tournament lock, recognize an exact retry by its original actor and payload even after removal of the organizer profile. It acknowledges the previous success without repeating the reset. Reject conflicting reuse. A new reset requires the current organizer and the matching control version. Both tournament kinds and all phases are eligible.
+
+In one transaction, detach the cursors and remove only this tournament's transactions, submissions, bets, duels, games and players. Clear recovery requests, ordinary operation receipts, result and correction state, TV rules and awards. Preserve reset receipts, the tournament ID, kind, both invitation hashes and Auth accounts. Increment the control version and reset generation. Return to the lobby with a fresh stage time and nine new pending game IDs in program order. There are no opening credits until registration. Roll back the whole operation on failure.
+
+Accept a missing generation only on generation zero for compatibility. Reject a stale generation on registration, profile edits and access recovery with `stale_state`. Monotonic control versions and fresh game and duel IDs invalidate older commands. Never attach a new generation to an old retry. Notify affected sessions and TV to reread. On generation change clear old histories, forms, confirmations, pending operations and timer readings before allowing input.
 
 ## Access and recovery
 
@@ -166,7 +174,7 @@ Keep base tables private. Grant only the intended RPC access, constrain privileg
 
 Allow recovery in every phase. For an unregistered caller, return only a list of eligible faces (active or withdrawn non-organizers), their own pending player ID and whether an organizer exists. Keep this separate from the personal screen so the awards embargo still holds. The organizer sees pending request IDs and corresponding player IDs, never requester auth IDs. No recovery data goes to TV.
 
-Serialize `recover_access` with the tournament lock and standard operation receipts. For `request`, use the operation ID as the request ID. Allow one pending request per player and requester. Never replace a pending request silently. Revalidate the exact request, target and unregistered caller on approval. Keep requests without expiry until a decision. Remove invalid requests when their target is removed or requester joins. Declining preserves current access. A `host` action requires the tournament's matching secret and an existing organizer. Never merge two existing tournament identities.
+Serialize `recover_access` with the tournament lock and standard operation receipts. For `request`, use the operation ID as the request ID. Allow one pending request per player and requester. Never replace a pending request silently. Revalidate the exact request, target and unregistered caller on approval. Keep requests without expiry until a decision or tournament reset. Remove invalid requests when their target is removed or requester joins. Declining preserves current access. A `host` action requires the tournament's matching secret and an existing organizer. Never merge two existing tournament identities.
 
 On approval or organizer recovery, change only the existing player's auth binding and the necessary request, receipt and version metadata. Preserve the role, status, game state, bets, submissions, history and balance. Revoke the former binding in the same transaction. Notify the old and new sessions and the organizer to reread their permitted views. A disconnected old client must reconcile before acting. No change in another tournament. A previously consumed organizer hash cannot be reconstructed and needs separate private provisioning before that run can support link recovery.
 

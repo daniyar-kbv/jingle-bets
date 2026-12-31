@@ -6,7 +6,7 @@ For each behavior, start with an executable acceptance example and failure case 
 
 ## 0. Prepare the baseline
 
-Reconcile rules, decisions, state transitions, row and request shapes, acceptance examples and dependencies. Check seven tables and 95 columns, nine game codes, three reads and thirteen writes. Trace the [worked example](#thirteen-player-rehearsal). Keep type checks separate from database and device evidence.
+Reconcile rules, decisions, state transitions, row and request shapes, acceptance examples and dependencies. Check seven tables and 96 columns, nine game codes, three reads and thirteen writes. Trace the [worked example](#thirteen-player-rehearsal). Keep type checks separate from database and device evidence.
 
 ## 1. Infrastructure, registration and lobby
 
@@ -88,20 +88,21 @@ Identify the revision for each build, hosted test and device check. Reuse eviden
 
 Use the built-in browser on Mac for the local rehearsal with synthetic participants. Verify the running balance through each player's visible history. Keep infrastructure checks separate from browser results.
 
-For a separate infrastructure check, replay migrations 001–032 in order on a fresh isolated local database. Preserve the existing stack, whose CLI history ends at 026. Record first-subscription delivery separately from results after Realtime is ready. Check seven tables, 95 columns, 16 public RPCs, role access and the [locked TV response](05_database_and_rpc.md#rpc-interface). Run `npm test`, `npm run test:db` against the verified local stack and `npm run build`. Verify the bundled UI assets and confirm the bundle contains no private configuration.
+For a separate infrastructure check, replay migrations 001–033 in order on a fresh isolated local database. Preserve the existing stack, whose CLI history ends at 026. Record first-subscription delivery separately from results after Realtime is ready. Check seven tables, 96 columns, 16 public RPCs, role access and the [locked TV response](05_database_and_rpc.md#rpc-interface). Run `npm test`, `npm run test:db` against the verified local stack and `npm run build`. Verify the bundled UI assets and confirm the bundle contains no private configuration.
 
 Run all nine games in [tournament order](02_goals_and_requirements.md#program) with 12 and 16 players, including the organizer. Repeat the [13-player example](#thirteen-player-rehearsal) for trios and corrections. Compare each player's balance and signed transaction history with an independent manual score sheet after each settlement, retry and reversal. Check the group total too. Use separate synthetic runs for alternative endings.
 
 | Check | Required result |
 | --- | --- |
 | Registration and combined roles | One opening credit of 50. A personal action cannot trigger organizer controls. In a full lobby, test another participant with a long Cyrillic name. Verify row history, the separate menu, cancellation without removal, no self-removal, independent profile and balance taps, and the last row above the pinned action. Check cancellation without writes for reversal, skip and finish. |
+| [Tournament reset](02_goals_and_requirements.md#tournament-reset) | On isolated test and live fixtures check all four phases, role restrictions, cancellation, stale confirmation, failure rollback and lost-response retry after re-registration. Check the same three links in new tabs and after switching links within one tab. Verify the resulting role, empty TV lobby, nine fresh games, one credit per new admission and isolation of the second tournament. Reject prior-run commands and clear local drafts on reconnect. |
 | Games and corrections | Run the [shared regressions](#shared-regression-cases). Test postponement, replay, an individual restart, refusals of stale writes and duplicate confirmation. Check closed bets at 2× and 3× and a reopened technical result without a multiplier. |
 | Casino issue and collection | Total to issue equals all opening rows including zero-balance credits. Reconcile early collections once, distinguish zero from missing and check for inventory shortages. |
 | Finish and awards | Test skips, early finish, reopening, ties and fewer than three active players. First occupied reveal locks reopening. Verify 10 seconds per place, 15 seconds on the podium, automatic publication and personal results only on phones. |
 
 ### 7.2 Hosted preparation
 
-1. **Supabase first.** After the Mac browser runs, report remaining gaps and request owner authorization and sign-in for hosted setup. Confirm the intended Free project and its existing state before writing. Verify migrations through 032, anonymous authentication, private Realtime updates and RPC permissions. Provision the two independent [tournaments](05_database_and_rpc.md#storage) with nine pending games each under explicit authorization. Keep player, organizer and TV links separate for each. Verify role isolation and reconnects on the test run. Keep the live lobby empty and its ledger untouched.
+1. **Supabase first.** After the Mac browser runs, report remaining gaps and request owner authorization and sign-in for hosted setup. Confirm the intended Free project and its existing state before writing. Verify migrations through 033, anonymous authentication, private Realtime updates and RPC permissions. Provision the two independent [tournaments](05_database_and_rpc.md#storage) with nine pending games each under explicit authorization. Keep player, organizer and TV links separate for each. Verify role isolation and reconnects on the test run. Keep the live lobby empty and its ledger untouched.
 2. **Cloudflare second.** After the hosted test backend works, request owner sign-in and separate deployment authorization. Prepare Pages Free with the public Supabase URL and publishable key. Verify the intended build on its stable `pages.dev` origin. Check a direct reload, artwork, fonts, the test QR destination and synchronized views. The QR must contain only the test registration link. Do not use the live run for smoke tests.
 
 ### 7.3 Device scenarios
@@ -116,7 +117,7 @@ Use only the hosted test tournament for device checks. Cover remaining iPhone Sa
 
 Report the tested revision, environment, device and browser, player count, expected and observed results, failures and missing evidence in [current status](04_current_status.md). Duplicate payouts, lost balances, leaked bets, incorrect reveal order, failed recovery or cross-tournament effects block readiness. Reproduce each defect with a failing case, fix it and rerun affected checks. Return visible changes for independent review. Keep untested combinations separate from verified scenarios.
 
-Before release, verify authorization, the deployed revision and separate role links. Confirm the live run is still in the lobby with no registrations or transactions and all nine games pending. Never reset an active tournament. Obtain the owner's final decision before live use.
+Before release, verify authorization, the deployed revision and separate role links. Confirm the live run is still in the lobby with no registrations or transactions and all nine games pending. Keep hosted resets separate from deployment. Use only the explicitly authorized tournament and verify its identity, the empty lobby and the unchanged second tournament. Obtain the owner's final decision before live use.
 
 ## Thirteen-player rehearsal
 
