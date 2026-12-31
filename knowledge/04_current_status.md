@@ -1,6 +1,6 @@
 # Current status
 
-**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. Migration 032 and the updated interface are deployed. The iPhone run covered the previous client. Final acceptance remains open.
+**Active** - Stages 1–6 and [UI integration](#ui-integration) are on main. [Stage 7](07_implementation_plan.md#7-readiness-rehearsal) has completed the Mac browser runs, hosted Supabase setup and Pages deployment. The [device checks](#stage-7-device-checks) covered the hosted test run. Migration 032 and the updated interface are deployed. The updated iPhone check covered session continuity and history. Final acceptance remains open.
 
 ## Stage 7 Cloudflare Pages
 
@@ -17,6 +17,8 @@ On the stable Pages origin the built-in Mac browser loaded the registration scre
 On the stable origin at 97f3201, the owner scanned the test QR with an iPhone and returned to the existing profile with 50 chips. In regular Safari on iOS 27.2.1, the keyboard, Cyrillic draft, last avatar and cancel action were reachable during profile editing. Cancelling left the profile unchanged.
 
 The hosted test tournament started with three participants. After switching from Wi-Fi to 4G, a simulated Rum Pong win updated the phone from 50 to 90 without reloading. History showed +50 and +40 exactly once. After Wi-Fi was restored and the Safari process restarted, the same profile, balance and entries returned. The next game appeared automatically. In a reduced pair the iPhone and Mac recorded separate stops, with no first reading visible on TV or to the organizer before the second stop. Standings ended at 130, 90 and 50. The phone incorrectly continued to report that measurements were pending during review. See the [deployed correction](#stage-7-follow-up-checks).
+
+With c1d074d deployed, regular Safari on an iPhone 17 Pro Max reloaded the same test link and returned to Internal Timer with 90 chips without registering again. Tapping the balance opened history with one entry credit of 50 and one team award of 40. Closing history returned to the same screen and balance. Both rows fit on screen and the Cyrillic labels were legible. This read-only check did not advance the tournament. The current standings offered no profile editor, open betting window or timer submission.
 
 Four-hour continuity, physical chip inventory and HDMI viewing distance were excluded from this rehearsal. The device run used only the test tournament.
 
@@ -155,7 +157,7 @@ In the built-in browser, collecting 490 against 500 triggered a warning. Correct
 
 At [c1d074d](https://github.com/daniyar-kbv/jingle-bets/commit/c1d074d58e005b1b0ace4e268d78c02d8fcc6e03) all 166 application tests and the production build passed. Vite reported a 579 kB JavaScript chunk. The independently reviewed source matched the committed client and tests. At 360 × 780 and 390 × 780 the built-in browser verified separate edit and history actions, cancellation and saving with no start action over the form. Two local 16-player lobbies stayed in the lobby phase with unchanged balances and one edit each. The last player's removal action opened within the list, including at 360 × 540 after scrolling the page. Cancelling preserved the roster. Previewing either bet selection left zero submitted bets.
 
-Independent visual review accepted the adaptive profile, whole-button wrapping, pinned action fade and the final 30 captures of the changed states. Long Cyrillic names fit the paired cards at 17 px. Final device verification remains open.
+Independent visual review accepted the adaptive profile, whole-button wrapping, pinned action fade and the final 30 captures of the changed states. Long Cyrillic names fit the paired cards at 17 px. See [device checks](#stage-7-device-checks) for the narrower iPhone coverage.
 
 The [revised phone and TV interface](https://github.com/daniyar-kbv/jingle-bets/commit/70a7ae3de8015d10e5976ca22459d51e9d3da42d) uses native system text, seven SF Symbol exports and the existing PT Serif Bold headings. All 159 application tests passed. The local production build included the logo, 20 portraits, chip, ornaments, icons and both PT Serif subsets. Vite warned about a 578 kB JavaScript chunk. No database or RPC changes were needed.
 
